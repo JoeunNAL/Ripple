@@ -1,5 +1,6 @@
 {
   "expo": {
+    "sourceRoot": "src",
     "name": "mind-log",
     "slug": "mind-log",
     "version": "1.0.0",
@@ -38,7 +39,10 @@
             "backgroundColor": "#000000"
           }
         }
-      ]
+      ],
+      "expo-sqlite",
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,0 +1,77 @@
+import { type SQLiteDatabase } from 'expo-sqlite';
+
+export const databaseName = 'mind-log.db';
+
+const statements = [
+  `CREATE TABLE IF NOT EXISTS user (
+    id TEXT PRIMARY KEY,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1,
+    is_anonymous INTEGER NOT NULL DEFAULT 1 CHECK (is_anonymous IN (0, 1)),
+    last_synced_at INTEGER
+  );`,
+  `CREATE TABLE IF NOT EXISTS user_setting (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    user_id TEXT NOT NULL UNIQUE,
+    target_sleep_time INTEGER NOT NULL DEFAULT 480,
+    FOREIGN KEY(user_id) REFERENCES user(id)
+  );`,
+  `CREATE TABLE IF NOT EXISTS user_profile (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    user_id TEXT NOT NULL UNIQUE,
+    nickname TEXT NOT NULL,
+    birth_date INTEGER,
+    gender TEXT NOT NULL DEFAULT 'none' CHECK (gender IN ('male', 'female', 'none')) ,
+    FOREIGN KEY(user_id) REFERENCES user(id)
+  );`,
+  `CREATE TABLE IF NOT EXISTS metric (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    name TEXT NOT NULL UNIQUE,
+    value_format TEXT NOT NULL CHECK (value_format IN ('time_min', 'duration', '5_point_scale', 'text')),
+    version INTEGER NOT NULL,
+    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    description TEXT,
+    unit TEXT
+  );`,
+  `CREATE TABLE IF NOT EXISTS daily_log (
+    id TEXT PRIMARY KEY,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    metric_id INTEGER NOT NULL,
+    date TEXT NOT NULL,
+    timezone TEXT,
+    value_string TEXT,
+    value_numeric INTEGER,
+    user_id TEXT NOT NULL,
+    device_id TEXT NOT NULL,
+    is_synced INTEGER NOT NULL DEFAULT 0 CHECK (is_synced IN (0, 1)),
+    FOREIGN KEY(metric_id) REFERENCES metric(id),
+    FOREIGN KEY(user_id) REFERENCES user(id),
+    CONSTRAINT uq_user_date_metric UNIQUE(user_id, date, metric_id)
+  );`,
+];
+
+export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
+  try {
+    await db.withTransactionAsync(async () => {
+      for (const statement of statements) {
+        await db.execAsync(statement);
+      }
+    });
+
+    console.log('데이터베이스 초기화 완료...', db);
+  } catch (error) {
+    console.error('Failed to initialize database:', error);
+    throw error;
+  }
+}
