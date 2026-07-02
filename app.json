@@ -1,6 +1,5 @@
 {
   "expo": {
-    "sourceRoot": "src",
     "name": "mind-log",
     "slug": "mind-log",
     "version": "1.0.0",
