@@ -1,3 +1,4 @@
+import { insertQueries } from '@/domains/daily-log/constants';
 import { type SQLiteDatabase } from 'expo-sqlite';
 
 export const databaseName = 'mind-log.db';
@@ -12,32 +13,32 @@ const statements = [
     is_anonymous INTEGER NOT NULL DEFAULT 1 CHECK (is_anonymous IN (0, 1)),
     last_synced_at INTEGER
   );`,
-  `CREATE TABLE IF NOT EXISTS user_setting (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL,
-    deleted_at INTEGER,
-    user_id TEXT NOT NULL UNIQUE,
-    target_sleep_time INTEGER NOT NULL DEFAULT 480,
-    FOREIGN KEY(user_id) REFERENCES user(id)
-  );`,
-  `CREATE TABLE IF NOT EXISTS user_profile (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL,
-    deleted_at INTEGER,
-    user_id TEXT NOT NULL UNIQUE,
-    nickname TEXT NOT NULL,
-    birth_date INTEGER,
-    gender TEXT NOT NULL DEFAULT 'none' CHECK (gender IN ('male', 'female', 'none')) ,
-    FOREIGN KEY(user_id) REFERENCES user(id)
-  );`,
+  // `CREATE TABLE IF NOT EXISTS user_setting (
+  //   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  //   created_at INTEGER NOT NULL,
+  //   updated_at INTEGER NOT NULL,
+  //   deleted_at INTEGER,
+  //   user_id TEXT NOT NULL UNIQUE,
+  //   target_sleep_time INTEGER NOT NULL DEFAULT 480,
+  //   FOREIGN KEY(user_id) REFERENCES user(id)
+  // );`,
+  // `CREATE TABLE IF NOT EXISTS user_profile (
+  //   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  //   created_at INTEGER NOT NULL,
+  //   updated_at INTEGER NOT NULL,
+  //   deleted_at INTEGER,
+  //   user_id TEXT NOT NULL UNIQUE,
+  //   nickname TEXT NOT NULL,
+  //   birth_date INTEGER,
+  //   gender TEXT NOT NULL DEFAULT 'none' CHECK (gender IN ('male', 'female', 'none')) ,
+  //   FOREIGN KEY(user_id) REFERENCES user(id)
+  // );`,
   `CREATE TABLE IF NOT EXISTS metric (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     name TEXT NOT NULL UNIQUE,
-    value_format TEXT NOT NULL CHECK (value_format IN ('time_min', 'duration', '5_point_scale', 'text')),
+    value_format TEXT NOT NULL CHECK (value_format IN ('time_picker', 'duration_text', 'five_point_scale', 'text')),
     version INTEGER NOT NULL,
     is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
     description TEXT,
@@ -59,12 +60,17 @@ const statements = [
     FOREIGN KEY(user_id) REFERENCES user(id),
     CONSTRAINT uq_user_date_metric UNIQUE(user_id, date, metric_id)
   );`,
+  ...insertQueries,
 ];
 
 export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
   try {
+    // 개발용 메트릭 초기화 코드
+    // await db.execAsync('DROP TABLE IF EXISTS METRIC;');
+
     await db.withTransactionAsync(async () => {
       for (const statement of statements) {
+        console.log('-----', 'Executing SQL statement:', statement);
         await db.execAsync(statement);
       }
     });
