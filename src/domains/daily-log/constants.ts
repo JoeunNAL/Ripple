@@ -1,3 +1,4 @@
+import { DailyLog, totalSleepDurationKey } from '@/domains/daily-log/api';
 import dayjs from 'dayjs';
 
 // wheelPicker에서 표기되는 값 목록
@@ -32,6 +33,7 @@ export enum InputComponentType {
 export interface MetricConfig {
   id: number;
   type: MetricType;
+  client_key: keyof DailyLog | typeof totalSleepDurationKey;
   label: string;
   value_type: FieldDataType;
   input_component: InputComponentType;
@@ -47,6 +49,7 @@ export const metricConfigs: MetricConfig[] = [
   {
     id: 1,
     type: MetricType.MOOD,
+    client_key: 'moodScore',
     label: '기분',
     value_type: FieldDataType.NUMERIC,
     input_component: InputComponentType.FIVE_POINT_SCALE,
@@ -59,6 +62,7 @@ export const metricConfigs: MetricConfig[] = [
   {
     id: 2,
     type: MetricType.SLEEP_QUALITY,
+    client_key: 'sleepQuality',
     label: '수면의 질',
     value_type: FieldDataType.NUMERIC,
     input_component: InputComponentType.FIVE_POINT_SCALE,
@@ -71,6 +75,7 @@ export const metricConfigs: MetricConfig[] = [
   {
     id: 3,
     type: MetricType.WAKE_UP_TIME,
+    client_key: 'wakeTime',
     label: '기상시간',
     value_type: FieldDataType.STRING, // 날짜를 포함한 UTC ISO 8601 문자열
     input_component: InputComponentType.TIME_PICKER,
@@ -83,6 +88,7 @@ export const metricConfigs: MetricConfig[] = [
   {
     id: 4,
     type: MetricType.BED_TIME,
+    client_key: 'bedTime',
     label: '취침시간',
     value_type: FieldDataType.STRING, // 날짜를 포함한 UTC ISO 8601 문자열
     input_component: InputComponentType.TIME_PICKER,
@@ -95,8 +101,9 @@ export const metricConfigs: MetricConfig[] = [
   {
     id: 5,
     type: MetricType.TOTAL_SLEEP_DURATION,
+    client_key: 'totalSleepDuration',
     label: '총 수면시간',
-    value_type: FieldDataType.NUMERIC, // 분(Minute) 단위 환산 저장을 위해 numeric 선택
+    value_type: FieldDataType.NUMERIC, // 분(Minute) 단위 환산 저장
     input_component: InputComponentType.DURATION_TEXT,
     is_active: true,
     description: '실제로 잠에 들었던 총 시간을 입력합니다.',
@@ -107,6 +114,7 @@ export const metricConfigs: MetricConfig[] = [
   {
     id: 6,
     type: MetricType.CONTROL_LEVEL,
+    client_key: 'controlScale',
     label: '통제감',
     value_type: FieldDataType.NUMERIC,
     input_component: InputComponentType.FIVE_POINT_SCALE,
@@ -120,6 +128,7 @@ export const metricConfigs: MetricConfig[] = [
   {
     id: 7,
     type: MetricType.GOAL_SATISFACTION,
+    client_key: 'goalSatisfaction',
     label: '목표 수행 만족도',
     value_type: FieldDataType.NUMERIC,
     input_component: InputComponentType.FIVE_POINT_SCALE,

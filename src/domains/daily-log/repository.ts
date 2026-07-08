@@ -1,59 +1,77 @@
 import { databaseName } from '@/database/initialize-database';
-import { DailyLog } from '@/domains/daily-log/api';
+import { DailyLog, totalSleepDurationKey } from '@/domains/daily-log/api';
+import { metricConfigs } from '@/domains/daily-log/constants';
+import uuid from 'react-native-uuid';
+
+import dayjs from 'dayjs';
 import * as SQLite from 'expo-sqlite';
 
+// 테스트용 임시 선언
+const currentUserUuid = uuid.v4();
+const currentDevice = uuid.v4();
+
 export async function saveDailyLogToLocal(data: DailyLog) {
-  let statement: undefined | SQLite.SQLiteStatement;
   const db = await SQLite.openDatabaseAsync(databaseName);
 
-  try {
-    statement = await db.prepareAsync(
-      `INSERT INTO daily_log (
-        id, 
-        created_at, 
-        updated_at, 
-        metric_id, 
-        date, 
-        timezone, 
-        value_string, 
-        value_numeric, 
-        user_id, 
-        device_id, 
-        is_synced
+  const statement = await db.prepareAsync(
+    `INSERT INTO daily_log (
+        id, created_at, updated_at, metric_id, date, timezone, value_string, value_numeric, user_id, device_id, is_synced
       ) VALUES (
-        $id, 
-        $createdAt, 
-        $updatedAt, 
-        $metricId, 
-        $date, 
-        $timezone, 
-        $valueString, 
-        $valueNumeric, 
-        $userId, 
-        $deviceId, 
-        $isSynced
+        $id, $createdAt, $updatedAt, $metricId, $date, $timezone, $valueString, $valueNumeric, $userId, $deviceId, $isSynced
       );`,
-    );
+  );
 
-    // TODO: 클라이언트 전달값과 DB 저장값 간의 매핑을 위한 변환 작업
+  try {
+    // 로컬DB 측정값별 타입 변환
+    // 생성 시각(created_at)과 수정 시각(updated_at)은 초 단위 Unix Timestamp로 기록
+    // 기상시간, 취침시간은 UTC ISO 8601 형식(z 포함)으로 기록
+    // 총 수면시간은 분 단위로 환산하여 기록
 
-    await statement.executeAsync({
-      // $id: logId,
-      // $createdAt: nowInSeconds,
-      // $updatedAt: nowInSeconds,
-      // $metricId: getMetricId(),
-      // $date: data.date,
-      // $timezone: data.timeZone,
-      // // $valueString: valueString,
-      // // $valueNumeric: valueNumeric, // 시간/시각 환산 규칙은 호출부에서 처리 후 진입
-      // $userId: userId,
-      // // $deviceId: deviceId,
-      // $isSynced: isSynced ? 1 : 0, // 규칙 1 반영 (0 또는 1)
-    });
+    const nowInSeconds = dayjs().unix();
+    const isSynced = false;
+    const userId = currentUserUuid;
+    const deviceId = currentDevice;
+
+    for (const metric of metricConfigs) {
+      const logId = uuid.v4();
+      const metricId = metric.id;
+
+      let valueString: string | null = null;
+      let valueNumeric: number | null = null;
+
+      if (metric.client_key === totalSleepDurationKey) {
+        const totalSleepDuration =
+          (dayjs(data.wakeTime).unix() - dayjs(data.bedTime).unix()) / 60; // 분 단위
+        valueNumeric = totalSleepDuration;
+      } else if (metric.value_type === 'string') {
+        valueString = data[metric.client_key as keyof DailyLog] as string;
+      } else if (metric.value_type === 'numeric') {
+        valueNumeric = data[metric.client_key as keyof DailyLog] as number;
+      }
+
+      // INSERT INTO daily_log 실행
+      await statement.executeAsync({
+        $id: logId,
+        $createdAt: nowInSeconds,
+        $updatedAt: nowInSeconds,
+        $metricId: metricId,
+        $date: data.date,
+        $timezone: data.timeZone,
+        $valueString: valueString,
+        $valueNumeric: valueNumeric,
+        $userId: userId,
+        $deviceId: deviceId,
+        $isSynced: isSynced ? 1 : 0, // 규칙 1 반영 (0 또는 1)
+      });
+    }
+
+    return true; // 성공 시 true 반환
   } catch (error) {
     // TODO: 에러 핸들링
     console.log('saveDailyLogToLocal 에러', error);
+
+    return false; // 실패 시 false 반환
   } finally {
-    await statement?.finalizeAsync();
+    await statement.finalizeAsync();
   }
 }

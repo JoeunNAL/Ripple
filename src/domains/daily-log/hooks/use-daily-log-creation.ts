@@ -190,7 +190,6 @@ export function useDailyLogCreation() {
 
     // 형식 변환
     // TODO: 서버 추가할 때 사용자, 디바이스 id, 타임존 추출
-    const deviceId = '';
     const timeZone = defaultTimeZone;
     const date = dayjs().format('YYYY-MM-DD');
     const utcBedTime = convertSleepTimeToUTCISO(bedTime, timeZone);

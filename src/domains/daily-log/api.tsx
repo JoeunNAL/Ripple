@@ -14,6 +14,9 @@ export interface DailyLog {
   timeZone: string;
 }
 
+// 수집 항목 중 총 수면시간은 DailyLog 인터페이스에 존재하지 않으므로 별도의 키를 정의
+export const totalSleepDurationKey = 'totalSleepDuration';
+
 // TODO: 타입 확인 후 변경
 const dummyData = [
   {
@@ -53,30 +56,31 @@ async function saveDailyLog(data: DailyLog) {
   try {
     // 필수값 : date, moodScore, deviceId, version, timeZone
 
-    console.log('Saving daily log with data:', data);
+    // console.log('Saving daily log with data:', data);
 
-    saveDailyLogToLocal(data);
+    const success = await saveDailyLogToLocal(data);
 
-    // TODO: 로컬 저장 성공시 알림
-    // Alert.alert('저장 완료', '오늘 기록이 안전하게 저장되었습니다.', [
-    //   {
-    //     text: '확인',
-    //     // onPress: () => router.replace('/'),
-    //   },
-    // ]);
-
-    // throw Error;
-  } catch (error) {
-    // TODO: 로컬저장 vs 서버저장 문제인지 확인 필요
-    Alert.alert(
-      '저장 실패',
-      `기록을 저장하는데에 문제가 생겼습니다. ${error}`,
-      [
+    if (success) {
+      Alert.alert('저장 완료', '오늘 기록이 안전하게 저장되었습니다.', [
         {
           text: '확인',
+          // onPress: () => router.replace('/'),
         },
-      ],
-    );
+      ]);
+    } else {
+      Alert.alert(
+        '저장 실패',
+        `기록을 저장하는데에 문제가 생겼습니다. 다시 시도해주세요.`,
+        [
+          {
+            text: '확인',
+          },
+        ],
+      );
+    }
+  } catch (error) {
+    // TODO: 로컬저장 vs 서버저장 문제인지 확인 필요
+    console.log('saveDailyLog 에러', error);
   }
 }
 
