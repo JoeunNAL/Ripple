@@ -6,7 +6,7 @@ import Colors from '@/constants/theme';
 import {
   DayOption,
   Daypart,
-  convertSleepTimePreview,
+  defaultTimeZone,
   useDailyLogCreation,
 } from '@/domains/daily-log/hooks/use-daily-log-creation';
 import { RecordPageMode } from '@/domains/daily-log/type';
@@ -15,6 +15,7 @@ import FormLabel from '@/screens/daily-log/components/form-label';
 import FormSectionDescription from '@/screens/daily-log/components/form-section-description';
 import FormSubTitle from '@/screens/daily-log/components/form-sub-title';
 import CompactSleepTimePicker from '@/screens/daily-log/components/sleep-time-picker';
+import dayjs from 'dayjs';
 
 export const goalControlMetrics = [
   { key: 'control', label: '통제감' },
@@ -42,7 +43,20 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
     changeMinute,
     changeDaypart,
     handleSubmit,
+    utcBedTime,
+    utcWakeTime,
   } = useDailyLogForm();
+
+  const previewWakeTime = convertUTCTimeToSleepTimePreview(utcWakeTime);
+  const previewBedTime = convertUTCTimeToSleepTimePreview(utcBedTime);
+
+  // 로컬 24시간 표기 형식 'YYYY-MM-DD HH:mm'으로 반환
+  // UTC ISO -> 사용자 기기의 로컬 타임
+  function convertUTCTimeToSleepTimePreview(utcTime: string): string {
+    let targetDate = dayjs(utcTime).tz(defaultTimeZone);
+
+    return targetDate.format('YYYY.MM.DD HH:mm');
+  }
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
@@ -107,7 +121,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
           <View style={styles.timeFieldHeader}>
             <FormLabel>어제 취침 시간</FormLabel>
             <ThemedText style={styles.timeFieldValue}>
-              {convertSleepTimePreview(bedTime)}
+              {previewBedTime}
             </ThemedText>
           </View>
           <CompactSleepTimePicker
@@ -129,7 +143,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
           <View style={styles.timeFieldHeader}>
             <FormLabel>오늘 기상 시간</FormLabel>
             <ThemedText style={styles.timeFieldValue}>
-              {convertSleepTimePreview(wakeTime)}
+              {previewWakeTime}
             </ThemedText>
           </View>
           <CompactSleepTimePicker

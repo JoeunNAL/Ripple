@@ -52,19 +52,21 @@ export function convertTo24Hour(hour: number, daypart: Daypart): number {
 }
 
 // UTC ISO 8601 형식(YYYY-MM-DDTHH:mm:ssZ)으로 변경
+// 사용자 기기의 로컬 타임 -> UTC ISO
 export function convertSleepTimeToUTCISO(
   sleepTime: SleepTimeOfDay,
   userTimeZone?: string,
+  timeOnly = false,
 ): string {
   const { dayOption, hour, minute, daypart } = sleepTime;
 
   const tz = userTimeZone || defaultTimeZone; // 기본값 서울
 
-  // 특정 날의 00:00:00(시간)으로 초기화
+  // 사용기기의 Local의 특정 날 00:00:00(시간)으로 초기화
   let targetDate = dayjs().tz(tz).startOf('day');
 
   // 날짜 확정
-  if (dayOption === yesterdayText) {
+  if (!timeOnly && dayOption === yesterdayText) {
     targetDate = targetDate.subtract(1, 'day');
   }
 
@@ -77,25 +79,6 @@ export function convertSleepTimeToUTCISO(
     .format();
 }
 
-// 로컬 시간 YYYY-MM-DD HH:mm 24시간 표기 형식으로 반환
-export function convertSleepTimePreview(sleepTime: SleepTimeOfDay): string {
-  // 특정 날의 00:00:00(시간)으로 초기화
-  let targetDate = dayjs().tz(defaultTimeZone).startOf('day');
-
-  // 날짜 확정
-  if (sleepTime.dayOption === yesterdayText) {
-    targetDate = targetDate.subtract(1, 'day');
-  }
-
-  return targetDate
-    .hour(convertTo24Hour(sleepTime.hour, sleepTime.daypart))
-    .minute(sleepTime.minute)
-    .second(0)
-    .millisecond(0)
-    .tz(defaultTimeZone)
-    .format('YYYY.MM.DD HH:mm');
-}
-
 export function useDailyLogCreation() {
   const [ratings, setRatings] = useState({
     mood: 0,
@@ -105,6 +88,10 @@ export function useDailyLogCreation() {
   });
   const [bedTime, setBedTime] = useState(initialSleepTimeState);
   const [wakeTime, setWakeTime] = useState(initialSleepTimeState);
+
+  const timeZone = defaultTimeZone;
+  const utcBedTime = convertSleepTimeToUTCISO(bedTime, timeZone);
+  const utcWakeTime = convertSleepTimeToUTCISO(wakeTime, timeZone, true);
 
   const completedCount = useMemo(() => {
     let count = 0;
@@ -189,11 +176,7 @@ export function useDailyLogCreation() {
     }
 
     // 형식 변환
-    // TODO: 서버 추가할 때 사용자, 디바이스 id, 타임존 추출
-    const timeZone = defaultTimeZone;
     const date = dayjs().format('YYYY-MM-DD');
-    const utcBedTime = convertSleepTimeToUTCISO(bedTime, timeZone);
-    const utcWakeTime = convertSleepTimeToUTCISO(wakeTime, timeZone);
 
     dailyLogApi.saveDailyLog({
       date,
@@ -224,5 +207,10 @@ export function useDailyLogCreation() {
     changeDayOption,
     changeDaypart,
     handleSubmit,
+
+    // 시간 표기 관련 변수
+    utcBedTime,
+    utcWakeTime,
+    convertSleepTimeToUTCISO,
   };
 }
