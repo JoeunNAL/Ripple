@@ -16,6 +16,7 @@ import FormSectionDescription from '@/screens/daily-log/components/form-section-
 import FormSubTitle from '@/screens/daily-log/components/form-sub-title';
 import CompactSleepTimePicker from '@/screens/daily-log/components/sleep-time-picker';
 import dayjs from 'dayjs';
+import { useMemo } from 'react';
 
 export const goalControlMetrics = [
   { key: 'control', label: '통제감' },
@@ -57,6 +58,13 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
 
     return targetDate.format('YYYY.MM.DD HH:mm');
   }
+
+  const previewSleepDuration = useMemo(() => {
+    const hoursCount = Math.floor(sleepDuration / 60);
+    const minutesCount = sleepDuration % 60;
+
+    return `${hoursCount}시간 ${minutesCount}분`;
+  }, [sleepDuration]);
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
@@ -162,7 +170,9 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
         </View>
         <ThemedView style={styles.durationCard}>
           <ThemedText style={styles.durationLabel}>추정 수면시간</ThemedText>
-          <ThemedText style={styles.durationText}>{sleepDuration}</ThemedText>
+          <ThemedText style={styles.durationText}>
+            {previewSleepDuration}
+          </ThemedText>
         </ThemedView>
 
         <View style={styles.sleepQualityRow}>

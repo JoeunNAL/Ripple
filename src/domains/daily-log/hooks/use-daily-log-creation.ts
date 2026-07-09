@@ -108,21 +108,11 @@ export function useDailyLogCreation() {
   }, [ratings, bedTime, wakeTime]);
 
   const sleepDuration = useMemo(() => {
-    // TODO: bedTime, wakeTime을 기반으로 수면시간 계산
-    // const start = bedTime.hour * 60 + bedTime.minute;
-    // let end = wakeTime.hour * 60 + wakeTime.minute;
+    const start = dayjs(utcBedTime);
+    const end = dayjs(utcWakeTime);
 
-    // if (end <= start) {
-    //   end += 24 * 60;
-    // }
-
-    // const diff = end - start;
-    // const hoursCount = Math.floor(diff / 60);
-    // const minutesCount = diff % 60;
-
-    // return `${hoursCount}시간 ${minutesCount}분`;
-    return '7시간 30분';
-  }, [bedTime, wakeTime]);
+    return end.diff(start, 'minute');
+  }, [utcBedTime, utcWakeTime]);
 
   const setRating = (key: keyof typeof ratings, value: number) => {
     setRatings(prevState => ({ ...prevState, [key]: value }));
