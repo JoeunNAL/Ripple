@@ -93,6 +93,13 @@ export function useDailyLogCreation() {
   const utcBedTime = convertSleepTimeToUTCISO(bedTime, timeZone);
   const utcWakeTime = convertSleepTimeToUTCISO(wakeTime, timeZone, true);
 
+  const sleepDuration = useMemo(() => {
+    const start = dayjs(utcBedTime);
+    const end = dayjs(utcWakeTime);
+
+    return end.diff(start, 'minute');
+  }, [utcBedTime, utcWakeTime]);
+
   const completedCount = useMemo(() => {
     let count = 0;
 
@@ -100,19 +107,10 @@ export function useDailyLogCreation() {
     if (ratings.sleepQuality > 0) count++;
     if (ratings.control > 0) count++;
     if (ratings.goalSatisfaction > 0) count++;
-
-    if (bedTime.hour >= 0 && bedTime.minute >= 0) count++;
-    if (wakeTime.hour >= 0 && wakeTime.minute >= 0) count++;
+    if (sleepDuration >= 0) count++;
 
     return count;
-  }, [ratings, bedTime, wakeTime]);
-
-  const sleepDuration = useMemo(() => {
-    const start = dayjs(utcBedTime);
-    const end = dayjs(utcWakeTime);
-
-    return end.diff(start, 'minute');
-  }, [utcBedTime, utcWakeTime]);
+  }, [ratings, sleepDuration]);
 
   const setRating = (key: keyof typeof ratings, value: number) => {
     setRatings(prevState => ({ ...prevState, [key]: value }));
@@ -158,6 +156,16 @@ export function useDailyLogCreation() {
     // 필수값 체크
     if (ratings.mood === 0) {
       Alert.alert('', '오늘의 기분을 선택해주세요.', [
+        {
+          text: '확인',
+        },
+      ]);
+      return;
+    }
+
+    // 수면시간 오류 체크
+    if (sleepDuration < 0) {
+      Alert.alert('', '수면시간을 다시 선택해주세요.', [
         {
           text: '확인',
         },

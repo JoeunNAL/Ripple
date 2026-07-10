@@ -60,10 +60,13 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
   }
 
   const previewSleepDuration = useMemo(() => {
-    const hoursCount = Math.floor(sleepDuration / 60);
-    const minutesCount = sleepDuration % 60;
+    const isPositive = sleepDuration >= 0 ? '' : '-';
 
-    return `${hoursCount}시간 ${minutesCount}분`;
+    const positiveDuration = Math.abs(sleepDuration);
+    const hours = Math.floor(positiveDuration / 60);
+    const minutes = Math.abs(sleepDuration % 60);
+
+    return `${isPositive} ${hours}시간 ${minutes}분`;
   }, [sleepDuration]);
 
   return (
