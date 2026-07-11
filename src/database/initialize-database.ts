@@ -16,6 +16,15 @@ const statements = [
     is_anonymous INTEGER NOT NULL DEFAULT 1 CHECK (is_anonymous IN (0, 1)),
     last_synced_at INTEGER
   );`,
+    `CREATE TABLE IF NOT EXISTS device (
+    id TEXT PRIMARY KEY,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    os_version TEXT,
+    device_model TEXT,
+    user_id TEXT NOT NULL,
+    FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE
+  );`,
   // `CREATE TABLE IF NOT EXISTS user_setting (
   //   id INTEGER PRIMARY KEY AUTOINCREMENT,
   //   created_at INTEGER NOT NULL,
@@ -23,7 +32,7 @@ const statements = [
   //   deleted_at INTEGER,
   //   user_id TEXT NOT NULL UNIQUE,
   //   target_sleep_time INTEGER NOT NULL DEFAULT 480,
-  //   FOREIGN KEY(user_id) REFERENCES user(id)
+  //   FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE
   // );`,
   // `CREATE TABLE IF NOT EXISTS user_profile (
   //   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -33,8 +42,8 @@ const statements = [
   //   user_id TEXT NOT NULL UNIQUE,
   //   nickname TEXT NOT NULL,
   //   birth_date INTEGER,
-  //   gender TEXT NOT NULL DEFAULT 'none' CHECK (gender IN ('male', 'female', 'none')) ,
-  //   FOREIGN KEY(user_id) REFERENCES user(id)
+  //   gender TEXT NOT NULL DEFAULT 'none' CHECK (gender IN ('male', 'female', 'none')),
+  //   FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE
   // );`,
   `CREATE TABLE IF NOT EXISTS metric (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -60,7 +69,8 @@ const statements = [
     device_id TEXT NOT NULL,
     is_synced INTEGER NOT NULL DEFAULT 0 CHECK (is_synced IN (0, 1)),
     FOREIGN KEY(metric_id) REFERENCES metric(id),
-    FOREIGN KEY(user_id) REFERENCES user(id),
+    FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE,
+    FOREIGN KEY(device_id) REFERENCES device(id) ON DELETE CASCADE,
     CONSTRAINT uq_user_date_metric UNIQUE(user_id, date, metric_id)
   );`,
   ...insertQueries,
