@@ -1,5 +1,8 @@
 import { insertQueries } from '@/domains/daily-log/constants';
+import * as SQLite from 'expo-sqlite';
 import { type SQLiteDatabase } from 'expo-sqlite';
+
+let sqliteDbInstance: null | SQLite.SQLiteDatabase = null;
 
 export const databaseName = 'mind-log.db';
 
@@ -70,7 +73,6 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
 
     await db.withTransactionAsync(async () => {
       for (const statement of statements) {
-        console.log('-----', 'Executing SQL statement:', statement);
         await db.execAsync(statement);
       }
     });
@@ -80,4 +82,13 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
     console.error('Failed to initialize database:', error);
     throw error;
   }
+}
+
+export async function getDB() {
+  // 실행 후 최초 1회만 DB 연결을 실행하기 위함
+  if (!sqliteDbInstance) {
+    sqliteDbInstance = await SQLite.openDatabaseAsync(databaseName);
+  }
+
+  return sqliteDbInstance;
 }

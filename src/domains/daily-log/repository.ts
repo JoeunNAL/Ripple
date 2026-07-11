@@ -1,18 +1,16 @@
-import { databaseName } from '@/database/initialize-database';
+import { getDB } from '@/database/initialize-database';
 import { DailyLog, totalSleepDurationKey } from '@/domains/daily-log/api';
 import { metricConfigs } from '@/domains/daily-log/constants';
 import uuid from 'react-native-uuid';
 
 import dayjs from 'dayjs';
-import * as SQLite from 'expo-sqlite';
 
 // 테스트용 임시 선언
 const currentUserUuid = uuid.v4();
 const currentDevice = uuid.v4();
 
 export async function saveDailyLogToLocal(data: DailyLog) {
-  const db = await SQLite.openDatabaseAsync(databaseName);
-
+  const db = await getDB();
   const statement = await db.prepareAsync(
     `INSERT INTO daily_log (
         id, created_at, updated_at, metric_id, date, timezone, value_string, value_numeric, user_id, device_id, is_synced
