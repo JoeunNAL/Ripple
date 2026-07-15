@@ -14,15 +14,16 @@ const statements = [
     deleted_at INTEGER,
     version INTEGER NOT NULL DEFAULT 1,
     is_anonymous INTEGER NOT NULL DEFAULT 1 CHECK (is_anonymous IN (0, 1)),
+    is_synced INTEGER NOT NULL DEFAULT 0 CHECK (is_synced IN (0, 1)),
     last_synced_at INTEGER
   );`,
-    `CREATE TABLE IF NOT EXISTS device (
+  `CREATE TABLE IF NOT EXISTS device (
     id TEXT PRIMARY KEY,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
+    user_id TEXT NOT NULL,
     os_version TEXT,
     device_model TEXT,
-    user_id TEXT NOT NULL,
     FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE
   );`,
   // `CREATE TABLE IF NOT EXISTS user_setting (
@@ -98,6 +99,9 @@ export async function getDB() {
   // 실행 후 최초 1회만 DB 연결을 실행하기 위함
   if (!sqliteDbInstance) {
     sqliteDbInstance = await SQLite.openDatabaseAsync(databaseName);
+
+    await sqliteDbInstance.execAsync('PRAGMA journal_mode = WAL');
+    await sqliteDbInstance.execAsync('PRAGMA foreign_keys = ON');
   }
 
   return sqliteDbInstance;
