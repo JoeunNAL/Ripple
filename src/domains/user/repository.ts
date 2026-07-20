@@ -10,6 +10,24 @@ interface NewUserProps {
   osVersion: string;
 }
 
+interface BaseTimestamp {
+  created_at: number;
+  updated_at: number;
+}
+interface DeviceTable extends BaseTimestamp {
+  id: string;
+  user_id: string;
+  device_model: string;
+  os_version: string;
+}
+
+interface UserTable extends BaseTimestamp {
+  id: string;
+  user_id: string;
+  device_model: string;
+  os_version: string;
+}
+
 export type NullableSQLiteStatement = null | SQLiteStatement;
 
 export async function createNewUser({
@@ -89,5 +107,48 @@ export async function createNewUser({
   } finally {
     await userStatement?.finalizeAsync();
     await deviceStatement?.finalizeAsync();
+  }
+}
+
+export async function searchLocalUser(deviceId: string) {
+  const db = await getDB();
+  let deviceStatement: NullableSQLiteStatement = null;
+  let userStatement: NullableSQLiteStatement = null;
+
+  try {
+    deviceStatement = await db.prepareAsync(`
+      SELECT id, user_id FROM device WHERE id = $device_id
+    `);
+    userStatement = await db.prepareAsync(`
+      SELECT * FROM user WHERE id = $user_id
+    `);
+
+    const deviceResult = await deviceStatement.executeAsync<DeviceTable>({
+      $device_id: deviceId,
+    });
+
+    const deviceFirstRow = await deviceResult.getFirstAsync();
+
+    const userId = deviceFirstRow?.user_id;
+
+    if (!userId) {
+      return false;
+    }
+
+    const userResult = await userStatement.executeAsync<UserTable>({
+      $user_id: userId,
+    });
+    const userFirstRow = await userResult.getFirstAsync();
+
+    return userFirstRow;
+  } catch (error) {
+    console.log('searchLocalUser 에러', error);
+
+    throw new Error(
+      `로컬 searchLocalUser 에러 발생: ${(error as Error).message}`,
+    );
+  } finally {
+    await deviceStatement?.finalizeAsync();
+    await userStatement?.finalizeAsync();
   }
 }
