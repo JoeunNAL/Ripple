@@ -1,0 +1,60 @@
+import keys from '@/constants/key';
+import { createNewUser, searchLocalUser } from '@/domains/user/repository';
+import { getDeviceId, setNewDeviceId } from '@/utils/auth';
+import secureStorage from '@/utils/secure-storage';
+import * as Device from 'expo-device';
+import { useEffect, useState } from 'react';
+
+export function useUserInit() {
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    async function initUser() {
+      try {
+        // 디바이스 체크
+        let deviceId = await getDeviceId();
+
+        if (!deviceId) {
+          deviceId = await setNewDeviceId();
+        }
+
+        if (!deviceId) {
+          throw new Error(`Device ID 생성 실패`);
+        }
+
+        // user 체크
+        const user = await searchLocalUser(deviceId);
+
+        // user 정보 보안을 위해 secure-storage에 저장
+        if (!!user) {
+          await secureStorage.setItem(keys.userInfoKey, JSON.stringify(user));
+        } else {
+          // 익명 사용자 등록
+          const deviceModel = Device.modelName || '';
+          const osVersion = `${Device.osName || ''} ${Device.osVersion || ''}`;
+
+          const newUser = await createNewUser({
+            deviceId,
+            version: 1,
+            deviceModel,
+            osVersion,
+          });
+
+          await secureStorage.setItem(
+            keys.userInfoKey,
+            JSON.stringify(newUser.data),
+          );
+        }
+
+        setIsReady(true);
+      } catch (error) {
+        setIsReady(false);
+        console.error('로컬 사용자 조회 실패:', error);
+      }
+    }
+
+    initUser();
+  }, []);
+
+  return { isReady };
+}

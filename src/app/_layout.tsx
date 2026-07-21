@@ -2,6 +2,7 @@ import {
   databaseName,
   initializeDatabase,
 } from '@/database/initialize-database';
+import { useUserInit } from '@/domains/user/hooks/use-user-Init';
 import { useColorScheme } from '@/hooks/use-color-scheme.web';
 import {
   DarkTheme,
@@ -26,15 +27,22 @@ export default function RootLayout() {
         <ThemeProvider
           value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
         >
-          <Stack screenOptions={{ headerShown: true }}>
-            <Stack.Screen
-              name="(home)/index"
-              options={{ headerShown: false }}
-            />
-          </Stack>
+          <AppInnerContent />
           <StatusBar style="auto" />
         </ThemeProvider>
       </SQLiteProvider>
     </Suspense>
+  );
+}
+
+function AppInnerContent() {
+  const { isReady } = useUserInit();
+
+  if (!isReady) return null;
+
+  return (
+    <Stack screenOptions={{ headerShown: true }}>
+      <Stack.Screen name="(home)/index" options={{ headerShown: false }} />
+    </Stack>
   );
 }
