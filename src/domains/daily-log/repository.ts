@@ -2,12 +2,13 @@ import { getDB } from '@/database/initialize-database';
 import { DailyLog, totalSleepDurationKey } from '@/domains/daily-log/api';
 import { metricConfigs } from '@/domains/daily-log/constants';
 import uuid from 'react-native-uuid';
+import { dbLogDateFormat } from './hooks/use-daily-log-creation';
 
+import keys from '@/constants/key';
+import { DailyLogTable } from '@/domains/daily-log/types/table';
+import { NullableSQLiteStatement } from '@/domains/user/repository';
+import secureStorage from '@/utils/secure-storage';
 import dayjs from 'dayjs';
-
-// 테스트용 임시 선언
-const currentUserUuid = uuid.v4();
-const currentDevice = uuid.v4();
 
 export async function saveDailyLogToLocal(data: DailyLog) {
   const db = await getDB();
@@ -25,10 +26,11 @@ export async function saveDailyLogToLocal(data: DailyLog) {
     // 기상시간, 취침시간은 UTC ISO 8601 형식(z 포함)으로 기록
     // 총 수면시간은 분 단위로 환산하여 기록
 
+    const userInfo = await secureStorage.getItem(keys.userInfoKey);
+    const deviceId = await secureStorage.getItem(keys.deviceIdKey);
+    const userId = JSON.parse(userInfo).id;
     const nowInSeconds = dayjs().unix();
     const isSynced = false;
-    const userId = currentUserUuid;
-    const deviceId = currentDevice;
 
     for (const metric of metricConfigs) {
       const logId = uuid.v4();
@@ -65,11 +67,58 @@ export async function saveDailyLogToLocal(data: DailyLog) {
 
     return true; // 성공 시 true 반환
   } catch (error) {
-    // TODO: 에러 핸들링
     console.log('saveDailyLogToLocal 에러', error);
 
     return false; // 실패 시 false 반환
   } finally {
     await statement.finalizeAsync();
+  }
+}
+
+export async function getTodayLocalLogs({
+  deviceId,
+  timeZone,
+}: {
+  deviceId: string;
+  timeZone: string;
+}) {
+  const db = await getDB();
+
+  let dailyStatement: NullableSQLiteStatement = null;
+
+  try {
+    dailyStatement = await db.prepareAsync(
+      `SELECT * FROM daily_log WHERE date = $date AND device_id = $device_id`,
+    );
+
+    const todayDate = dayjs().tz(timeZone).format(dbLogDateFormat);
+
+    const logResult = await dailyStatement.executeAsync<DailyLogTable>({
+      $date: todayDate,
+      $device_id: deviceId,
+    });
+
+    const logRecords = await logResult.getAllAsync();
+    const formattedLogs = logRecords.map((rowValue: DailyLogTable) => {
+      const metricConfig = metricConfigs[rowValue.metric_id - 1];
+
+      return {
+        key: metricConfig.type,
+        is_completed:
+          metricConfig.value_type === 'string'
+            ? !!rowValue.value_string
+            : !!rowValue.value_numeric,
+      };
+    });
+
+    return {
+      date: todayDate,
+      total_count: 5,
+      items: formattedLogs,
+    };
+  } catch (error) {
+    console.error('getTodayLocalLogs 오류', error);
+  } finally {
+    dailyStatement?.finalizeAsync();
   }
 }

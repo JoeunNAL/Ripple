@@ -6,16 +6,30 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import Colors from '@/constants/theme';
+import { useDailyProgress } from '@/domains/daily-log/hooks/use-daily-progress';
+import { MetricName } from '@/domains/daily-log/types/key';
 import * as Sharing from 'expo-sharing';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+// import { useColorScheme } from '@/hooks/use-color-scheme';
 
-const stats = [
-  { label: '오늘의 기분', value: '기분 체크' },
-  { label: '합산 수면시간', value: '수면량 확인' },
-  { label: '수면의 질', value: '휴식의 깊이' },
-  { label: '통제감', value: '오늘의 안정감' },
-  { label: '목표 달성 만족도', value: '완료 감각' },
+export const todayProgressConfig = [
+  { label: '오늘의 기분', value: '기분 체크', key: MetricName.MOOD },
+  {
+    label: '합산 수면시간',
+    value: '수면량 확인',
+    key: MetricName.TOTAL_SLEEP_DURATION,
+  },
+  {
+    label: '수면의 질',
+    value: '휴식의 깊이',
+    key: MetricName.SLEEP_QUALITY,
+  },
+  { label: '통제감', value: '오늘의 안정감', key: MetricName.CONTROL_LEVEL },
+  {
+    label: '목표 달성 만족도',
+    value: '완료 감각',
+    key: MetricName.GOAL_SATISFACTION,
+  },
 ];
 
 // 개발용 임시 생성
@@ -44,9 +58,13 @@ async function exportDatabase() {
 
 export default function LogTodayScreen() {
   const router = useRouter();
-  const colorScheme = useColorScheme() ?? 'light';
+  const colorScheme = 'light';
+  // TODO: 다크모드 색상 설정 후 변경
+  // const colorScheme = useColorScheme() ?? 'light';
   const theme = Colors[colorScheme];
-  const completed = 2;
+
+  const { totalCount, completedItemCount, activeMetricProgress } =
+    useDailyProgress();
 
   return (
     <ScrollView style={[styles.page, { backgroundColor: theme.background }]}>
@@ -59,15 +77,20 @@ export default function LogTodayScreen() {
             <ThemedText type="subtitle" style={styles.cardTitle}>
               오늘의 데이터
             </ThemedText>
-            <ThemedText style={styles.cardBadge}>{completed}/5 완료</ThemedText>
+            <ThemedText style={styles.cardBadge}>
+              {completedItemCount}/{totalCount} 완료
+            </ThemedText>
           </View>
           <ThemedText style={styles.cardHint}>
             오늘 입력해야 할 항목이 얼마나 채워졌는지 한눈에 확인해보세요.
           </ThemedText>
-          {stats.map((item, index) => (
+          {todayProgressConfig.map((item, index) => (
             <View key={item.label} style={styles.statRow}>
               <View
-                style={[styles.dot, index < completed && styles.dotFilled]}
+                style={[
+                  styles.dot,
+                  activeMetricProgress[item.key] && styles.dotFilled,
+                ]}
               />
               <View style={styles.statTextGroup}>
                 <ThemedText style={styles.statName}>{item.label}</ThemedText>

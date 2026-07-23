@@ -3,8 +3,8 @@ import { Alert } from 'react-native';
 
 export interface DailyLog {
   date: string; // '2024-06-01'
-  moodScore: number;
-  controlScale: number;
+  mood: number;
+  controlLevel: number;
   goalSatisfaction: number;
   bedTime: string; // '2026-05-17T23:30:00Z' UTC ISO 8601 형식
   wakeTime: string; // '2026-05-17T23:30:00Z' UTC ISO 8601 형식
@@ -54,7 +54,7 @@ async function fetchDailyLogs(date: string) {
 /* POST /api/v1/logs */
 async function saveDailyLog(data: DailyLog) {
   try {
-    // 필수값 : date, moodScore, deviceId, version, timeZone
+    // 필수값 : date, mood, deviceId, version, timeZone
 
     // console.log('Saving daily log with data:', data);
 

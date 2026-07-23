@@ -10,7 +10,7 @@ interface NewUserProps {
   osVersion: string;
 }
 
-interface BaseTimestamp {
+export interface BaseTimestamp {
   created_at: number;
   updated_at: number;
 }

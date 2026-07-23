@@ -1,20 +1,10 @@
 import { DailyLog, totalSleepDurationKey } from '@/domains/daily-log/api';
+import { MetricName } from '@/domains/daily-log/types/key';
 import dayjs from 'dayjs';
 
 // wheelPicker에서 표기되는 값 목록
 export const sleepLogDayOptions = ['어제', '오늘'];
 export const daypartOptions = ['AM', 'PM'];
-
-// 수집 항목 명 (도메인 지표)
-export enum MetricType {
-  MOOD = 'mood', // 기분
-  SLEEP_QUALITY = 'sleep_quality', // 수면의 질
-  WAKE_UP_TIME = 'wake_up_time', // 기상시간
-  BED_TIME = 'bed_time', // 취침시간
-  TOTAL_SLEEP_DURATION = 'total_sleep_duration', // 총 수면시간
-  CONTROL_LEVEL = 'control_level', // 통제감
-  GOAL_SATISFACTION = 'goal_satisfaction', // 목표 수행 만족도
-}
 
 // 지표별 데이터 저장 형태 (DB/시스템 타입 관점)
 export enum FieldDataType {
@@ -32,7 +22,7 @@ export enum InputComponentType {
 
 export interface MetricConfig {
   id: number;
-  type: MetricType;
+  type: MetricName;
   client_key: keyof DailyLog | typeof totalSleepDurationKey;
   label: string;
   value_type: FieldDataType;
@@ -48,8 +38,8 @@ export interface MetricConfig {
 export const metricConfigs: MetricConfig[] = [
   {
     id: 1,
-    type: MetricType.MOOD,
-    client_key: 'moodScore',
+    type: MetricName.MOOD,
+    client_key: 'mood',
     label: '기분',
     value_type: FieldDataType.NUMERIC,
     input_component: InputComponentType.FIVE_POINT_SCALE,
@@ -61,7 +51,7 @@ export const metricConfigs: MetricConfig[] = [
   },
   {
     id: 2,
-    type: MetricType.SLEEP_QUALITY,
+    type: MetricName.SLEEP_QUALITY,
     client_key: 'sleepQuality',
     label: '수면의 질',
     value_type: FieldDataType.NUMERIC,
@@ -74,7 +64,7 @@ export const metricConfigs: MetricConfig[] = [
   },
   {
     id: 3,
-    type: MetricType.WAKE_UP_TIME,
+    type: MetricName.WAKE_UP_TIME,
     client_key: 'wakeTime',
     label: '기상시간',
     value_type: FieldDataType.STRING, // 날짜를 포함한 UTC ISO 8601 문자열
@@ -87,7 +77,7 @@ export const metricConfigs: MetricConfig[] = [
   },
   {
     id: 4,
-    type: MetricType.BED_TIME,
+    type: MetricName.BED_TIME,
     client_key: 'bedTime',
     label: '취침시간',
     value_type: FieldDataType.STRING, // 날짜를 포함한 UTC ISO 8601 문자열
@@ -100,7 +90,7 @@ export const metricConfigs: MetricConfig[] = [
   },
   {
     id: 5,
-    type: MetricType.TOTAL_SLEEP_DURATION,
+    type: MetricName.TOTAL_SLEEP_DURATION,
     client_key: 'totalSleepDuration',
     label: '총 수면시간',
     value_type: FieldDataType.NUMERIC, // 분(Minute) 단위 환산 저장
@@ -113,8 +103,8 @@ export const metricConfigs: MetricConfig[] = [
   },
   {
     id: 6,
-    type: MetricType.CONTROL_LEVEL,
-    client_key: 'controlScale',
+    type: MetricName.CONTROL_LEVEL,
+    client_key: 'controlLevel',
     label: '통제감',
     value_type: FieldDataType.NUMERIC,
     input_component: InputComponentType.FIVE_POINT_SCALE,
@@ -127,7 +117,7 @@ export const metricConfigs: MetricConfig[] = [
   },
   {
     id: 7,
-    type: MetricType.GOAL_SATISFACTION,
+    type: MetricName.GOAL_SATISFACTION,
     client_key: 'goalSatisfaction',
     label: '목표 수행 만족도',
     value_type: FieldDataType.NUMERIC,

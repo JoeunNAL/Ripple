@@ -12,6 +12,8 @@ export const amText = 'AM';
 export const pmText = 'PM';
 export const defaultTimeZone = 'Asia/Seoul';
 
+export const dbLogDateFormat = 'YYYY-MM-DD';
+
 export const sleepTimeTickerConfig = {
   hour: 11,
   minute: 55,
@@ -174,12 +176,12 @@ export function useDailyLogCreation() {
     }
 
     // 형식 변환
-    const date = dayjs().format('YYYY-MM-DD');
+    const date = dayjs().format(dbLogDateFormat);
 
     dailyLogApi.saveDailyLog({
       date,
-      moodScore: ratings.mood,
-      controlScale: ratings.control,
+      mood: ratings.mood,
+      controlLevel: ratings.control,
       goalSatisfaction: ratings.goalSatisfaction,
       bedTime: utcBedTime,
       wakeTime: utcWakeTime,
