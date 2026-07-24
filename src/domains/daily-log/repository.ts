@@ -1,16 +1,20 @@
 import { getDB } from '@/database/initialize-database';
-import { DailyLog, totalSleepDurationKey } from '@/domains/daily-log/api';
-import { metricConfigs } from '@/domains/daily-log/constants';
+import {
+  DB_LOG_DATE_FORMAT,
+  TOTAL_SLEEP_DURATION_CLIENT_KEY,
+} from '@/domains/daily-log/constants/form';
 import uuid from 'react-native-uuid';
-import { dbLogDateFormat } from './hooks/use-daily-log-creation';
+import { metricConfigs } from './constants/metric';
+import { DailyLogFormValues } from './types/form';
 
 import keys from '@/constants/key';
 import { DailyLogTable } from '@/domains/daily-log/types/table';
-import { NullableSQLiteStatement } from '@/domains/user/repository';
+import { NullableSQLiteStatement } from '@/domains/user/types/table';
 import secureStorage from '@/utils/secure-storage';
 import dayjs from 'dayjs';
+import { MetricCompletionStatus } from './types/today-process';
 
-export async function saveDailyLogToLocal(data: DailyLog) {
+export async function saveDailyLogToLocal(data: DailyLogFormValues) {
   const db = await getDB();
   const statement = await db.prepareAsync(
     `INSERT INTO daily_log (
@@ -26,8 +30,8 @@ export async function saveDailyLogToLocal(data: DailyLog) {
     // 기상시간, 취침시간은 UTC ISO 8601 형식(z 포함)으로 기록
     // 총 수면시간은 분 단위로 환산하여 기록
 
-    const userInfo = await secureStorage.getItem(keys.userInfoKey);
-    const deviceId = await secureStorage.getItem(keys.deviceIdKey);
+    const userInfo = await secureStorage.getItem(keys.USER_INFO_KEY);
+    const deviceId = await secureStorage.getItem(keys.DEVICE_ID_KEY);
     const userId = JSON.parse(userInfo).id;
     const nowInSeconds = dayjs().unix();
     const isSynced = false;
@@ -39,14 +43,18 @@ export async function saveDailyLogToLocal(data: DailyLog) {
       let valueString: string | null = null;
       let valueNumeric: number | null = null;
 
-      if (metric.client_key === totalSleepDurationKey) {
+      if (metric.client_key === TOTAL_SLEEP_DURATION_CLIENT_KEY) {
         const totalSleepDuration =
           (dayjs(data.wakeTime).unix() - dayjs(data.bedTime).unix()) / 60; // 분 단위
         valueNumeric = totalSleepDuration;
       } else if (metric.value_type === 'string') {
-        valueString = data[metric.client_key as keyof DailyLog] as string;
+        valueString = data[
+          metric.client_key as keyof DailyLogFormValues
+        ] as string;
       } else if (metric.value_type === 'numeric') {
-        valueNumeric = data[metric.client_key as keyof DailyLog] as number;
+        valueNumeric = data[
+          metric.client_key as keyof DailyLogFormValues
+        ] as number;
       }
 
       // INSERT INTO daily_log 실행
@@ -91,7 +99,7 @@ export async function getTodayLocalLogs({
       `SELECT * FROM daily_log WHERE date = $date AND device_id = $device_id`,
     );
 
-    const todayDate = dayjs().tz(timeZone).format(dbLogDateFormat);
+    const todayDate = dayjs().tz(timeZone).format(DB_LOG_DATE_FORMAT);
 
     const logResult = await dailyStatement.executeAsync<DailyLogTable>({
       $date: todayDate,
@@ -99,17 +107,19 @@ export async function getTodayLocalLogs({
     });
 
     const logRecords = await logResult.getAllAsync();
-    const formattedLogs = logRecords.map((rowValue: DailyLogTable) => {
-      const metricConfig = metricConfigs[rowValue.metric_id - 1];
+    const formattedLogs: MetricCompletionStatus[] = logRecords.map(
+      (rowValue: DailyLogTable) => {
+        const metricConfig = metricConfigs[rowValue.metric_id - 1];
 
-      return {
-        key: metricConfig.type,
-        is_completed:
-          metricConfig.value_type === 'string'
-            ? !!rowValue.value_string
-            : !!rowValue.value_numeric,
-      };
-    });
+        return {
+          key: metricConfig.type,
+          is_completed:
+            metricConfig.value_type === 'string'
+              ? !!rowValue.value_string
+              : !!rowValue.value_numeric,
+        };
+      },
+    );
 
     return {
       date: todayDate,

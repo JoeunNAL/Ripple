@@ -27,7 +27,7 @@ export function useUserInit() {
 
         // user 정보 보안을 위해 secure-storage에 저장
         if (!!user) {
-          await secureStorage.setItem(keys.userInfoKey, JSON.stringify(user));
+          await secureStorage.setItem(keys.USER_INFO_KEY, JSON.stringify(user));
         } else {
           // 익명 사용자 등록
           const deviceModel = Device.modelName || '';
@@ -41,7 +41,7 @@ export function useUserInit() {
           });
 
           await secureStorage.setItem(
-            keys.userInfoKey,
+            keys.USER_INFO_KEY,
             JSON.stringify(newUser.data),
           );
         }

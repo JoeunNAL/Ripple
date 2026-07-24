@@ -4,42 +4,15 @@ import utc from 'dayjs/plugin/utc';
 import { SetStateAction, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 import { dailyLogApi } from '../api';
-
-/** 상수 */
-export const yesterdayText = '어제';
-export const todayText = '오늘';
-export const amText = 'AM';
-export const pmText = 'PM';
-export const defaultTimeZone = 'Asia/Seoul';
-
-export const dbLogDateFormat = 'YYYY-MM-DD';
-
-export const sleepTimeTickerConfig = {
-  hour: 11,
-  minute: 55,
-  gap: 5,
-};
-
-/** 타입 */
-export type DayOption = typeof yesterdayText | typeof todayText;
-export type Daypart = typeof amText | typeof pmText;
-
-export interface TimeOfDay {
-  hour: number; // 0 ~ 11
-  minute: number; // 0 ~ 59
-}
-
-export interface SleepTimeOfDay extends TimeOfDay {
-  dayOption: DayOption;
-  daypart: Daypart;
-}
-
-export const initialSleepTimeState: SleepTimeOfDay = {
-  dayOption: yesterdayText,
-  hour: 0,
-  minute: 0,
-  daypart: pmText,
-};
+import {
+  DB_LOG_DATE_FORMAT,
+  DEFAULT_TIME_ZONE,
+  initialSleepTimeState,
+  PM_TEXT,
+  sleepTimeTickerConfig,
+  YESTERDAY_KOREAN_TEXT,
+} from '../constants/form';
+import type { DayOption, Daypart, SleepTimeOfDay } from '../type';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -50,7 +23,7 @@ export function convertTo24Hour(hour: number, daypart: Daypart): number {
    * PM 00:00 -> 낮 12시
    * AM 00:00 -> 밤 자정(하루의 시작)
    */
-  return daypart === pmText ? hour + 12 : hour;
+  return daypart === PM_TEXT ? hour + 12 : hour;
 }
 
 // UTC ISO 8601 형식(YYYY-MM-DDTHH:mm:ssZ)으로 변경
@@ -62,13 +35,13 @@ export function convertSleepTimeToUTCISO(
 ): string {
   const { dayOption, hour, minute, daypart } = sleepTime;
 
-  const tz = userTimeZone || defaultTimeZone; // 기본값 서울
+  const tz = userTimeZone || DEFAULT_TIME_ZONE; // 기본값 서울
 
   // 사용기기의 Local의 특정 날 00:00:00(시간)으로 초기화
   let targetDate = dayjs().tz(tz).startOf('day');
 
   // 날짜 확정
-  if (!timeOnly && dayOption === yesterdayText) {
+  if (!timeOnly && dayOption === YESTERDAY_KOREAN_TEXT) {
     targetDate = targetDate.subtract(1, 'day');
   }
 
@@ -91,7 +64,7 @@ export function useDailyLogCreation() {
   const [bedTime, setBedTime] = useState(initialSleepTimeState);
   const [wakeTime, setWakeTime] = useState(initialSleepTimeState);
 
-  const timeZone = defaultTimeZone;
+  const timeZone = DEFAULT_TIME_ZONE;
   const utcBedTime = convertSleepTimeToUTCISO(bedTime, timeZone);
   const utcWakeTime = convertSleepTimeToUTCISO(wakeTime, timeZone, true);
 
@@ -176,7 +149,7 @@ export function useDailyLogCreation() {
     }
 
     // 형식 변환
-    const date = dayjs().format(dbLogDateFormat);
+    const date = dayjs().format(DB_LOG_DATE_FORMAT);
 
     dailyLogApi.saveDailyLog({
       date,
@@ -211,6 +184,5 @@ export function useDailyLogCreation() {
     // 시간 표기 관련 변수
     utcBedTime,
     utcWakeTime,
-    convertSleepTimeToUTCISO,
   };
 }

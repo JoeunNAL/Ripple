@@ -1,33 +1,28 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import Colors from '@/constants/theme';
+import FormLabel from '@/domains/daily-log/components/form-label';
+import FormSectionDescription from '@/domains/daily-log/components/form-section-description';
+import FormSubTitle from '@/domains/daily-log/components/form-sub-title';
+import CompactSleepTimePicker from '@/domains/daily-log/components/sleep-time-picker';
 import {
-  DayOption,
-  Daypart,
-  defaultTimeZone,
-  useDailyLogCreation,
-} from '@/domains/daily-log/hooks/use-daily-log-creation';
+  DEFAULT_TIME_ZONE,
+  formEvaluationCategory,
+} from '@/domains/daily-log/constants/form';
+import { useDailyLogCreation } from '@/domains/daily-log/hooks/use-daily-log-creation';
+import type { DayOption, Daypart } from '@/domains/daily-log/type';
 import { RecordPageMode } from '@/domains/daily-log/type';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import FormLabel from '@/screens/daily-log/components/form-label';
-import FormSectionDescription from '@/screens/daily-log/components/form-section-description';
-import FormSubTitle from '@/screens/daily-log/components/form-sub-title';
-import CompactSleepTimePicker from '@/screens/daily-log/components/sleep-time-picker';
 import dayjs from 'dayjs';
 import { useMemo } from 'react';
-
-export const goalControlMetrics = [
-  { key: 'control', label: '통제감' },
-  { key: 'goalSatisfaction', label: '목표 달성 만족도' },
-] as const;
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
   const colorScheme = useColorScheme() ?? 'light';
   const theme = Colors[colorScheme];
 
-  // const useCustomHook = mode === 'create' ? useDailyLogCreation : useDailyLogEditing;
+  // const useCustomHook =
+  // mode === 'create' ? useDailyLogCreation : useDailyLogEditing;
   const useDailyLogForm = useDailyLogCreation;
 
   const {
@@ -54,7 +49,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
   // 로컬 24시간 표기 형식 'YYYY-MM-DD HH:mm'으로 반환
   // UTC ISO -> 사용자 기기의 로컬 타임
   function convertUTCTimeToSleepTimePreview(utcTime: string): string {
-    let targetDate = dayjs(utcTime).tz(defaultTimeZone);
+    let targetDate = dayjs(utcTime).tz(DEFAULT_TIME_ZONE);
 
     return targetDate.format('YYYY.MM.DD HH:mm');
   }
@@ -218,7 +213,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
         <FormSectionDescription>
           오늘 하루를 내 뜻대로 잘 이끌었는지 체크해 보세요.
         </FormSectionDescription>
-        {goalControlMetrics.map(item => (
+        {formEvaluationCategory.map(item => (
           <View key={item.key} style={styles.ratingItemRow}>
             <FormLabel>{item.label}</FormLabel>
             <View style={styles.ratingScoreGroup}>

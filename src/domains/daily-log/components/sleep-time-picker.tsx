@@ -1,13 +1,12 @@
 import WheelPicker from '@/components/wheel-picker';
 import {
-  amText,
-  DayOption,
-  Daypart,
-  pmText,
+  AM_TEXT,
+  PM_TEXT,
+  TODAY_KOREAN_TEXT,
+  YESTERDAY_KOREAN_TEXT,
   sleepTimeTickerConfig,
-  todayText,
-  yesterdayText,
-} from '@/domains/daily-log/hooks/use-daily-log-creation';
+} from '@/domains/daily-log/constants/form';
+import type { DayOption, Daypart } from '@/domains/daily-log/type';
 import { StyleSheet, View } from 'react-native';
 
 export default function CompactSleepTimePicker({
@@ -68,18 +67,18 @@ export default function CompactSleepTimePicker({
 }
 
 function getNewDayOptionValue(dayOption: DayOption) {
-  if (dayOption === todayText) {
-    return yesterdayText;
+  if (dayOption === TODAY_KOREAN_TEXT) {
+    return YESTERDAY_KOREAN_TEXT;
   } else {
-    return todayText;
+    return TODAY_KOREAN_TEXT;
   }
 }
 
 function getNewDaypartValue(daypart: Daypart) {
-  if (daypart === amText) {
-    return pmText;
+  if (daypart === AM_TEXT) {
+    return PM_TEXT;
   } else {
-    return amText;
+    return AM_TEXT;
   }
 }
 

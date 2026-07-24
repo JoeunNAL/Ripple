@@ -1,12 +1,14 @@
-import { insertQueries } from '@/domains/daily-log/constants';
 import * as SQLite from 'expo-sqlite';
 import { type SQLiteDatabase } from 'expo-sqlite';
+import { insertQueries } from './metric-table';
 
 let sqliteDbInstance: null | SQLite.SQLiteDatabase = null;
 
 export const databaseName = 'mind-log.db';
 
 const statements = [
+  // `DROP TABLE IF EXISTS user;`,
+  // `DROP TABLE IF EXISTS device;`,
   `CREATE TABLE IF NOT EXISTS user (
     id TEXT PRIMARY KEY,
     created_at INTEGER NOT NULL,

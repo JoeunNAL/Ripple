@@ -1,12 +1,9 @@
-import { useEffect, useState } from 'react';
-
-import { defaultTimeZone } from '@/domains/daily-log/hooks/use-daily-log-creation';
+import { DEFAULT_TIME_ZONE } from '@/domains/daily-log/constants/form';
 import { getTodayLocalLogs } from '@/domains/daily-log/repository';
-import { MetricName } from '@/domains/daily-log/types/key';
 import { todayProgressConfig } from '@/screens/daily-log/log-today-screen';
 import { getDeviceId } from '@/utils/auth';
-
-type MetricProgressState = Partial<Record<MetricName, boolean>>;
+import { useEffect, useState } from 'react';
+import { MetricProgressState } from '../types/today-process';
 
 export function useDailyProgress() {
   const [totalCount, setTotalCount] = useState(0);
@@ -54,7 +51,7 @@ export function useDailyProgress() {
   }
 
   useEffect(() => {
-    getTodayLog(defaultTimeZone);
+    getTodayLog(DEFAULT_TIME_ZONE);
   }, []);
 
   return {

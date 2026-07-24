@@ -1,38 +1,10 @@
-import { DailyLog, totalSleepDurationKey } from '@/domains/daily-log/api';
-import { MetricName } from '@/domains/daily-log/types/key';
-import dayjs from 'dayjs';
-
-// wheelPicker에서 표기되는 값 목록
-export const sleepLogDayOptions = ['어제', '오늘'];
-export const daypartOptions = ['AM', 'PM'];
-
-// 지표별 데이터 저장 형태 (DB/시스템 타입 관점)
-export enum FieldDataType {
-  STRING = 'string',
-  NUMERIC = 'numeric',
-}
-
-// UI 입력 컴포넌트 타입 (서버와 동일한 명칭으로 유지)
-export enum InputComponentType {
-  FIVE_POINT_SCALE = 'five_point_scale', // 5점 척도 (기분, 수면의 질, 통제감, 만족도)
-  TIME_PICKER = 'time_picker', // 특정 시각 선택 (기상/취침시간)
-  DURATION_TEXT = 'duration_text', // 시간의 양/기간 조절 (총 수면시간)
-  TEXT = 'text', // 텍스트 입력 기본형
-}
-
-export interface MetricConfig {
-  id: number;
-  type: MetricName;
-  client_key: keyof DailyLog | typeof totalSleepDurationKey;
-  label: string;
-  value_type: FieldDataType;
-  input_component: InputComponentType;
-  is_active: boolean;
-  description: string;
-  unit: string | null;
-  version: number;
-  display_order: number;
-}
+import { MetricName } from '../types/key';
+import {
+  FieldDataType,
+  InputComponentType,
+  MetricConfig,
+} from '../types/table';
+import { TOTAL_SLEEP_DURATION_CLIENT_KEY } from './form';
 
 // metric 테이블 항목 정의
 export const metricConfigs: MetricConfig[] = [
@@ -91,7 +63,7 @@ export const metricConfigs: MetricConfig[] = [
   {
     id: 5,
     type: MetricName.TOTAL_SLEEP_DURATION,
-    client_key: 'totalSleepDuration',
+    client_key: TOTAL_SLEEP_DURATION_CLIENT_KEY,
     label: '총 수면시간',
     value_type: FieldDataType.NUMERIC, // 분(Minute) 단위 환산 저장
     input_component: InputComponentType.DURATION_TEXT,
@@ -130,21 +102,3 @@ export const metricConfigs: MetricConfig[] = [
     display_order: 7,
   },
 ];
-
-// metric 관련 seed 데이터 생성 쿼리
-export const insertQueries = metricConfigs.map(metric => {
-  return `
-    INSERT OR IGNORE INTO metric (id, created_at, updated_at, name, value_format, version, is_active, description, unit)
-    VALUES (
-      ${metric.id}, 
-      ${dayjs().unix()},
-      ${dayjs().unix()},
-      '${metric.type}',
-      '${metric.input_component}', 
-      ${metric.version}, 
-      ${metric.is_active ? 1 : 0},
-      '${metric.description}', 
-      ${metric.unit ? `'${metric.unit}'` : 'NULL'}
-    );
-  `;
-});

@@ -1,41 +1,15 @@
 import { getDB } from '@/database/initialize-database';
 import dayjs from 'dayjs';
-import { SQLiteStatement } from 'expo-sqlite';
 import uuid from 'react-native-uuid';
-
-interface NewUserProps {
-  deviceId: string;
-  version: number;
-  deviceModel: string;
-  osVersion: string;
-}
-
-export interface BaseTimestamp {
-  created_at: number;
-  updated_at: number;
-}
-interface DeviceTable extends BaseTimestamp {
-  id: string;
-  user_id: string;
-  device_model: string;
-  os_version: string;
-}
-
-interface UserTable extends BaseTimestamp {
-  id: string;
-  user_id: string;
-  device_model: string;
-  os_version: string;
-}
-
-export type NullableSQLiteStatement = null | SQLiteStatement;
+import { NewUserInfo } from './types/register-user';
+import { DeviceTable, NullableSQLiteStatement, UserTable } from './types/table';
 
 export async function createNewUser({
   deviceId,
   version,
   deviceModel,
   osVersion,
-}: NewUserProps) {
+}: NewUserInfo) {
   const db = await getDB();
 
   // 메모리 누수 방지를 위한 사전 선언

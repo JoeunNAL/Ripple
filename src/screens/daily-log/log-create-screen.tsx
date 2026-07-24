@@ -1,7 +1,6 @@
-import { View } from 'react-native';
-
 import { ThemedView } from '@/components/themed-view';
-import { DailyEntryForm } from '@/screens/daily-log/components/daily-entry-form';
+import { DailyEntryForm } from '@/domains/daily-log/components/daily-entry-form';
+import { View } from 'react-native';
 
 export default function LogCreateScreen() {
   return (
