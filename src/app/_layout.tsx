@@ -4,6 +4,7 @@ import {
 } from '@/database/initialize-database';
 import { useUserInit } from '@/domains/user/hooks/use-user-Init';
 import { useColorScheme } from '@/hooks/use-color-scheme.web';
+import '@/libs/dayjs';
 import {
   DarkTheme,
   DefaultTheme,

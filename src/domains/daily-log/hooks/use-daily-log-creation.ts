@@ -1,6 +1,4 @@
 import dayjs from 'dayjs';
-import timezone from 'dayjs/plugin/timezone';
-import utc from 'dayjs/plugin/utc';
 import { SetStateAction, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 import { dailyLogApi } from '../api';
@@ -13,9 +11,6 @@ import {
   YESTERDAY_KOREAN_TEXT,
 } from '../constants/form';
 import type { DayOption, Daypart, SleepTimeOfDay } from '../types/form';
-
-dayjs.extend(utc);
-dayjs.extend(timezone);
 
 // am/pm -> 24시간 표기로 변경
 export function convertTo24Hour(hour: number, daypart: Daypart): number {
