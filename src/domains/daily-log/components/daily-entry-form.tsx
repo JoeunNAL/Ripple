@@ -10,20 +10,22 @@ import {
   formEvaluationCategory,
 } from '@/domains/daily-log/constants/form';
 import { useDailyLogCreation } from '@/domains/daily-log/hooks/use-daily-log-creation';
-import type { DayOption, Daypart } from '@/domains/daily-log/type';
-import { RecordPageMode } from '@/domains/daily-log/type';
+import type { DayOption, Daypart } from '@/domains/daily-log/types/form';
+import { RecordPageMode } from '@/domains/daily-log/types/form';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import dayjs from 'dayjs';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useDailyLogEditing } from '../hooks/use-daily-log-editing';
 
 export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
   const colorScheme = useColorScheme() ?? 'light';
   const theme = Colors[colorScheme];
 
   // const useCustomHook =
-  // mode === 'create' ? useDailyLogCreation : useDailyLogEditing;
+  //   mode === 'new' ? useDailyLogCreation : useDailyLogEditing;
   const useDailyLogForm = useDailyLogCreation;
+
 
   const {
     ratings,

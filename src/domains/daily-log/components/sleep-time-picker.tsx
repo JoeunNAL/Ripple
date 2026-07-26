@@ -6,7 +6,7 @@ import {
   YESTERDAY_KOREAN_TEXT,
   sleepTimeTickerConfig,
 } from '@/domains/daily-log/constants/form';
-import type { DayOption, Daypart } from '@/domains/daily-log/type';
+import type { DayOption, Daypart } from '@/domains/daily-log/types/form';
 import { StyleSheet, View } from 'react-native';
 
 export default function CompactSleepTimePicker({

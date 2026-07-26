@@ -12,7 +12,7 @@ import {
   sleepTimeTickerConfig,
   YESTERDAY_KOREAN_TEXT,
 } from '../constants/form';
-import type { DayOption, Daypart, SleepTimeOfDay } from '../type';
+import type { DayOption, Daypart, SleepTimeOfDay } from '../types/form';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
