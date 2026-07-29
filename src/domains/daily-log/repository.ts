@@ -1,15 +1,24 @@
 import { getDB } from '@/database/initialize-database';
 import {
   DB_LOG_DATE_FORMAT,
+  DEFAULT_TIME_ZONE,
   TOTAL_SLEEP_DURATION_CLIENT_KEY,
 } from '@/domains/daily-log/constants/form';
-import { DailyLogTable } from '@/domains/daily-log/types/table';
+import {
+  DailyLogTable,
+  FieldDataType,
+  MetricConfig,
+} from '@/domains/daily-log/types/table';
 import { NullableSQLiteStatement } from '@/domains/user/types/table';
 import { getDeviceId, getUserId } from '@/utils/auth';
+import { getNextDay } from '@/utils/date';
 import dayjs from 'dayjs';
 import uuid from 'react-native-uuid';
 import { metricConfigs } from './constants/metric';
-import type { DailyLogFormValues } from './types/form';
+import type {
+  DailyLogFormValues,
+  DailyLogRangeQueryParams,
+} from './types/form';
 import type { MetricCompletionStatus } from './types/today-process';
 
 export async function saveDailyLogToLocal(data: DailyLogFormValues) {
@@ -127,5 +136,98 @@ export async function getTodayLocalLogs({
     console.error('getTodayLocalLogs 오류', error);
   } finally {
     dailyStatement?.finalizeAsync();
+  }
+}
+
+export async function loadLocalDailyLogForEdit({
+  startDate,
+  endDate,
+  timezone = DEFAULT_TIME_ZONE,
+}: DailyLogRangeQueryParams) {
+  const db = await getDB();
+
+  let statement: NullableSQLiteStatement = null;
+
+  try {
+    statement = await db.prepareAsync(
+      `SELECT * FROM daily_log WHERE date = $date AND device_id = $device_id AND user_id = $user_id`,
+    );
+
+    const deviceId = await getDeviceId();
+    const userId = await getUserId();
+
+    const totalDays = !endDate
+      ? 1
+      : dayjs(endDate).diff(dayjs(startDate), 'day');
+
+    const dailyLogList = [];
+    let round = 1; // 반복문 조회 회수 카운트
+    let targetDate = startDate; // 조회할 날짜
+
+    // 로그의 metric_id으로 metric 정보 연결용
+    const metricMappingTable: {
+      [key: number]: MetricConfig;
+    } = {};
+    metricConfigs.forEach(config => {
+      metricMappingTable[config.id] = config;
+    });
+
+    // dailyLogList 값
+    while (round <= totalDays) {
+      const LogResult = await statement.executeAsync<DailyLogTable>({
+        $date: targetDate,
+        $device_id: deviceId,
+        $user_id: userId,
+      });
+      const logsFor1Day = await LogResult.getAllAsync();
+
+      // metrics 값
+      const metricsFor1Day = logsFor1Day.map(log => {
+        const metricDetails = metricConfigs[log.metric_id - 1];
+        const metricValue =
+          metricDetails.value_type === FieldDataType.NUMERIC
+            ? { value_number: log.value_numeric, value_string: null }
+            : { value_string: log.value_string, value_number: null };
+
+        return {
+          log_id: log.id,
+          created_at: log.created_at,
+          updated_at: log.updated_at,
+          metric_id: log.metric_id,
+          ...metricValue,
+          device_id: log.device_id,
+          is_synced: log.is_synced,
+          metric_name: metricDetails.label,
+          value_format: metricDetails.input_component,
+          description: metricDetails.description,
+          unit: metricDetails.unit,
+          version: metricDetails.version,
+        };
+      });
+
+      dailyLogList.push({
+        date: targetDate,
+        timezone,
+        user_id: userId,
+        metrics: metricsFor1Day,
+      });
+
+      // 다음날 설정
+      targetDate = getNextDay(targetDate, DB_LOG_DATE_FORMAT);
+
+      // 반복문 횟수 제어용
+      round++;
+    }
+
+    return {
+      start_date: startDate,
+      end_date: endDate || null,
+      total_days: totalDays,
+      daily_logs: dailyLogList,
+    };
+  } catch (error) {
+    console.log('loadLocalDailyLogForEdit 함수 오류', error);
+  } finally {
+    statement?.finalizeAsync();
   }
 }
