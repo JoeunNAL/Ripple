@@ -5,27 +5,25 @@ import FormLabel from '@/domains/daily-log/components/form-label';
 import FormSectionDescription from '@/domains/daily-log/components/form-section-description';
 import FormSubTitle from '@/domains/daily-log/components/form-sub-title';
 import CompactSleepTimePicker from '@/domains/daily-log/components/sleep-time-picker';
-import {
-  DEFAULT_TIME_ZONE,
-  formEvaluationCategory,
-} from '@/domains/daily-log/constants/form';
+import { formEvaluationCategory } from '@/domains/daily-log/constants/form';
 import { useDailyLogCreation } from '@/domains/daily-log/hooks/use-daily-log-creation';
-import type { DayOption, Daypart } from '@/domains/daily-log/types/form';
-import { RecordPageMode } from '@/domains/daily-log/types/form';
+import type {
+  DayOption,
+  Daypart,
+  RecordPageMode,
+} from '@/domains/daily-log/types/form';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import dayjs from 'dayjs';
-import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useDailyLogEditing } from '../hooks/use-daily-log-editing';
+import { useDailyLogForm } from '../hooks/use-daily-log-form';
+import {
+  convertUTCTimeToSleepTimePreview,
+  formatSleepDuration,
+} from '../utils';
 
 export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
   const colorScheme = useColorScheme() ?? 'light';
   const theme = Colors[colorScheme];
-
-  // const useCustomHook =
-  //   mode === 'new' ? useDailyLogCreation : useDailyLogEditing;
-  const useDailyLogForm = useDailyLogCreation;
-
 
   const {
     ratings,
@@ -35,36 +33,30 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
     setWakeTime,
     completedCount,
     sleepDuration,
-    setRating,
+    changeRatingScore,
     changeDayOption,
     changeHour,
     changeMinute,
     changeDaypart,
-    handleSubmit,
     utcBedTime,
     utcWakeTime,
   } = useDailyLogForm();
 
+  const isEditMode = mode === 'edit';
+  const useSubmitHook = !isEditMode ? useDailyLogCreation : useDailyLogEditing;
+
+  const { handleSubmit } = useSubmitHook({
+    ratings,
+    sleepDuration,
+    utcBedTime,
+    utcWakeTime,
+    ...(isEditMode && { changeRatingScore }),
+  });
+
   const previewWakeTime = convertUTCTimeToSleepTimePreview(utcWakeTime);
   const previewBedTime = convertUTCTimeToSleepTimePreview(utcBedTime);
 
-  // 로컬 24시간 표기 형식 'YYYY-MM-DD HH:mm'으로 반환
-  // UTC ISO -> 사용자 기기의 로컬 타임
-  function convertUTCTimeToSleepTimePreview(utcTime: string): string {
-    let targetDate = dayjs(utcTime).tz(DEFAULT_TIME_ZONE);
-
-    return targetDate.format('YYYY.MM.DD HH:mm');
-  }
-
-  const previewSleepDuration = useMemo(() => {
-    const isPositive = sleepDuration >= 0 ? '' : '-';
-
-    const positiveDuration = Math.abs(sleepDuration);
-    const hours = Math.floor(positiveDuration / 60);
-    const minutes = Math.abs(sleepDuration % 60);
-
-    return `${isPositive} ${hours}시간 ${minutes}분`;
-  }, [sleepDuration]);
+  const previewSleepDuration = formatSleepDuration(sleepDuration);
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
@@ -88,7 +80,9 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
             return (
               <Pressable
                 key={score}
-                onPress={() => setRating('mood', score)}
+                onPress={() => {
+                  changeRatingScore('mood', score);
+                }}
                 style={({ pressed }) => [
                   styles.moodScoreBadge,
                   ratings.mood >= score
@@ -183,7 +177,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
               return (
                 <Pressable
                   key={score}
-                  onPress={() => setRating('sleepQuality', score)}
+                  onPress={() => changeRatingScore('sleepQuality', score)}
                   style={({ pressed }) => [
                     styles.ratingScoreBadge,
                     ratings.sleepQuality >= score
@@ -224,7 +218,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
                 return (
                   <Pressable
                     key={score}
-                    onPress={() => setRating(item.key, score)}
+                    onPress={() => changeRatingScore(item.key, score)}
                     style={({ pressed }) => [
                       styles.ratingScoreBadge,
                       ratings[item.key] >= score

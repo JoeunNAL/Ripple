@@ -24,7 +24,7 @@ export const sleepTimeTickerConfig = {
 };
 
 export const formEvaluationCategory = [
-  { key: 'control', label: '통제감' },
+  { key: 'controlLevel', label: '통제감' },
   { key: 'goalSatisfaction', label: '목표 달성 만족도' },
 ] as const;
 

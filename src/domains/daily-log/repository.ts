@@ -3,16 +3,14 @@ import {
   DB_LOG_DATE_FORMAT,
   TOTAL_SLEEP_DURATION_CLIENT_KEY,
 } from '@/domains/daily-log/constants/form';
-import uuid from 'react-native-uuid';
-import { metricConfigs } from './constants/metric';
-import { DailyLogFormValues } from './types/form';
-
-import keys from '@/constants/key';
 import { DailyLogTable } from '@/domains/daily-log/types/table';
 import { NullableSQLiteStatement } from '@/domains/user/types/table';
-import secureStorage from '@/utils/secure-storage';
+import { getDeviceId, getUserId } from '@/utils/auth';
 import dayjs from 'dayjs';
-import { MetricCompletionStatus } from './types/today-process';
+import uuid from 'react-native-uuid';
+import { metricConfigs } from './constants/metric';
+import type { DailyLogFormValues } from './types/form';
+import type { MetricCompletionStatus } from './types/today-process';
 
 export async function saveDailyLogToLocal(data: DailyLogFormValues) {
   const db = await getDB();
@@ -30,9 +28,8 @@ export async function saveDailyLogToLocal(data: DailyLogFormValues) {
     // 기상시간, 취침시간은 UTC ISO 8601 형식(z 포함)으로 기록
     // 총 수면시간은 분 단위로 환산하여 기록
 
-    const userInfo = await secureStorage.getItem(keys.USER_INFO_KEY);
-    const deviceId = await secureStorage.getItem(keys.DEVICE_ID_KEY);
-    const userId = JSON.parse(userInfo).id;
+    const deviceId = await getDeviceId();
+    const userId = await getUserId();
     const nowInSeconds = dayjs().unix();
     const isSynced = false;
 
@@ -85,10 +82,10 @@ export async function saveDailyLogToLocal(data: DailyLogFormValues) {
 
 export async function getTodayLocalLogs({
   deviceId,
-  timeZone,
+  timezone,
 }: {
   deviceId: string;
-  timeZone: string;
+  timezone: string;
 }) {
   const db = await getDB();
 
@@ -99,7 +96,7 @@ export async function getTodayLocalLogs({
       `SELECT * FROM daily_log WHERE date = $date AND device_id = $device_id`,
     );
 
-    const todayDate = dayjs().tz(timeZone).format(DB_LOG_DATE_FORMAT);
+    const todayDate = dayjs().tz(timezone).format(DB_LOG_DATE_FORMAT);
 
     const logResult = await dailyStatement.executeAsync<DailyLogTable>({
       $date: todayDate,

@@ -6,7 +6,7 @@ import {
 } from '../constants/form';
 
 export type RecordPageMode = 'new' | 'edit';
-
+export type RatingScoreLabel = keyof FormRatings;
 export type DayOption = typeof YESTERDAY_KOREAN_TEXT | typeof TODAY_KOREAN_TEXT;
 export type Daypart = typeof AM_TEXT | typeof PM_TEXT;
 
@@ -20,15 +20,32 @@ export interface SleepTimeOfDay extends TimeOfDay {
   daypart: Daypart;
 }
 
-export interface DailyLogFormValues {
-  date: string; // '2024-06-01'
+export interface FormRatings {
   mood: number;
+  sleepQuality: number;
   controlLevel: number;
   goalSatisfaction: number;
+}
+
+export interface DailyLogFormValues extends FormRatings {
+  date: string; // '2024-06-01'
   bedTime: string; // '2026-05-17T23:30:00Z' UTC ISO 8601 형식
   wakeTime: string; // '2026-05-17T23:30:00Z' UTC ISO 8601 형식
-  sleepQuality: number;
   // deviceId: string;
   version: number;
   timeZone: string;
+}
+
+export interface DailyLogRangeQueryParams {
+  startDate: string;
+  endDate?: string;
+  timezone?: string;
+}
+
+export interface DailyLogSaveParams {
+  ratings: { [key in RatingScoreLabel]: number };
+  sleepDuration: number;
+  utcBedTime: string;
+  utcWakeTime: string;
+  changeRatingScore?: (key: RatingScoreLabel, value: number) => void;
 }
