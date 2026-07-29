@@ -4,17 +4,13 @@ import {
   DEFAULT_TIME_ZONE,
   TOTAL_SLEEP_DURATION_CLIENT_KEY,
 } from '@/domains/daily-log/constants/form';
-import {
-  DailyLogTable,
-  FieldDataType,
-  MetricConfig,
-} from '@/domains/daily-log/types/table';
+import { DailyLogTable, FieldDataType } from '@/domains/daily-log/types/table';
 import { NullableSQLiteStatement } from '@/domains/user/types/table';
 import { getDeviceId, getUserId } from '@/utils/auth';
 import { getNextDay } from '@/utils/date';
 import dayjs from 'dayjs';
 import uuid from 'react-native-uuid';
-import { metricConfigs } from './constants/metric';
+import { metricConfigMap, metricConfigs } from './constants/metric';
 import type {
   DailyLogFormValues,
   DailyLogRangeQueryParams,
@@ -115,7 +111,7 @@ export async function getTodayLocalLogs({
     const logRecords = await logResult.getAllAsync();
     const formattedLogs: MetricCompletionStatus[] = logRecords.map(
       (rowValue: DailyLogTable) => {
-        const metricConfig = metricConfigs[rowValue.metric_id - 1];
+        const metricConfig = metricConfigMap[rowValue.metric_id];
 
         return {
           key: metricConfig.type,
@@ -164,14 +160,6 @@ export async function loadLocalDailyLogForEdit({
     let round = 1; // 반복문 조회 회수 카운트
     let targetDate = startDate; // 조회할 날짜
 
-    // 로그의 metric_id으로 metric 정보 연결용
-    const metricMappingTable: {
-      [key: number]: MetricConfig;
-    } = {};
-    metricConfigs.forEach(config => {
-      metricMappingTable[config.id] = config;
-    });
-
     // dailyLogList 값
     while (round <= totalDays) {
       const LogResult = await statement.executeAsync<DailyLogTable>({
@@ -183,7 +171,7 @@ export async function loadLocalDailyLogForEdit({
 
       // metrics 값
       const metricsFor1Day = logsFor1Day.map(log => {
-        const metricDetails = metricConfigs[log.metric_id - 1];
+        const metricDetails = metricConfigMap[log.metric_id];
         const metricValue =
           metricDetails.value_type === FieldDataType.NUMERIC
             ? { value_number: log.value_numeric, value_string: null }

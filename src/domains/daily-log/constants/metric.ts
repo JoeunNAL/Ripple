@@ -102,3 +102,11 @@ export const metricConfigs: MetricConfig[] = [
     display_order: 7,
   },
 ];
+
+// metric id를 key로 가짐
+export const metricConfigMap = metricConfigs.reduce<
+  Record<number, MetricConfig>
+>((acc, item) => {
+  acc[item.id] = item;
+  return acc;
+}, {});
