@@ -34,6 +34,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
     completedCount,
     sleepDuration,
     changeRatingScore,
+    applyUtcToSleepTime,
     changeDayOption,
     changeHour,
     changeMinute,
@@ -50,7 +51,10 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
     sleepDuration,
     utcBedTime,
     utcWakeTime,
-    ...(isEditMode && { changeRatingScore }),
+    ...(isEditMode && {
+      changeRatingScore,
+      applyUtcToSleepTime,
+    }),
   });
 
   const previewWakeTime = convertUTCTimeToSleepTimePreview(utcWakeTime);

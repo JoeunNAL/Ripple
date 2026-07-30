@@ -11,3 +11,7 @@ export function getFormattedToday(
 export function getNextDay(date: string, format: string) {
   return dayjs(date).add(1, 'day').format(format);
 }
+
+export function isSameDayAs(date1: string, date2: string) {
+  return dayjs(date1).isSame(dayjs(date2));
+}

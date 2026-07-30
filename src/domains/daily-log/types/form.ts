@@ -10,6 +10,8 @@ export type RatingScoreLabel = keyof FormRatings;
 export type DayOption = typeof YESTERDAY_KOREAN_TEXT | typeof TODAY_KOREAN_TEXT;
 export type Daypart = typeof AM_TEXT | typeof PM_TEXT;
 
+export type Nullable<T> = T | null;
+
 export interface TimeOfDay {
   hour: number;
   minute: number;
@@ -19,6 +21,8 @@ export interface SleepTimeOfDay extends TimeOfDay {
   dayOption: DayOption;
   daypart: Daypart;
 }
+
+export interface BaseSleepTime extends Omit<SleepTimeOfDay, 'dayOption'> {}
 
 export interface FormRatings {
   mood: number;
@@ -42,10 +46,18 @@ export interface DailyLogRangeQueryParams {
   timezone?: string;
 }
 
+export interface SetSleepTimeParams {
+  type: 'bed' | 'wake';
+  utcTimeValue: string;
+  targetDate: string;
+  userTimezone: string;
+}
+
 export interface DailyLogSaveParams {
   ratings: { [key in RatingScoreLabel]: number };
   sleepDuration: number;
   utcBedTime: string;
   utcWakeTime: string;
-  changeRatingScore?: (key: RatingScoreLabel, value: number) => void;
+  changeRatingScore?: (key: RatingScoreLabel, value: Nullable<number>) => void;
+  applyUtcToSleepTime?: (params: SetSleepTimeParams) => void;
 }

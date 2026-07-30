@@ -1,13 +1,22 @@
+import { isSameDayAs } from '@/utils/date';
+import dayjs from 'dayjs';
 import { SetStateAction, useState } from 'react';
 import {
+  AM_TEXT,
   DEFAULT_TIME_ZONE,
   initialSleepTimeState,
+  PM_TEXT,
   sleepTimeTickerConfig,
+  TODAY_KOREAN_TEXT,
+  YESTERDAY_KOREAN_TEXT,
 } from '../constants/form';
 import type {
+  BaseSleepTime,
   DayOption,
   Daypart,
+  Nullable,
   RatingScoreLabel,
+  SetSleepTimeParams,
   SleepTimeOfDay,
 } from '../types/form';
 import {
@@ -33,10 +42,41 @@ export function useDailyLogForm() {
   const sleepDuration = calculateSleepDurationMinutes(utcBedTime, utcWakeTime);
   const completedCount = calculateCompletedCount(ratings, sleepDuration);
 
-  const changeRatingScore = (key: RatingScoreLabel, value: number) => {
+  const changeRatingScore = (
+    key: RatingScoreLabel,
+    value: Nullable<number>,
+  ) => {
     setRatings(prevState => {
       return { ...prevState, [key]: value };
     });
+  };
+
+  const applyUtcToSleepTime = ({
+    type,
+    utcTimeValue = '',
+    targetDate,
+    userTimezone,
+  }: SetSleepTimeParams) => {
+    const timezoneDate = dayjs(utcTimeValue).tz(userTimezone);
+    const hour = timezoneDate.hour();
+    const baseSleepTime: BaseSleepTime = {
+      hour: hour % 12 || 12,
+      minute: timezoneDate.minute(),
+      daypart: hour >= 12 ? PM_TEXT : AM_TEXT,
+    };
+
+    const options: SleepTimeOfDay = {
+      dayOption: isSameDayAs(targetDate, utcTimeValue)
+        ? TODAY_KOREAN_TEXT
+        : YESTERDAY_KOREAN_TEXT,
+      ...baseSleepTime,
+    };
+
+    if (type === 'bed') {
+      setBedTime(options);
+    } else {
+      setWakeTime(options);
+    }
   };
 
   // 시간 0~11 표기로 변경, sleepTimeTickerConfig 변수 참고
@@ -85,6 +125,7 @@ export function useDailyLogForm() {
     completedCount,
     sleepDuration,
     changeRatingScore,
+    applyUtcToSleepTime,
     changeHour,
     changeMinute,
     changeDayOption,
