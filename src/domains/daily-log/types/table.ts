@@ -1,7 +1,6 @@
 import type { MetricName } from '@/domains/daily-log/types/key';
 import { BaseTimestamp } from '@/domains/user/types/table';
 import { TOTAL_SLEEP_DURATION_CLIENT_KEY } from '../constants/form';
-import { DailyLogFormValues } from './form';
 
 export interface DailyLogTable extends BaseTimestamp {
   id: string;
@@ -37,16 +36,38 @@ export enum InputComponentType {
   TEXT = 'text',
 }
 
-export interface MetricConfig {
+export type StringMetricClientKey = 'wakeTime' | 'bedTime';
+export type NumericMetricClientKey =
+  | 'mood'
+  | 'sleepQuality'
+  | 'controlLevel'
+  | 'goalSatisfaction';
+export type MetricClientKey =
+  | StringMetricClientKey
+  | NumericMetricClientKey
+  | typeof TOTAL_SLEEP_DURATION_CLIENT_KEY;
+
+export type MetricConfig = StringMetricConfig | NumericMetricConfig;
+
+export interface MetricConfigBase {
   id: number;
   type: MetricName;
-  client_key: keyof DailyLogFormValues | typeof TOTAL_SLEEP_DURATION_CLIENT_KEY;
+  client_key: MetricClientKey;
   label: string;
-  value_type: FieldDataType;
   input_component: InputComponentType;
   is_active: boolean;
   description: string;
   unit: string | null;
   version: number;
   display_order: number;
+}
+
+export interface StringMetricConfig extends MetricConfigBase {
+  value_type: FieldDataType.STRING;
+  client_key: StringMetricClientKey;
+}
+
+export interface NumericMetricConfig extends MetricConfigBase {
+  value_type: FieldDataType.NUMERIC;
+  client_key: NumericMetricClientKey | typeof TOTAL_SLEEP_DURATION_CLIENT_KEY;
 }

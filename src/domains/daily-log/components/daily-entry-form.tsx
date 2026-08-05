@@ -51,6 +51,8 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
     sleepDuration,
     utcBedTime,
     utcWakeTime,
+    bedTime,
+    wakeTime,
     ...(isEditMode && {
       changeRatingScore,
       applyUtcToSleepTime,
