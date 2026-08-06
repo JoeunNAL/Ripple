@@ -14,64 +14,79 @@ import { metricConfigMap, metricConfigs } from './constants/metric';
 import type {
   DailyLogFormValues,
   DailyLogRangeQueryParams,
+  Nullable,
 } from './types/form';
 import type { MetricCompletionStatus } from './types/today-process';
+import { isRatingKey, isTimeKey } from './utils/type-guards';
 
 export async function saveDailyLogToLocal(data: DailyLogFormValues) {
   const db = await getDB();
-  const statement = await db.prepareAsync(
-    `INSERT INTO daily_log (
-        id, created_at, updated_at, metric_id, date, timezone, value_string, value_numeric, user_id, device_id, is_synced
-      ) VALUES (
-        $id, $createdAt, $updatedAt, $metricId, $date, $timezone, $valueString, $valueNumeric, $userId, $deviceId, $isSynced
-      );`,
-  );
+
+  let statement: NullableSQLiteStatement = null;
 
   try {
-    // 로컬DB 측정값별 타입 변환
-    // 생성 시각(created_at)과 수정 시각(updated_at)은 초 단위 Unix Timestamp로 기록
-    // 기상시간, 취침시간은 UTC ISO 8601 형식(z 포함)으로 기록
-    // 총 수면시간은 분 단위로 환산하여 기록
+    statement = await db.prepareAsync(
+      `INSERT INTO daily_log (
+        id, created_at, updated_at, metric_id, date, timezone, value_string, value_numeric, user_id, device_id, is_synced
+      ) VALUES (
+        $id, $created_at, $updated_at, $metric_id, $date, $timezone, $value_string, $value_numeric, $user_id, $device_id, $is_synced
+      );`,
+    );
 
     const deviceId = await getDeviceId();
     const userId = await getUserId();
     const nowInSeconds = dayjs().unix();
     const isSynced = false;
 
+    // 로컬DB 측정값별 타입 변환
+    // 생성 시각(created_at)과 수정 시각(updated_at)은 초 단위 Unix Timestamp로 기록
+    // 기상시간, 취침시간은 UTC ISO 8601 형식(z 포함)으로 기록
+    // 총 수면시간은 분 단위로 환산하여 기록
     for (const metric of metricConfigs) {
       const logId = uuid.v4();
       const metricId = metric.id;
 
-      let valueString: string | null = null;
-      let valueNumeric: number | null = null;
+      let valueString: Nullable<string> = null;
+      let valueNumeric: Nullable<number> = null;
 
-      if (metric.client_key === TOTAL_SLEEP_DURATION_CLIENT_KEY) {
-        const totalSleepDuration =
-          (dayjs(data.wakeTime).unix() - dayjs(data.bedTime).unix()) / 60; // 분 단위
+      const key = metric.client_key;
+
+      if (key === TOTAL_SLEEP_DURATION_CLIENT_KEY) {
+        if (!data.wakeTime || !data.bedTime) continue;
+
+        const totalSleepDuration = dayjs(data.wakeTime).diff(
+          dayjs(data.bedTime),
+          'minute',
+        );
+
         valueNumeric = totalSleepDuration;
       } else if (metric.value_type === 'string') {
-        valueString = data[
-          metric.client_key as keyof DailyLogFormValues
-        ] as string;
+        if (isTimeKey(key)) {
+          valueString = data[key];
+        }
+
+        if (valueString === null) continue;
       } else if (metric.value_type === 'numeric') {
-        valueNumeric = data[
-          metric.client_key as keyof DailyLogFormValues
-        ] as number;
+        if (isRatingKey(key)) {
+          valueNumeric = data[key];
+        }
+
+        if (valueNumeric === null) continue;
       }
 
-      // INSERT INTO daily_log 실행
+      // 입력값 있는 것만 INSERT INTO daily_log 실행
       await statement.executeAsync({
         $id: logId,
-        $createdAt: nowInSeconds,
-        $updatedAt: nowInSeconds,
-        $metricId: metricId,
+        $created_at: nowInSeconds,
+        $updated_at: nowInSeconds,
+        $metric_id: metricId,
         $date: data.date,
         $timezone: data.timeZone,
-        $valueString: valueString,
-        $valueNumeric: valueNumeric,
-        $userId: userId,
-        $deviceId: deviceId,
-        $isSynced: isSynced ? 1 : 0, // 규칙 1 반영 (0 또는 1)
+        $value_string: valueString,
+        $value_numeric: valueNumeric,
+        $user_id: userId,
+        $device_id: deviceId,
+        $is_synced: isSynced ? 1 : 0, // 규칙 1 반영 (0 또는 1)
       });
     }
 
@@ -81,7 +96,7 @@ export async function saveDailyLogToLocal(data: DailyLogFormValues) {
 
     return false; // 실패 시 false 반환
   } finally {
-    await statement.finalizeAsync();
+    await statement?.finalizeAsync();
   }
 }
 
