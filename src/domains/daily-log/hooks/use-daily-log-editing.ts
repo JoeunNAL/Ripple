@@ -2,10 +2,9 @@ import { getFormattedToday } from '@/utils/date';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 import { Alert } from 'react-native';
-import { DB_LOG_DATE_FORMAT, DEFAULT_TIME_ZONE } from '../constants/form';
+import { DB_LOG_DATE_FORMAT } from '../constants/form';
 import { loadLocalDailyLogForEdit } from '../repository';
 import type { DailyLogSaveParams } from '../types/form';
-import { useDailyLogForm } from './use-daily-log-form';
 
 export function useDailyLogEditing({
   ratings,
@@ -20,24 +19,16 @@ export function useDailyLogEditing({
   console.log('수정페이지 아이디', id);
   const router = useRouter();
 
-  const {
-    // TODO: 반환값 아닌것 제거
-    setRatings,
-    bedTime,
-    wakeTime,
-    completedCount,
-    changeDayOption,
-    changeHour,
-    changeMinute,
-    changeDaypart,
-  } = useDailyLogForm();
-
   const handleSubmit = () => {
     // console.log('Submitting daily entry with data:', {
     //   ratings,
     //   bedTime,
     //   wakeTime,
     // });
+
+    // console.log('rnw', ratings, bedTime, wakeTime);
+    // TODO: 수면 시간 변경여부 체크 -> 수면시간도 변경
+    // TODO: 나머지 값 변경여부 체크
 
     Alert.alert('기록 수정', '기존 데이터가 변경됩니다. 계속하시겠어요?', [
       { text: '취소', style: 'cancel' },
@@ -54,7 +45,7 @@ export function useDailyLogEditing({
   };
 
   const getLogForEdit = useCallback(async () => {
-    const today = getFormattedToday(DB_LOG_DATE_FORMAT, DEFAULT_TIME_ZONE);
+    const today = getFormattedToday(DB_LOG_DATE_FORMAT);
 
     const result = await loadLocalDailyLogForEdit({
       startDate: today,
@@ -84,47 +75,41 @@ export function useDailyLogEditing({
       switch (metric.metric_id) {
         // metricConfigs의 id 참고
         case 1: {
+          // 필수값
           changeRatingScore!('mood', metric.value_number!);
-
-          // CHECK:
-          if (metric.value_number!) {
-            console.log('필수값 누락 metric 정보', metric);
-          }
+          break;
         }
         case 2: {
           changeRatingScore!('sleepQuality', metric.value_number);
+          break;
         }
         case 3: {
           // 기상시간
           applyUtcToSleepTime!({
             type: 'wake',
-            utcTimeValue: metric.value_string || '',
+            recodeValue: metric.value_string || '',
             targetDate: today,
             userTimezone,
           });
-
           break;
         }
         case 4: {
           // 취침시간
           applyUtcToSleepTime!({
             type: 'bed',
-            utcTimeValue: metric.value_string || '',
+            recodeValue: metric.value_string || '',
             targetDate: today,
             userTimezone,
           });
-
           break;
         }
         case 6: {
           changeRatingScore!('controlLevel', metric.value_number);
+          break;
         }
         case 7: {
           changeRatingScore!('goalSatisfaction', metric.value_number);
-        }
-        default: {
-          // CHECK:
-          console.log('수정페이지 조회 완료 목록', metric.metric_name);
+          break;
         }
       }
     });

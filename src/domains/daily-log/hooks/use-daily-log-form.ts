@@ -53,20 +53,21 @@ export function useDailyLogForm() {
 
   const applyUtcToSleepTime = ({
     type,
-    utcTimeValue = '',
+    recodeValue = '',
     targetDate,
     userTimezone,
   }: SetSleepTimeParams) => {
-    const timezoneDate = dayjs(utcTimeValue).tz(userTimezone);
+    const timezoneDate = dayjs(recodeValue).tz(userTimezone);
+
     const hour = timezoneDate.hour();
     const baseSleepTime: BaseSleepTime = {
-      hour: hour % 12 || 12,
+      hour: hour % 12,
       minute: timezoneDate.minute(),
       daypart: hour >= 12 ? PM_TEXT : AM_TEXT,
     };
 
     const options: SleepTimeOfDay = {
-      dayOption: isSameDayAs(targetDate, utcTimeValue)
+      dayOption: isSameDayAs(dayjs(targetDate), timezoneDate)
         ? TODAY_KOREAN_TEXT
         : YESTERDAY_KOREAN_TEXT,
       ...baseSleepTime,

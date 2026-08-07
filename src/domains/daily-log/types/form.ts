@@ -50,7 +50,7 @@ export interface DailyLogRangeQueryParams {
 
 export interface SetSleepTimeParams {
   type: 'bed' | 'wake';
-  utcTimeValue: string;
+  recodeValue: string;
   targetDate: string;
   userTimezone: string;
 }
@@ -60,8 +60,8 @@ export interface DailyLogSaveParams {
   sleepDuration: number;
   utcBedTime: string;
   utcWakeTime: string;
-  bedTime?: SleepTimeOfDay;
-  wakeTime?: SleepTimeOfDay;
+  bedTime: SleepTimeOfDay;
+  wakeTime: SleepTimeOfDay;
   changeRatingScore?: (key: RatingScoreLabel, value: Nullable<number>) => void;
   applyUtcToSleepTime?: (params: SetSleepTimeParams) => void;
 }
