@@ -43,13 +43,15 @@ export async function saveDailyLogToLocal(data: DailyLogFormValues) {
     // 기상시간, 취침시간은 UTC ISO 8601 형식(z 포함)으로 기록
     // 총 수면시간은 분 단위로 환산하여 기록
     for (const metric of metricConfigs) {
+      const key = metric.client_key;
+
+      if (key !== TOTAL_SLEEP_DURATION_CLIENT_KEY && !data[key]) continue;
+
       const logId = uuid.v4();
       const metricId = metric.id;
 
       let valueString: Nullable<string> = null;
       let valueNumeric: Nullable<number> = null;
-
-      const key = metric.client_key;
 
       if (key === TOTAL_SLEEP_DURATION_CLIENT_KEY) {
         if (!data.wakeTime || !data.bedTime) continue;

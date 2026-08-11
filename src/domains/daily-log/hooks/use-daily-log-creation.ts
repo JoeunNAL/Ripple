@@ -1,13 +1,10 @@
 import dayjs from 'dayjs';
 import { Alert } from 'react-native';
 import { dailyLogApi } from '../api';
-import {
-  DB_LOG_DATE_FORMAT,
-  DEFAULT_TIME_ZONE,
-  initialSleepTimeState,
-} from '../constants/form';
+import { DB_LOG_DATE_FORMAT, DEFAULT_TIME_ZONE } from '../constants/form';
 import type { DailyLogFormValues, DailyLogSaveParams } from '../types/form';
 import type { NumericMetricClientKey } from '../types/table';
+import { isDefaultSleepTimeState } from '../utils/form';
 
 export function useDailyLogCreation({
   ratings,
@@ -63,7 +60,6 @@ export function useDailyLogCreation({
     // 형식 변환
     const date = dayjs().format(DB_LOG_DATE_FORMAT);
 
-    // 미선택값 null 처리
     const options: DailyLogFormValues = {
       date,
       mood: ratings.mood,
@@ -76,11 +72,12 @@ export function useDailyLogCreation({
       timeZone: DEFAULT_TIME_ZONE,
     };
 
-    if (
-      bedTime === initialSleepTimeState &&
-      wakeTime === initialSleepTimeState
-    ) {
+    // 미선택값 null 처리
+    if (isDefaultSleepTimeState(bedTime)) {
       options.bedTime = null;
+    }
+
+    if (isDefaultSleepTimeState(wakeTime)) {
       options.wakeTime = null;
     }
 
