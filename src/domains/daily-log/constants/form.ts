@@ -1,4 +1,4 @@
-import type { SleepTimeOfDay } from '../types/form';
+import type { InitialFormRecode, SleepTimeOfDay } from '../types/form';
 
 // wheelPicker에서 표기되는 값 목록
 export const YESTERDAY_KOREAN_TEXT = '어제';
@@ -33,4 +33,13 @@ export const initialSleepTimeState: SleepTimeOfDay = {
   hour: 0,
   minute: 0,
   daypart: PM_TEXT,
+};
+
+export const initialFormRecode: InitialFormRecode = {
+  mood: null,
+  sleepQuality: null,
+  controlLevel: null,
+  goalSatisfaction: null,
+  utcBedTime: null,
+  utcWakeTime: null,
 };

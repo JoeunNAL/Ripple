@@ -4,15 +4,22 @@ import {
   TODAY_KOREAN_TEXT,
   YESTERDAY_KOREAN_TEXT,
 } from '../constants/form';
-
-export type RecordPageMode = 'new' | 'edit';
-export type RatingScoreLabel = keyof FormRatings;
-export type DayOption = typeof YESTERDAY_KOREAN_TEXT | typeof TODAY_KOREAN_TEXT;
-export type Daypart = typeof AM_TEXT | typeof PM_TEXT;
+import { RATING_KEYS, TIME_KEYS } from '../utils/type-guards';
 
 export type Nullable<T> = T | null;
 
-export type FormRatingKeys = keyof FormRatings;
+export type RecordPageMode = 'new' | 'edit';
+
+export type RatingScoreLabel = keyof FormRatings;
+export type NonRatingFieldKey = keyof NonRatingFields;
+
+export type DayOption = typeof YESTERDAY_KOREAN_TEXT | typeof TODAY_KOREAN_TEXT;
+export type Daypart = typeof AM_TEXT | typeof PM_TEXT;
+
+export type TimeKey = (typeof TIME_KEYS)[number];
+export type RatingKey = (typeof RATING_KEYS)[number];
+
+export type NonRatingFields = Omit<InitialFormRecode, keyof FormRatings>;
 
 export interface TimeOfDay {
   hour: number;
@@ -40,6 +47,25 @@ export interface DailyLogFormValues extends FormRatings {
   // deviceId: string;
   version: number;
   timeZone: string;
+}
+
+export interface InitialFormRecode extends FormRatings {
+  utcBedTime: Nullable<string>;
+  utcWakeTime: Nullable<string>;
+}
+
+export interface UpdateGroupItem {
+  mood?: number;
+  sleepQuality?: number;
+  controlLevel?: number;
+  goalSatisfaction?: number;
+  bedTime?: string; // '2026-05-17T23:30:00Z' UTC ISO 8601 형식
+  wakeTime?: string; // '2026-05-17T23:30:00Z' UTC ISO 8601 형식
+}
+
+export interface UpdateGroup {
+  update: UpdateGroupItem;
+  insert: UpdateGroupItem;
 }
 
 export interface DailyLogRangeQueryParams {

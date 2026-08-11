@@ -15,6 +15,7 @@ import type {
   DailyLogFormValues,
   DailyLogRangeQueryParams,
   Nullable,
+  UpdateGroup,
 } from './types/form';
 import type { MetricCompletionStatus } from './types/today-process';
 import { isRatingKey, isTimeKey } from './utils/type-guards';
@@ -235,4 +236,14 @@ export async function loadLocalDailyLogForEdit({
   } finally {
     statement?.finalizeAsync();
   }
+}
+
+export async function updateDailyLogToLocal(data: UpdateGroup) {
+  const db = await getDB();
+  let selectStatement: NullableSQLiteStatement = null;
+  let updateStatement: NullableSQLiteStatement = null;
+  let insertStatement: NullableSQLiteStatement = null;
+
+  console.log('-- data.update', data.update);
+  console.log('-- data.insert', data.insert);
 }

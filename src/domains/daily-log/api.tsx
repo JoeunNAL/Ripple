@@ -1,14 +1,14 @@
-import { saveDailyLogToLocal } from '@/domains/daily-log/repository';
+import {
+  saveDailyLogToLocal,
+  updateDailyLogToLocal,
+} from '@/domains/daily-log/repository';
 import { Alert } from 'react-native';
-import { DailyLogFormValues } from './types/form';
+import { DailyLogFormValues, UpdateGroup } from './types/form';
 
 /* POST /api/v1/logs */
 async function saveDailyLog(data: DailyLogFormValues) {
   try {
-    // 필수값 : date, mood, deviceId, version, timeZone
-
-    // console.log('Saving daily log with data:', data);
-
+    // 필수값 : date, mood, deviceId, version, timezone
     const success = await saveDailyLogToLocal(data);
 
     if (success) {
@@ -35,19 +35,34 @@ async function saveDailyLog(data: DailyLogFormValues) {
   }
 }
 
-async function updateDailyLog(
-  id: string,
-  data: {
-    date: string;
-    mood: number;
-    sleepQuality: number;
-    control: number;
-    goalSatisfaction: number;
-    bedTime: string;
-    wakeTime: string;
-  },
-) {
-  console.log(`Updating daily log ${id} with data:`, data);
+/* PATCH /api/v1/logs */
+async function updateDailyLog(data: UpdateGroup) {
+  try {
+    const success = await updateDailyLogToLocal(data);
+
+    if (success) {
+      Alert.alert('수정 완료', '오늘 기록이 수정되었습니다.', [
+        {
+          text: '확인',
+          // TODO: 이전 화면으로 리다이렉트
+          // onPress: () => router.replace('/'),
+        },
+      ]);
+    } else {
+      Alert.alert(
+        '저장 실패',
+        `기록을 저장하는데에 문제가 생겼습니다. 다시 시도해주세요.`,
+        [
+          {
+            text: '확인',
+          },
+        ],
+      );
+    }
+  } catch (error) {
+    // TODO: 로컬저장 vs 서버저장 문제인지 확인 필요
+    console.log('updateDailyLog 에러', error);
+  }
 }
 
 // const response = await fetch('/api/daily-log', {

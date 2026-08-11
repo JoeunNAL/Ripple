@@ -1,47 +1,74 @@
 import { getFormattedToday } from '@/utils/date';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Alert } from 'react-native';
-import { DB_LOG_DATE_FORMAT } from '../constants/form';
+import { dailyLogApi } from '../api';
+import { DB_LOG_DATE_FORMAT, initialFormRecode } from '../constants/form';
 import { loadLocalDailyLogForEdit } from '../repository';
-import type { DailyLogSaveParams } from '../types/form';
+import type {
+  DailyLogSaveParams,
+  InitialFormRecode,
+  UpdateGroup,
+} from '../types/form';
+import { isNonRatingKey, isRatingKey } from '../utils/type-guards';
 
 export function useDailyLogEditing({
   ratings,
   applyUtcToSleepTime,
-  sleepDuration,
   utcBedTime,
   utcWakeTime,
   changeRatingScore,
 }: DailyLogSaveParams) {
-  const { id } = useLocalSearchParams();
-
-  console.log('수정페이지 아이디', id);
-  const router = useRouter();
+  const initialRecodeValue = useRef<InitialFormRecode>(initialFormRecode);
 
   const handleSubmit = () => {
-    // console.log('Submitting daily entry with data:', {
-    //   ratings,
-    //   bedTime,
-    //   wakeTime,
-    // });
+    const grouping: UpdateGroup = {
+      update: {},
+      insert: {},
+    };
 
-    // console.log('rnw', ratings, bedTime, wakeTime);
-    // TODO: 수면 시간 변경여부 체크 -> 수면시간도 변경
-    // TODO: 나머지 값 변경여부 체크
+    (
+      Object.keys(initialRecodeValue.current) as (keyof InitialFormRecode)[]
+    ).forEach(key => {
+      if (isRatingKey(key) && !ratings[key]) {
+        // rating 값이 없는 경우
+        return;
+      } else if (
+        isRatingKey(key) &&
+        ratings[key] !== initialRecodeValue.current[key]
+      ) {
+        if (!initialRecodeValue.current[key]) {
+          // ratings에 속하는 값이 추가된 경우
+          grouping.insert[key] = ratings[key];
+        } else {
+          // ratings에 속하는 값이 수정된 경우
+          grouping.update[key] = ratings[key];
+        }
+      } else if (
+        isNonRatingKey(key) &&
+        key === 'utcBedTime' &&
+        !!utcBedTime &&
+        utcBedTime !== initialRecodeValue.current.utcBedTime
+      ) {
+        if (!initialRecodeValue.current[key]) {
+          grouping.insert.bedTime = utcBedTime;
+        } else {
+          grouping.update.bedTime = utcBedTime;
+        }
+      } else if (
+        isNonRatingKey(key) &&
+        key === 'utcWakeTime' &&
+        !!utcWakeTime &&
+        utcWakeTime !== initialRecodeValue.current.utcWakeTime
+      ) {
+        if (!initialRecodeValue.current[key]) {
+          grouping.insert.wakeTime = utcWakeTime;
+        } else {
+          grouping.update.wakeTime = utcWakeTime;
+        }
+      }
+    });
 
-    Alert.alert('기록 수정', '기존 데이터가 변경됩니다. 계속하시겠어요?', [
-      { text: '취소', style: 'cancel' },
-      {
-        text: '수정',
-        onPress: () => {
-          Alert.alert('수정 완료', '오늘 기록이 수정되었습니다.');
-
-          // TODO: 홈화면으로 리다이렉트
-          // router.replace('/');
-        },
-      },
-    ]);
+    dailyLogApi.updateDailyLog(grouping);
   };
 
   const getLogForEdit = useCallback(async () => {
@@ -77,10 +104,15 @@ export function useDailyLogEditing({
         case 1: {
           // 필수값
           changeRatingScore!('mood', metric.value_number!);
+          initialRecodeValue.current['mood'] = metric.value_number || null;
+
           break;
         }
         case 2: {
           changeRatingScore!('sleepQuality', metric.value_number);
+          initialRecodeValue.current['sleepQuality'] =
+            metric.value_number || null;
+
           break;
         }
         case 3: {
@@ -91,6 +123,9 @@ export function useDailyLogEditing({
             targetDate: today,
             userTimezone,
           });
+          initialRecodeValue.current['utcWakeTime'] =
+            metric.value_string || null;
+
           break;
         }
         case 4: {
@@ -101,14 +136,23 @@ export function useDailyLogEditing({
             targetDate: today,
             userTimezone,
           });
+          initialRecodeValue.current['utcBedTime'] =
+            metric.value_string || null;
+
           break;
         }
         case 6: {
           changeRatingScore!('controlLevel', metric.value_number);
+          initialRecodeValue.current['controlLevel'] =
+            metric.value_number || null;
+
           break;
         }
         case 7: {
           changeRatingScore!('goalSatisfaction', metric.value_number);
+          initialRecodeValue.current['goalSatisfaction'] =
+            metric.value_number || null;
+
           break;
         }
       }
