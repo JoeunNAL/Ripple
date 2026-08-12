@@ -9,6 +9,8 @@ import Colors from '@/constants/theme';
 import { useDailyProgress } from '@/domains/daily-log/hooks/use-daily-progress';
 import { MetricName } from '@/domains/daily-log/types/key';
 import * as Sharing from 'expo-sharing';
+import dayjs from 'dayjs';
+import { DB_LOG_DATE_FORMAT } from '@/domains/daily-log/constants/form';
 
 // import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -102,7 +104,12 @@ export default function LogTodayScreen() {
 
         <Pressable
           style={[styles.primaryButton, { backgroundColor: theme.tint }]}
-          onPress={() => router.push('/recode/[id]/edit')}
+          onPress={() =>
+            router.push({
+              pathname: '/recode/[date]/edit',
+              params: { date: dayjs().format(DB_LOG_DATE_FORMAT) },
+            })
+          }
         >
           <ThemedText type="subtitle" style={styles.buttonText}>
             오늘 기록 수정하기

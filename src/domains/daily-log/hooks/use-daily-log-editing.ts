@@ -2,13 +2,19 @@ import { getFormattedToday } from '@/utils/date';
 import { useCallback, useEffect, useRef } from 'react';
 import { Alert } from 'react-native';
 import { dailyLogApi } from '../api';
-import { DB_LOG_DATE_FORMAT, initialFormRecode } from '../constants/form';
+import {
+  DB_LOG_DATE_FORMAT,
+  DEFAULT_TIME_ZONE,
+  initialFormRecode,
+  initialSleepTimeState,
+} from '../constants/form';
 import { loadLocalDailyLogForEdit } from '../repository';
 import type {
   DailyLogSaveParams,
   InitialFormRecode,
   UpdateGroup,
 } from '../types/form';
+import { convertSleepTimeToUTCISO } from '../utils';
 import { isNonRatingKey, isRatingKey } from '../utils/type-guards';
 
 export function useDailyLogEditing({
@@ -17,6 +23,7 @@ export function useDailyLogEditing({
   utcBedTime,
   utcWakeTime,
   changeRatingScore,
+  date,
 }: DailyLogSaveParams) {
   const initialRecodeValue = useRef<InitialFormRecode>(initialFormRecode);
 
@@ -25,6 +32,19 @@ export function useDailyLogEditing({
       update: {},
       insert: {},
     };
+
+    const timezone = DEFAULT_TIME_ZONE;
+    const initialUTCBedTime = convertSleepTimeToUTCISO({
+      sleepTime: initialSleepTimeState,
+      userLocalDate: date,
+      userTimezone: timezone,
+    });
+    const initialUTCWakeTime = convertSleepTimeToUTCISO({
+      sleepTime: initialSleepTimeState,
+      userLocalDate: date,
+      userTimezone: timezone,
+      timeOnly: true,
+    });
 
     (
       Object.keys(initialRecodeValue.current) as (keyof InitialFormRecode)[]
@@ -47,6 +67,7 @@ export function useDailyLogEditing({
         isNonRatingKey(key) &&
         key === 'utcBedTime' &&
         !!utcBedTime &&
+        initialUTCBedTime !== utcBedTime &&
         utcBedTime !== initialRecodeValue.current.utcBedTime
       ) {
         if (!initialRecodeValue.current[key]) {
@@ -58,6 +79,7 @@ export function useDailyLogEditing({
         isNonRatingKey(key) &&
         key === 'utcWakeTime' &&
         !!utcWakeTime &&
+        initialUTCWakeTime !== utcWakeTime &&
         utcWakeTime !== initialRecodeValue.current.utcWakeTime
       ) {
         if (!initialRecodeValue.current[key]) {

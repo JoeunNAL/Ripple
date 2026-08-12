@@ -90,4 +90,12 @@ export interface DailyLogSaveParams {
   wakeTime: SleepTimeOfDay;
   changeRatingScore?: (key: RatingScoreLabel, value: Nullable<number>) => void;
   applyUtcToSleepTime?: (params: SetSleepTimeParams) => void;
+  date?: string;
+}
+
+export interface ConvertSleepTimeParams {
+  sleepTime: SleepTimeOfDay;
+  userLocalDate?: string;
+  timeOnly?: boolean;
+  userTimezone?: string;
 }

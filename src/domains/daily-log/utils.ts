@@ -2,7 +2,7 @@ import {
   DEFAULT_TIME_ZONE,
   YESTERDAY_KOREAN_TEXT,
 } from '@/domains/daily-log/constants/form';
-import type { SleepTimeOfDay } from '@/domains/daily-log/types/form';
+import type { ConvertSleepTimeParams } from '@/domains/daily-log/types/form';
 import { FormRatings } from '@/domains/daily-log/types/form';
 import { convertTo24Hour } from '@/utils/formater';
 import dayjs from 'dayjs';
@@ -37,24 +37,27 @@ export function calculateSleepDurationMinutes(
 
 // sleep-time-picker의 상태값을 UTC ISO 8601 형식(YYYY-MM-DDTHH:mm:ssZ)으로 변경
 // 사용자 기기의 로컬 타임 -> UTC ISO
-export function convertSleepTimeToUTCISO(
-  sleepTime: SleepTimeOfDay,
-  userTimeZone?: string,
+export function convertSleepTimeToUTCISO({
+  sleepTime,
+  userLocalDate, // YYYY-MM-DD 형태의 문자열(DB_LOG_DATE_FORMAT 변수와 동일한 형태)
   timeOnly = false,
-): string {
+  userTimezone,
+}: ConvertSleepTimeParams): string {
   const { dayOption, hour, minute, daypart } = sleepTime;
 
-  const tz = userTimeZone || DEFAULT_TIME_ZONE; // 기본값 서울
+  const tz = userTimezone || DEFAULT_TIME_ZONE; // 기본값 서울
 
   // 사용기기의 Local의 특정 날 00:00:00(시간)으로 초기화
-  let targetDate = dayjs().tz(tz).startOf('day');
+  let baseDate = userLocalDate
+    ? dayjs.tz(userLocalDate, tz).startOf('day')
+    : dayjs().tz(tz).startOf('day');
 
   // 날짜 확정
   if (!timeOnly && dayOption === YESTERDAY_KOREAN_TEXT) {
-    targetDate = targetDate.subtract(1, 'day');
+    baseDate = baseDate.subtract(1, 'day');
   }
 
-  return targetDate
+  return baseDate
     .hour(convertTo24Hour(hour, daypart))
     .minute(minute)
     .second(0)

@@ -35,9 +35,16 @@ export function useDailyLogForm() {
   const [bedTime, setBedTime] = useState(initialSleepTimeState);
   const [wakeTime, setWakeTime] = useState(initialSleepTimeState);
 
-  const timeZone = DEFAULT_TIME_ZONE;
-  const utcBedTime = convertSleepTimeToUTCISO(bedTime, timeZone);
-  const utcWakeTime = convertSleepTimeToUTCISO(wakeTime, timeZone, true);
+  const timezone = DEFAULT_TIME_ZONE;
+  const utcBedTime = convertSleepTimeToUTCISO({
+    sleepTime: bedTime,
+    userTimezone: timezone,
+  });
+  const utcWakeTime = convertSleepTimeToUTCISO({
+    sleepTime: wakeTime,
+    userTimezone: timezone,
+    timeOnly: true,
+  });
 
   const sleepDuration = calculateSleepDurationMinutes(utcBedTime, utcWakeTime);
   const completedCount = calculateCompletedCount(ratings, sleepDuration);

@@ -13,6 +13,7 @@ import type {
   RecordPageMode,
 } from '@/domains/daily-log/types/form';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useDailyLogEditing } from '../hooks/use-daily-log-editing';
 import { useDailyLogForm } from '../hooks/use-daily-log-form';
@@ -22,6 +23,8 @@ import {
 } from '../utils';
 
 export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
+  const router = useRouter();
+  const { date } = useLocalSearchParams<{ date: string }>();
   const colorScheme = useColorScheme() ?? 'light';
   const theme = Colors[colorScheme];
 
@@ -56,6 +59,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
     ...(isEditMode && {
       changeRatingScore,
       applyUtcToSleepTime,
+      date,
     }),
   });
 
