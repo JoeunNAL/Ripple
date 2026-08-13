@@ -99,3 +99,9 @@ export interface ConvertSleepTimeParams {
   timeOnly?: boolean;
   userTimezone?: string;
 }
+
+export interface GetFormattedDayParams {
+  format: string;
+  timezone?: string;
+  targetDate?: string;
+}

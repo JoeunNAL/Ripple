@@ -4,19 +4,27 @@ import {
   DEFAULT_TIME_ZONE,
   TOTAL_SLEEP_DURATION_CLIENT_KEY,
 } from '@/domains/daily-log/constants/form';
-import { DailyLogTable, FieldDataType } from '@/domains/daily-log/types/table';
+import {
+  metricConfigs,
+  metricIdMap,
+} from '@/domains/daily-log/constants/metric';
+import {
+  DailyLogTable,
+  FieldDataType,
+  MetricConfig,
+} from '@/domains/daily-log/types/table';
 import { NullableSQLiteStatement } from '@/domains/user/types/table';
 import { getDeviceId, getUserId } from '@/utils/auth';
 import { getNextDay } from '@/utils/date';
 import dayjs from 'dayjs';
 import uuid from 'react-native-uuid';
-import { metricConfigMap, metricConfigs } from './constants/metric';
 import type {
   DailyLogFormValues,
   DailyLogRangeQueryParams,
   Nullable,
   UpdateGroup,
 } from './types/form';
+import { MetricClientKey } from './types/key';
 import type { MetricCompletionStatus } from './types/today-process';
 import { isRatingKey, isTimeKey } from './utils/type-guards';
 
@@ -77,6 +85,7 @@ export async function saveDailyLogToLocal(data: DailyLogFormValues) {
         if (valueNumeric === null) continue;
       }
 
+      console.log('--실행', metric.label, valueNumeric, valueString);
       // 입력값 있는 것만 INSERT INTO daily_log 실행
       await statement.executeAsync({
         $id: logId,
@@ -129,7 +138,7 @@ export async function getTodayLocalLogs({
     const logRecords = await logResult.getAllAsync();
     const formattedLogs: MetricCompletionStatus[] = logRecords.map(
       (rowValue: DailyLogTable) => {
-        const metricConfig = metricConfigMap[rowValue.metric_id];
+        const metricConfig = metricIdMap[rowValue.metric_id];
 
         return {
           key: metricConfig.type,
@@ -149,7 +158,7 @@ export async function getTodayLocalLogs({
   } catch (error) {
     console.error('getTodayLocalLogs 오류', error);
   } finally {
-    dailyStatement?.finalizeAsync();
+    await dailyStatement?.finalizeAsync();
   }
 }
 
@@ -161,6 +170,7 @@ export async function loadLocalDailyLogForEdit({
   const db = await getDB();
 
   let statement: NullableSQLiteStatement = null;
+  console.log('진입1');
 
   try {
     statement = await db.prepareAsync(
@@ -180,16 +190,20 @@ export async function loadLocalDailyLogForEdit({
 
     // dailyLogList 값
     while (round <= totalDays) {
+      console.log('반복', targetDate);
       const LogResult = await statement.executeAsync<DailyLogTable>({
         $date: targetDate,
         $device_id: deviceId,
         $user_id: userId,
       });
       const logsFor1Day = await LogResult.getAllAsync();
+      console.log('반복2', logsFor1Day);
 
       // metrics 값
       const metricsFor1Day = logsFor1Day.map(log => {
-        const metricDetails = metricConfigMap[log.metric_id];
+        const metricDetails = metricIdMap[log.metric_id];
+        console.log('진입3', metricDetails);
+
         const metricValue =
           metricDetails.value_type === FieldDataType.NUMERIC
             ? { value_number: log.value_numeric, value_string: null }
@@ -234,16 +248,177 @@ export async function loadLocalDailyLogForEdit({
   } catch (error) {
     console.log('loadLocalDailyLogForEdit 함수 오류', error);
   } finally {
-    statement?.finalizeAsync();
+    await statement?.finalizeAsync();
   }
 }
 
-export async function updateDailyLogToLocal(data: UpdateGroup) {
+export async function updateDailyLogToLocal({
+  group,
+  date,
+  timezone = DEFAULT_TIME_ZONE,
+}: {
+  group: UpdateGroup;
+  date: string;
+  timezone: string;
+}) {
   const db = await getDB();
+
   let selectStatement: NullableSQLiteStatement = null;
   let updateStatement: NullableSQLiteStatement = null;
   let insertStatement: NullableSQLiteStatement = null;
 
-  console.log('-- data.update', data.update);
-  console.log('-- data.insert', data.insert);
+  let baseWakeTime;
+  let baseBedTime;
+  let baseTotalSleepTime;
+
+  try {
+    updateStatement = await db.prepareAsync(`
+      UPDATE daily_log
+      SET
+        updated_at = $updated_at,
+        timezone = $timezone,
+        value_string = $value_string,
+        value_numeric = $value_numeric,
+        device_id = $device_id,
+        is_synced = $is_synced
+      WHERE 
+        date = $date AND 
+        metric_id = $metric_id AND 
+        user_id = $user_id;
+    `);
+
+    insertStatement = await db.prepareAsync(
+      `INSERT INTO daily_log (
+        id, created_at, updated_at, metric_id, date, timezone, value_string, value_numeric, user_id, device_id, is_synced
+      ) VALUES (
+        $id, $created_at, $updated_at, $metric_id, $date, $timezone, $value_string, $value_numeric, $user_id, $device_id, $is_synced
+      );`,
+    );
+
+    selectStatement = await db.prepareAsync(`
+      SELECT * FROM daily_log
+      WHERE date = $date 
+        AND name IN ($bed_time, $sleep_duration, $wake_time);
+    `);
+
+    const deviceId = await getDeviceId();
+    const userId = await getUserId();
+    const nowInSeconds = dayjs().unix();
+    const isSynced = false;
+
+    // 맵핑용
+    const metricClientKeyMap = new Map<MetricClientKey, MetricConfig>();
+    metricConfigs.forEach(config => {
+      metricClientKeyMap.set(config.client_key, config);
+    });
+
+    // 추가
+    const insertMetrics = Object.keys(
+      group.insert,
+    ) as (keyof typeof group.insert)[];
+
+    for (const metric of insertMetrics) {
+      if (metricClientKeyMap.has(metric)) {
+        const logId = uuid.v4();
+        const metricConfig: MetricConfig = metricClientKeyMap.get(metric)!;
+
+        const value = group.insert[metric];
+        const stringValue =
+          metricConfig.value_type === 'string' && typeof value === 'string'
+            ? (value ?? null)
+            : null;
+        const numericValue =
+          metricConfig.value_type === 'numeric' && typeof value === 'number'
+            ? (value ?? null)
+            : null;
+
+        await insertStatement?.executeAsync({
+          $id: logId,
+          $created_at: nowInSeconds,
+          $updated_at: nowInSeconds,
+          $metric_id: metricConfig.id,
+          $date: date,
+          $timezone: timezone,
+          $value_string: stringValue,
+          $value_numeric: numericValue,
+          $user_id: userId,
+          $device_id: deviceId,
+          $is_synced: isSynced ? 1 : 0,
+        });
+      }
+    }
+
+    // 수정
+    const updateMetrics = Object.keys(
+      group.update,
+    ) as (keyof typeof group.update)[];
+
+    for (const metric of updateMetrics) {
+      if (metricClientKeyMap.has(metric)) {
+        const metricConfig: MetricConfig = metricClientKeyMap.get(metric)!;
+
+        const value = group.insert[metric];
+        const stringValue =
+          metricConfig.value_type === 'string' && typeof value === 'string'
+            ? (value ?? null)
+            : null;
+        const numericValue =
+          metricConfig.value_type === 'numeric' && typeof value === 'number'
+            ? (value ?? null)
+            : null;
+
+        await updateStatement.executeAsync({
+          $updated_at: nowInSeconds,
+          $timezone: timezone,
+          $value_string: stringValue,
+          $value_numeric: numericValue,
+          $device_id: deviceId,
+          $is_synced: isSynced,
+          // 매칭 조건
+          $date: date,
+          $metric_id: metricConfig?.id,
+          $user_id: userId,
+        });
+      }
+    }
+
+    // 총 수면시간 추가/수정
+  } catch (error) {
+    console.log('updateDailyLogToLocal 에러', error);
+  } finally {
+    await updateStatement?.finalizeAsync();
+    await insertStatement?.finalizeAsync();
+    await selectStatement?.finalizeAsync();
+  }
+
+  /**
+   * // 이 값으로 총 수면시간 계산
+   *
+   * 원래기상시간 a let
+   * 원래취침시간 b let
+   * 원래 총수면시간 s let
+   *
+   * insert {}
+   * update {}
+   *
+   * 1. insert의 각 명령문 추가 실행 saveDailyLogToLocal
+   *      1-1. 있다면 a혹은 b 덮어쓰기
+   * 2. update로 각 명령문 업데이트 실행
+   *      2-1. 있다면 a혹은 b 덮어쓰기
+   *
+   * 3. <<총 수면시간 계산 로직 수행>>
+   *
+   * 3-1 a,b 둘다 없음 수면계산할 필요 없어서 return
+   * 3-2 총 수면시간, 원래 취침시간, 원래 기상시간 불러오기 s, a/b 없는 값만 할당
+   *
+   * 3-4 a,b 하나라도 없으면 return
+   * 3-5 s가 있다면 update 명령문/없다면 insert
+   *     - value:  a,b로 수면시간 계산
+   */
+
+  console.log('-- group.update', group.update);
+  console.log('-- group.insert', group.insert);
+
+  
+  return true;
 }

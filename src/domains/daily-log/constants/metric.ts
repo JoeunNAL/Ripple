@@ -36,7 +36,7 @@ export const metricConfigs: MetricConfig[] = [
   },
   {
     id: 3,
-    type: MetricName.WAKE_UP_TIME,
+    type: MetricName.WAKE_TIME,
     client_key: 'wakeTime',
     label: '기상시간',
     value_type: FieldDataType.STRING, // 날짜를 포함한 UTC ISO 8601 문자열
@@ -103,10 +103,11 @@ export const metricConfigs: MetricConfig[] = [
   },
 ];
 
-// metric id를 key로 가짐
-export const metricConfigMap = metricConfigs.reduce<
-  Record<number, MetricConfig>
->((acc, item) => {
-  acc[item.id] = item;
-  return acc;
-}, {});
+// metric id로 조회
+export const metricIdMap = metricConfigs.reduce<Record<number, MetricConfig>>(
+  (acc, item) => {
+    acc[item.id] = item;
+    return acc;
+  },
+  {},
+);

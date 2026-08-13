@@ -3,6 +3,7 @@ import {
   updateDailyLogToLocal,
 } from '@/domains/daily-log/repository';
 import { Alert } from 'react-native';
+import { DEFAULT_TIME_ZONE } from './constants/form';
 import { DailyLogFormValues, UpdateGroup } from './types/form';
 
 /* POST /api/v1/logs */
@@ -36,9 +37,13 @@ async function saveDailyLog(data: DailyLogFormValues) {
 }
 
 /* PATCH /api/v1/logs */
-async function updateDailyLog(data: UpdateGroup) {
+async function updateDailyLog(data: UpdateGroup, date: string) {
   try {
-    const success = await updateDailyLogToLocal(data);
+    const success = await updateDailyLogToLocal({
+      group: data,
+      date,
+      timezone: DEFAULT_TIME_ZONE,
+    });
 
     if (success) {
       Alert.alert('수정 완료', '오늘 기록이 수정되었습니다.', [

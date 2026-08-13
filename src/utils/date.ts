@@ -1,4 +1,3 @@
-import { DEFAULT_TIME_ZONE } from '@/domains/daily-log/constants/form';
 import dayjs from 'dayjs';
 
 export function getNextDay(date: string, format: string) {

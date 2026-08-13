@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { useCallback, useEffect, useRef } from 'react';
 import { Alert } from 'react-native';
-import { dailyLogApi } from '../api';
+// import { dailyLogApi } from '../api';
 import {
   DB_LOG_DATE_FORMAT,
   DEFAULT_TIME_ZONE,
