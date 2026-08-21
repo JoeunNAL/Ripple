@@ -95,7 +95,7 @@ export interface DailyLogSaveParams {
 
 export interface ConvertSleepTimeParams {
   sleepTime: SleepTimeOfDay;
-  userLocalDate?: string;
+  userLocalDate: string;
   timeOnly?: boolean;
   userTimezone?: string;
 }

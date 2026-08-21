@@ -38,10 +38,12 @@ export function useDailyLogForm() {
   const timezone = DEFAULT_TIME_ZONE;
   const utcBedTime = convertSleepTimeToUTCISO({
     sleepTime: bedTime,
+    userLocalDate: dayjs().tz(timezone).format('YYYY-MM-DD'),
     userTimezone: timezone,
   });
   const utcWakeTime = convertSleepTimeToUTCISO({
     sleepTime: wakeTime,
+    userLocalDate: dayjs().tz(timezone).format('YYYY-MM-DD'),
     userTimezone: timezone,
     timeOnly: true,
   });

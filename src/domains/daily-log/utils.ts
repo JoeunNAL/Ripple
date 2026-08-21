@@ -4,7 +4,7 @@ import {
 } from '@/domains/daily-log/constants/form';
 import type { ConvertSleepTimeParams } from '@/domains/daily-log/types/form';
 import { FormRatings } from '@/domains/daily-log/types/form';
-import { convertTo24Hour } from '@/utils/formater';
+import { convertTo24Hour, formatToDigits } from '@/utils/formater';
 import dayjs from 'dayjs';
 
 // 오늘 진행률 조회 페이지에서 작성된 평가 항목 수 계산
@@ -47,23 +47,23 @@ export function convertSleepTimeToUTCISO({
 
   const tz = userTimezone || DEFAULT_TIME_ZONE; // 기본값 서울
 
-  // 사용기기의 Local의 특정 날 00:00:00(시간)으로 초기화
-  let baseDate = userLocalDate
-    ? dayjs.tz(userLocalDate, tz).startOf('day')
-    : dayjs().tz(tz).startOf('day');
+  const date = userLocalDate ?? dayjs().tz(tz).format('YYYY-MM-DD');
 
-  // 날짜 확정
-  if (!timeOnly && dayOption === YESTERDAY_KOREAN_TEXT) {
-    baseDate = baseDate.subtract(1, 'day');
-  }
+  // 초(:00)와 타임존 오프셋(+09:00)까지 완성된 ISO 8601 문자열 생성
+  const hour24 = convertTo24Hour(hour, daypart);
+  const formattedHour = formatToDigits(hour24, 2);
+  const formattedMinute = formatToDigits(minute, 2);
+  const isoString = `${date}T${formattedHour}:${formattedMinute}:00+09:00`;
 
-  return baseDate
-    .hour(convertTo24Hour(hour, daypart))
-    .minute(minute)
-    .second(0)
-    .millisecond(0)
-    .utc()
-    .format();
+  // dayjs 생성자에 직접 전달 후 tz 설정
+  const baseLogDateTime = dayjs(isoString).tz(tz);
+
+  const finalLogDateTime =
+    !timeOnly && dayOption === YESTERDAY_KOREAN_TEXT
+      ? baseLogDateTime.subtract(1, 'day')
+      : baseLogDateTime;
+
+  return finalLogDateTime.utc().format('YYYY-MM-DDTHH:mm:ss[Z]');
 }
 
 // 취침/기상시간을 'YYYY-MM-DD HH:mm'으로 표기 변경
