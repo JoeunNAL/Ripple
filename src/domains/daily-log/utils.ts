@@ -69,7 +69,7 @@ export function convertSleepTimeToUTCISO({
 // 취침/기상시간을 'YYYY-MM-DD HH:mm'으로 표기 변경
 // UTC ISO -> 사용자 기기의 로컬 타임
 export function convertUTCTimeToSleepTimePreview(utcTime: string): string {
-  let targetDate = dayjs(utcTime).tz(DEFAULT_TIME_ZONE);
+  const targetDate = dayjs.utc(utcTime).utcOffset(540);
 
   return targetDate.format('YYYY.MM.DD HH:mm');
 }
