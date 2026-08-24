@@ -1,4 +1,5 @@
 import {
+  loadLocalDailyLogForEdit,
   saveDailyLogToLocal,
   updateDailyLogToLocal,
 } from '@/domains/daily-log/repository';
@@ -33,6 +34,39 @@ async function saveDailyLog(data: DailyLogFormValues) {
   } catch (error) {
     // TODO: 로컬저장 vs 서버저장 문제인지 확인 필요
     console.log('saveDailyLog 에러', error);
+  }
+}
+
+/* GET /api/v1/logs */
+async function loadTodayDailyLog(date: string) {
+  try {
+    const result = await loadLocalDailyLogForEdit({
+      startDate: date,
+      timezone: DEFAULT_TIME_ZONE,
+    });
+
+    if (!result) {
+      throw Error(`로컬 데이터 로드 오류 발생`);
+    }
+
+    if (result.daily_logs?.length === 0) {
+      Alert.alert(
+        '접근 오류',
+        `${result.start_date}${result.end_date && `~${result.end_date}`} 저장된 정보가 없습니다.`,
+        [
+          {
+            // TODO: 조회하는 날짜의 생성페이지로 전환 vs 뒤로가기
+            text: '확인',
+            onPress: () => {},
+          },
+        ],
+      );
+    }
+
+    return result.daily_logs[0];
+  } catch (error) {
+    // TODO: 로컬 vs 서버 문제인지 확인 필요
+    console.log('loadTodayDailyLog 에러', error);
   }
 }
 
@@ -81,4 +115,5 @@ async function updateDailyLog(data: UpdateGroup, date: string) {
 export const dailyLogApi = {
   saveDailyLog,
   updateDailyLog,
+  loadTodayDailyLog,
 };
