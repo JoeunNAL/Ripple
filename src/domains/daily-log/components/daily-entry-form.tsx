@@ -5,7 +5,10 @@ import FormLabel from '@/domains/daily-log/components/form-label';
 import FormSectionDescription from '@/domains/daily-log/components/form-section-description';
 import FormSubTitle from '@/domains/daily-log/components/form-sub-title';
 import CompactSleepTimePicker from '@/domains/daily-log/components/sleep-time-picker';
-import { formEvaluationCategory } from '@/domains/daily-log/constants/form';
+import {
+  DB_LOG_DATE_FORMAT,
+  formEvaluationCategory,
+} from '@/domains/daily-log/constants/form';
 import { useDailyLogCreation } from '@/domains/daily-log/hooks/use-daily-log-creation';
 import type {
   DayOption,
@@ -13,6 +16,7 @@ import type {
   RecordPageMode,
 } from '@/domains/daily-log/types/form';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import dayjs from 'dayjs';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useDailyLogEditing } from '../hooks/use-daily-log-editing';
@@ -48,20 +52,25 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
 
   const isEditMode = mode === 'edit';
   const useSubmitHook = !isEditMode ? useDailyLogCreation : useDailyLogEditing;
-
-  const { handleSubmit } = useSubmitHook({
+  const hookValues = {
     ratings,
     sleepDuration,
     utcBedTime,
     utcWakeTime,
     bedTime,
     wakeTime,
-    ...(isEditMode && {
-      changeRatingScore,
-      applyUtcToSleepTime,
-      date,
-    }),
-  });
+  };
+
+  const { handleSubmit } = useSubmitHook(
+    !isEditMode
+      ? hookValues
+      : {
+          ...hookValues,
+          changeRatingScore,
+          applyUtcToSleepTime,
+          date: date ?? dayjs().tz().format(DB_LOG_DATE_FORMAT),
+        },
+  );
 
   const previewWakeTime = convertUTCTimeToSleepTimePreview(utcWakeTime);
   const previewBedTime = convertUTCTimeToSleepTimePreview(utcBedTime);
