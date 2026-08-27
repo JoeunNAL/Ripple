@@ -78,7 +78,7 @@ export interface SetSleepTimeParams {
   type: 'bed' | 'wake';
   recodeValue: string;
   targetDate: string;
-  userTimezone: string;
+  // userTimezone: string;
 }
 
 export interface DailyLogSaveParams {

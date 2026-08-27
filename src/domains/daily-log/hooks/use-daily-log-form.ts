@@ -64,9 +64,11 @@ export function useDailyLogForm() {
     type,
     recodeValue = '',
     targetDate,
-    userTimezone,
+    // userTimezone,
   }: SetSleepTimeParams) => {
-    const timezoneDate = dayjs(recodeValue).tz(userTimezone);
+    const userTimezone = DEFAULT_TIME_ZONE;
+    // TODO: 라이브러리 타임존 오류로 인한 변경 적용과 userTimezone를 props로 받아서 적용해야함. 현재는 DEFAULT_TIME_ZONE으로 고정
+    const timezoneDate = dayjs.utc(recodeValue).utcOffset(540);
 
     const hour = timezoneDate.hour();
     const baseSleepTime: BaseSleepTime = {

@@ -125,7 +125,7 @@ export function useDailyLogEditing({
                 type: 'wake',
                 recodeValue: metric.value_string || '',
                 targetDate,
-                userTimezone,
+                // userTimezone,
               });
               initialRecodeValue.current['utcWakeTime'] =
                 metric.value_string || null;
@@ -138,7 +138,7 @@ export function useDailyLogEditing({
                 type: 'bed',
                 recodeValue: metric.value_string || '',
                 targetDate,
-                userTimezone,
+                // userTimezone,
               });
               initialRecodeValue.current['utcBedTime'] =
                 metric.value_string || null;
