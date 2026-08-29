@@ -405,7 +405,7 @@ export async function updateDailyLogToLocal({
     }
 
     // 변경된 기상시간, 취침시간이 없으면 총 수면시간 계산할 필요 없음
-    if (!newWakeTime && !newBedTime) return false;
+    if (!newWakeTime && !newBedTime) return true;
 
     // 총 수면시간 추가/수정
     const selectResult = await selectStatement.executeAsync<DailyLogTable>({
@@ -417,7 +417,8 @@ export async function updateDailyLogToLocal({
     const existingLogs = await selectResult.getAllAsync();
 
     existingLogs.forEach(log => {
-      console.log('불러온 log : ', log.metric_id, log);3
+      console.log('불러온 log : ', log.metric_id, log);
+
       const logMetric = metricIdMap[log.metric_id].client_key;
 
       if (logMetric === BED_TIME_CLIENT_KEY) {
