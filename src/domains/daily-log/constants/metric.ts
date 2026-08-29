@@ -4,7 +4,10 @@ import {
   InputComponentType,
   MetricConfig,
 } from '../types/table';
-import { TOTAL_SLEEP_DURATION_CLIENT_KEY } from './form';
+
+export const WAKE_TIME_CLIENT_KEY = 'wakeTime';
+export const BED_TIME_CLIENT_KEY = 'bedTime';
+export const TOTAL_SLEEP_DURATION_CLIENT_KEY = 'totalSleepDuration';
 
 // metric 테이블 항목 정의
 export const metricConfigs: MetricConfig[] = [
@@ -37,7 +40,7 @@ export const metricConfigs: MetricConfig[] = [
   {
     id: 3,
     type: MetricName.WAKE_TIME,
-    client_key: 'wakeTime',
+    client_key: WAKE_TIME_CLIENT_KEY,
     label: '기상시간',
     value_type: FieldDataType.STRING, // 날짜를 포함한 UTC ISO 8601 문자열
     input_component: InputComponentType.TIME_PICKER,
@@ -50,7 +53,7 @@ export const metricConfigs: MetricConfig[] = [
   {
     id: 4,
     type: MetricName.BED_TIME,
-    client_key: 'bedTime',
+    client_key: BED_TIME_CLIENT_KEY,
     label: '취침시간',
     value_type: FieldDataType.STRING, // 날짜를 포함한 UTC ISO 8601 문자열
     input_component: InputComponentType.TIME_PICKER,
@@ -110,4 +113,9 @@ export const metricIdMap = metricConfigs.reduce<Record<number, MetricConfig>>(
     return acc;
   },
   {},
+);
+
+// metric client key로 조회
+export const metricClientKeyMap = new Map(
+  metricConfigs.map(metric => [metric.client_key, metric]),
 );

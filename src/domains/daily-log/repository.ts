@@ -2,11 +2,14 @@ import { getDB } from '@/database/initialize-database';
 import {
   DB_LOG_DATE_FORMAT,
   DEFAULT_TIME_ZONE,
-  TOTAL_SLEEP_DURATION_CLIENT_KEY,
 } from '@/domains/daily-log/constants/form';
 import {
+  BED_TIME_CLIENT_KEY,
+  metricClientKeyMap,
   metricConfigs,
   metricIdMap,
+  TOTAL_SLEEP_DURATION_CLIENT_KEY,
+  WAKE_TIME_CLIENT_KEY,
 } from '@/domains/daily-log/constants/metric';
 import {
   DailyLogTable,
@@ -24,8 +27,9 @@ import type {
   Nullable,
   UpdateGroup,
 } from './types/form';
-import { MetricClientKey } from './types/key';
+import { MetricName } from './types/key';
 import type { MetricCompletionStatus } from './types/today-process';
+import { calculateSleepDurationMinutes } from './utils';
 import { isRatingKey, isTimeKey } from './utils/type-guards';
 
 export async function saveDailyLogToLocal(data: DailyLogFormValues) {
@@ -86,6 +90,7 @@ export async function saveDailyLogToLocal(data: DailyLogFormValues) {
       }
 
       console.log('--실행', metric.label, valueNumeric, valueString);
+
       // 입력값 있는 것만 INSERT INTO daily_log 실행
       await statement.executeAsync({
         $id: logId,
@@ -136,6 +141,7 @@ export async function getTodayLocalLogs({
     });
 
     const logRecords = await logResult.getAllAsync();
+
     const formattedLogs: MetricCompletionStatus[] = logRecords.map(
       (rowValue: DailyLogTable) => {
         const metricConfig = metricIdMap[rowValue.metric_id];
@@ -170,7 +176,6 @@ export async function loadLocalDailyLogForEdit({
   const db = await getDB();
 
   let statement: NullableSQLiteStatement = null;
-  console.log('진입1');
 
   try {
     statement = await db.prepareAsync(
@@ -190,19 +195,17 @@ export async function loadLocalDailyLogForEdit({
 
     // dailyLogList 값
     while (round <= totalDays) {
-      console.log('반복', targetDate);
       const LogResult = await statement.executeAsync<DailyLogTable>({
         $date: targetDate,
         $device_id: deviceId,
         $user_id: userId,
       });
+
       const logsFor1Day = await LogResult.getAllAsync();
-      console.log('반복2', logsFor1Day);
 
       // metrics 값
       const metricsFor1Day = logsFor1Day.map(log => {
         const metricDetails = metricIdMap[log.metric_id];
-        console.log('진입3', metricDetails);
 
         const metricValue =
           metricDetails.value_type === FieldDataType.NUMERIC
@@ -267,9 +270,25 @@ export async function updateDailyLogToLocal({
   let updateStatement: NullableSQLiteStatement = null;
   let insertStatement: NullableSQLiteStatement = null;
 
-  let baseWakeTime;
-  let baseBedTime;
-  let baseTotalSleepTime;
+  let baseWakeTime: Nullable<string> = null;
+  let baseBedTime: Nullable<string> = null;
+  let hasBaseTotalSleepTime = false;
+
+  let newWakeTime: Nullable<string> = null;
+  let newBedTime: Nullable<string> = null;
+
+  const assignSleepWakeTime = (metric: string, value: string) => {
+    if (metric === WAKE_TIME_CLIENT_KEY) {
+      newWakeTime = value;
+    }
+
+    if (metric === BED_TIME_CLIENT_KEY) {
+      newBedTime = value;
+    }
+  };
+
+  console.log('-- group.update', group.update);
+  console.log('-- group.insert', group.insert);
 
   try {
     updateStatement = await db.prepareAsync(`
@@ -281,9 +300,9 @@ export async function updateDailyLogToLocal({
         value_numeric = $value_numeric,
         device_id = $device_id,
         is_synced = $is_synced
-      WHERE 
-        date = $date AND 
-        metric_id = $metric_id AND 
+      WHERE
+        date = $date AND
+        metric_id = $metric_id AND
         user_id = $user_id;
     `);
 
@@ -295,22 +314,16 @@ export async function updateDailyLogToLocal({
       );`,
     );
 
-    selectStatement = await db.prepareAsync(`
-      SELECT * FROM daily_log
-      WHERE date = $date 
-        AND name IN ($bed_time, $sleep_duration, $wake_time);
+    selectStatement = await db?.prepareAsync(`
+      SELECT * from daily_log
+        INNER JOIN metric on daily_log.metric_id = metric.id
+        where name in ('${MetricName.WAKE_TIME}', '${MetricName.BED_TIME}', '${MetricName.TOTAL_SLEEP_DURATION}') and date = $date and user_id = $user_id and device_id = $device_id;
     `);
 
     const deviceId = await getDeviceId();
     const userId = await getUserId();
     const nowInSeconds = dayjs().unix();
     const isSynced = false;
-
-    // 맵핑용
-    const metricClientKeyMap = new Map<MetricClientKey, MetricConfig>();
-    metricConfigs.forEach(config => {
-      metricClientKeyMap.set(config.client_key, config);
-    });
 
     // 추가
     const insertMetrics = Object.keys(
@@ -319,6 +332,11 @@ export async function updateDailyLogToLocal({
 
     for (const metric of insertMetrics) {
       if (metricClientKeyMap.has(metric)) {
+        // 기상시간, 취침시간, 총 수면시간 계산용
+        if (metric === WAKE_TIME_CLIENT_KEY || metric === BED_TIME_CLIENT_KEY) {
+          assignSleepWakeTime(metric, group.insert[metric] as string);
+        }
+
         const logId = uuid.v4();
         const metricConfig: MetricConfig = metricClientKeyMap.get(metric)!;
 
@@ -332,7 +350,7 @@ export async function updateDailyLogToLocal({
             ? (value ?? null)
             : null;
 
-        await insertStatement?.executeAsync({
+        await insertStatement.executeAsync({
           $id: logId,
           $created_at: nowInSeconds,
           $updated_at: nowInSeconds,
@@ -355,9 +373,14 @@ export async function updateDailyLogToLocal({
 
     for (const metric of updateMetrics) {
       if (metricClientKeyMap.has(metric)) {
+        // 기상시간, 취침시간, 총 수면시간 계산용
+        if (metric === WAKE_TIME_CLIENT_KEY || metric === BED_TIME_CLIENT_KEY) {
+          assignSleepWakeTime(metric, group.update[metric] as string);
+        }
+
         const metricConfig: MetricConfig = metricClientKeyMap.get(metric)!;
 
-        const value = group.insert[metric];
+        const value = group.update[metric];
         const stringValue =
           metricConfig.value_type === 'string' && typeof value === 'string'
             ? (value ?? null)
@@ -373,16 +396,83 @@ export async function updateDailyLogToLocal({
           $value_string: stringValue,
           $value_numeric: numericValue,
           $device_id: deviceId,
-          $is_synced: isSynced,
-          // 매칭 조건
+          $is_synced: isSynced ? 1 : 0,
           $date: date,
-          $metric_id: metricConfig?.id,
+          $metric_id: metricConfig.id,
           $user_id: userId,
         });
       }
     }
 
+    // 변경된 기상시간, 취침시간이 없으면 총 수면시간 계산할 필요 없음
+    if (!newWakeTime && !newBedTime) return false;
+
     // 총 수면시간 추가/수정
+    const selectResult = await selectStatement.executeAsync<DailyLogTable>({
+      $date: date,
+      $device_id: deviceId,
+      $user_id: userId,
+    });
+
+    const existingLogs = await selectResult.getAllAsync();
+
+    existingLogs.forEach(log => {
+      console.log('불러온 log : ', log.metric_id, log);3
+      const logMetric = metricIdMap[log.metric_id].client_key;
+
+      if (logMetric === BED_TIME_CLIENT_KEY) {
+        baseBedTime = log.value_string;
+      }
+
+      if (logMetric === WAKE_TIME_CLIENT_KEY) {
+        baseWakeTime = log.value_string;
+      }
+
+      if (
+        logMetric === TOTAL_SLEEP_DURATION_CLIENT_KEY &&
+        log.value_numeric > 0
+      ) {
+        hasBaseTotalSleepTime = true;
+      }
+    });
+
+    const resolvedWakeTime = newWakeTime ?? baseWakeTime;
+    const resolvedBedTime = newBedTime ?? baseBedTime;
+
+    if (resolvedWakeTime && resolvedBedTime) {
+      const total = calculateSleepDurationMinutes(
+        resolvedBedTime,
+        resolvedWakeTime,
+      );
+
+      if (hasBaseTotalSleepTime) {
+        await updateStatement.executeAsync({
+          $updated_at: nowInSeconds,
+          $timezone: timezone,
+          $value_string: null,
+          $value_numeric: total,
+          $device_id: deviceId,
+          $is_synced: isSynced ? 1 : 0,
+          $date: date,
+          $metric_id: metricIdMap[5].id,
+          $user_id: userId,
+        });
+      } else {
+        await insertStatement.executeAsync({
+          $id: uuid.v4(),
+          $created_at: nowInSeconds,
+          $updated_at: nowInSeconds,
+          $metric_id: metricIdMap[5].id,
+          $date: date,
+          $timezone: timezone,
+          $value_string: null,
+          $value_numeric: total,
+          $user_id: userId,
+          $device_id: deviceId,
+          $is_synced: isSynced ? 1 : 0,
+        });
+      }
+    }
   } catch (error) {
     console.log('updateDailyLogToLocal 에러', error);
   } finally {
@@ -391,34 +481,5 @@ export async function updateDailyLogToLocal({
     await selectStatement?.finalizeAsync();
   }
 
-  /**
-   * // 이 값으로 총 수면시간 계산
-   *
-   * 원래기상시간 a let
-   * 원래취침시간 b let
-   * 원래 총수면시간 s let
-   *
-   * insert {}
-   * update {}
-   *
-   * 1. insert의 각 명령문 추가 실행 saveDailyLogToLocal
-   *      1-1. 있다면 a혹은 b 덮어쓰기
-   * 2. update로 각 명령문 업데이트 실행
-   *      2-1. 있다면 a혹은 b 덮어쓰기
-   *
-   * 3. <<총 수면시간 계산 로직 수행>>
-   *
-   * 3-1 a,b 둘다 없음 수면계산할 필요 없어서 return
-   * 3-2 총 수면시간, 원래 취침시간, 원래 기상시간 불러오기 s, a/b 없는 값만 할당
-   *
-   * 3-4 a,b 하나라도 없으면 return
-   * 3-5 s가 있다면 update 명령문/없다면 insert
-   *     - value:  a,b로 수면시간 계산
-   */
-
-  console.log('-- group.update', group.update);
-  console.log('-- group.insert', group.insert);
-
-  
   return true;
 }

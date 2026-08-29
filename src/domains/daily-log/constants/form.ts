@@ -12,9 +12,6 @@ export const DB_LOG_DATE_FORMAT = 'YYYY-MM-DD';
 export const sleepLogDayOptions = [YESTERDAY_KOREAN_TEXT, TODAY_KOREAN_TEXT];
 export const daypartOptions = [AM_TEXT, PM_TEXT];
 
-// 수집 항목 중 총 수면시간은 DailyLogFormValue 인터페이스에 존재하지 않으므로 별도의 키를 정의
-export const TOTAL_SLEEP_DURATION_CLIENT_KEY = 'totalSleepDuration';
-
 // 지표별 데이터 저장 형태 (DB/시스템 타입 관점)
 // 시간 관련 상수 및 UI 옵션
 export const sleepTimeTickerConfig = {
