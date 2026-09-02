@@ -2,7 +2,8 @@ import { DEFAULT_TIME_ZONE } from '@/domains/daily-log/constants/form';
 import { getTodayLocalLogs } from '@/domains/daily-log/repository';
 import { todayProgressConfig } from '@/screens/daily-log/log-today-screen';
 import { getDeviceId } from '@/utils/auth';
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { MetricProgressState } from '../types/today-process';
 
 export function useDailyProgress() {
@@ -11,7 +12,7 @@ export function useDailyProgress() {
   const [activeMetricProgress, setActiveMetricProgress] =
     useState<MetricProgressState>({});
 
-  async function getTodayLog(timezone: string) {
+  const getTodayLog = useCallback(async (timezone: string) => {
     // dailylog 중 오늘 날짜 기준 디바이스id가 같은 것들만 받아오기
     try {
       const deviceId = await getDeviceId();
@@ -48,11 +49,13 @@ export function useDailyProgress() {
     } catch (error) {
       console.log('getTodayLog 오류', error);
     }
-  }
-
-  useEffect(() => {
-    getTodayLog(DEFAULT_TIME_ZONE);
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      getTodayLog(DEFAULT_TIME_ZONE);
+    }, [getTodayLog]),
+  );
 
   return {
     totalCount,
