@@ -1,12 +1,14 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { lineChartData } from '@/domains/daily-log/constants/chart';
-import { MaterialIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { BarChart, LineChart } from 'react-native-chart-kit/v2';
 import { Rect } from 'react-native-svg';
+
+import AnalysisSectionHeader from '@/domains/daily-log/components/analysis-section-header';
 
 const weekOptions = ['이번주', '지난주', '2주 전'] as const;
 
@@ -99,6 +101,7 @@ const weeklyData: Record<
 
 const dayLabels = ['월', '화', '수', '목', '금', '토', '일'];
 const heatColors = ['#E9F2F7', '#C6E4F5', '#7FB9D1', '#4B7B90', '#0A7EA4'];
+const recommendedSleepMinutes = 8 * 60;
 
 function renderBarHeight(value: number, max: number) {
   return Math.max(24, (value / max) * 100);
@@ -122,6 +125,30 @@ function formatAsFiveScale(values: number[]) {
 function formatAsPercentFromFiveScale(values: number[]) {
   const avg = computeAverage(values);
   return `${Math.round((avg / 5) * 100)}%`;
+}
+
+function formatSleepDifference(sleep: string) {
+  const match = sleep.match(/(\d+)시간\s*(\d+)분/);
+  if (!match) return '권장 시간 8h와 비교해보세요.';
+
+  const averageSleepMinutes = Number(match[1]) * 60 + Number(match[2]);
+  const difference = Math.abs(recommendedSleepMinutes - averageSleepMinutes);
+  const hours = Math.floor(difference / 60);
+  const minutes = difference % 60;
+  const formattedDifference = [
+    hours > 0 ? `${hours}h` : '',
+    minutes > 0 ? `${minutes}m` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  if (averageSleepMinutes < recommendedSleepMinutes) {
+    return `권장 시간 8h보다 ${formattedDifference} 부족해요.`;
+  }
+  if (averageSleepMinutes > recommendedSleepMinutes) {
+    return `권장 시간 8h보다 ${formattedDifference} 많아요.`;
+  }
+  return '권장 시간 8h와 같아요.';
 }
 
 export default function LogAnalysisScreen() {
@@ -188,48 +215,84 @@ export default function LogAnalysisScreen() {
       </ThemedView>
 
       <ThemedView style={styles.summaryCard}>
+        <AnalysisSectionHeader
+          title={'최근 7일 평균'}
+          description="나의 수면 시간과 항목 사이의 연관성을 확인해보세요."
+        />
         <View style={styles.summaryTop}>
-          <View style={styles.summaryIcon} />
+          <View style={[styles.summaryIcon, styles.sleepSummaryIcon]}>
+            <MaterialCommunityIcons
+              name="moon-waning-crescent"
+              size={28}
+              color="#6A5ACD"
+            />
+          </View>
           <View style={styles.summaryTextGroup}>
             <ThemedText style={styles.summaryTitle}>평균 수면시간</ThemedText>
             <ThemedText style={styles.summaryLargeValue}>
               {current.summary.sleep}
             </ThemedText>
-            <ThemedText style={styles.summarySubText}>주간 평균</ThemedText>
+            <ThemedText style={styles.summarySubText}>
+              {formatSleepDifference(current.summary.sleep)}
+            </ThemedText>
           </View>
         </View>
 
         <View style={styles.metricGrid}>
           <View style={styles.metricCard}>
+            <View style={[styles.metricIcon, styles.moodMetricIcon]}>
+              <MaterialCommunityIcons
+                name="emoticon-happy-outline"
+                size={25}
+                color="#4D8C45"
+              />
+            </View>
             <ThemedText style={styles.metricName}>기분</ThemedText>
             <ThemedText style={styles.metricLargeValue}>
               {formatAsFiveScale(current.chart.mood)}
             </ThemedText>
-            <ThemedText style={styles.metricNote}>높은 양의 상관</ThemedText>
           </View>
 
           <View style={styles.metricCard}>
+            <View style={[styles.metricIcon, styles.qualityMetricIcon]}>
+              <MaterialCommunityIcons
+                name="bed-outline"
+                size={25}
+                color="#3D91B8"
+              />
+            </View>
             <ThemedText style={styles.metricName}>수면의 질</ThemedText>
             <ThemedText style={styles.metricLargeValue}>
               {formatAsFiveScale(current.chart.quality)}
             </ThemedText>
-            <ThemedText style={styles.metricNote}>높은 양의 상관</ThemedText>
           </View>
 
           <View style={styles.metricCard}>
+            <View style={[styles.metricIcon, styles.controlMetricIcon]}>
+              <MaterialCommunityIcons
+                name="tune-variant"
+                size={24}
+                color="#D27C21"
+              />
+            </View>
             <ThemedText style={styles.metricName}>통제감</ThemedText>
             <ThemedText style={styles.metricLargeValue}>
               {formatAsPercentFromFiveScale(current.chart.control)}
             </ThemedText>
-            <ThemedText style={styles.metricNote}>보통 양의 상관</ThemedText>
           </View>
 
           <View style={styles.metricCard}>
+            <View style={[styles.metricIcon, styles.goalMetricIcon]}>
+              <MaterialCommunityIcons
+                name="bullseye-arrow"
+                size={25}
+                color="#D88718"
+              />
+            </View>
             <ThemedText style={styles.metricName}>목표 수행 만족도</ThemedText>
             <ThemedText style={styles.metricLargeValue}>
               {current.summary.goalPercent}
             </ThemedText>
-            <ThemedText style={styles.metricNote}>주간 목표 달성률</ThemedText>
           </View>
         </View>
       </ThemedView>
@@ -581,11 +644,15 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   summaryIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
-    backgroundColor: '#E9F2F8',
-    marginRight: 14,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16,
+  },
+  sleepSummaryIcon: {
+    backgroundColor: '#F0EEFF',
   },
   summaryTextGroup: {
     flex: 1,
@@ -594,10 +661,10 @@ const styles = StyleSheet.create({
   summaryTitle: {
     color: '#5B6670',
     fontSize: 14,
-    marginBottom: 8,
+    marginBottom: 2,
   },
   summaryLargeValue: {
-    fontSize: 44,
+    fontSize: 35,
     fontWeight: '800',
     color: '#121826',
     lineHeight: 48,
@@ -605,25 +672,28 @@ const styles = StyleSheet.create({
   summarySubText: {
     color: '#0A7EA4',
     fontSize: 14,
-    marginTop: 8,
+    marginTop: 3,
+    backgroundColor: '#f7f9faef',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
   metricGrid: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'space-between',
-    gap: 10,
+    marginHorizontal: -4,
   },
   metricCard: {
-    width: '48%',
-    borderRadius: 16,
-    backgroundColor: '#F4FBFF',
-    padding: 14,
-    marginBottom: 10,
+    width: '25%',
+    alignItems: 'center',
+    paddingHorizontal: 4,
   },
   metricName: {
     color: '#5B6670',
     fontSize: 12,
-    marginBottom: 6,
+    lineHeight: 17,
+    textAlign: 'center',
+    marginTop: 10,
   },
   metricValue: {
     color: '#121826',
@@ -636,10 +706,30 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   metricLargeValue: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '800',
     color: '#121826',
-    marginVertical: 6,
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  metricIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  moodMetricIcon: {
+    backgroundColor: '#EEF8E7',
+  },
+  qualityMetricIcon: {
+    backgroundColor: '#EAF7FC',
+  },
+  controlMetricIcon: {
+    backgroundColor: '#FFF4E2',
+  },
+  goalMetricIcon: {
+    backgroundColor: '#FFF1D9',
   },
   metricHeaderRow: {
     flexDirection: 'row',
