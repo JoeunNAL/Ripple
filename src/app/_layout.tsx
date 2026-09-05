@@ -5,12 +5,12 @@ import {
 import { useUserInit } from '@/domains/user/hooks/use-user-Init';
 import { useColorScheme } from '@/hooks/use-color-scheme.web';
 import '@/libs/dayjs';
+import { Stack } from 'expo-router';
 import {
   DarkTheme,
   DefaultTheme,
   ThemeProvider,
-} from '@react-navigation/native';
-import { Stack } from 'expo-router';
+} from 'expo-router/react-navigation';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { Suspense } from 'react';
