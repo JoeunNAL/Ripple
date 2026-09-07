@@ -3,10 +3,16 @@ import { ThemedView } from '@/components/themed-view';
 import { lineChartData } from '@/domains/daily-log/constants/chart';
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Fragment, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Fragment, useRef, useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { BarChart, LineChart } from 'react-native-chart-kit/v2';
-import { Rect } from 'react-native-svg';
+import { Line, Rect } from 'react-native-svg';
 
 import AnalysisSectionHeader from '@/domains/daily-log/components/analysis-section-header';
 
@@ -53,6 +59,7 @@ const weeklyData: Record<
       quality: [1, 5, 2, 5, 3, 1, 4],
       control: [2, 4, 1, 5, 3, 2, 5],
     },
+    // dates: ['12/30', '12/30', '12/30', '12/30', '12/30', '12/30', '12/30'],
     dates: ['4/28', '4/29', '4/30', '5/1', '5/2', '5/3', '5/4'],
     entryIds: ['1', '2', '3', '4', '5', '6', '7'],
     heatmap: [2, 3, 4, 1, 4, 3, 2],
@@ -103,6 +110,41 @@ const dayLabels = ['월', '화', '수', '목', '금', '토', '일'];
 const heatColors = ['#E9F2F7', '#C6E4F5', '#7FB9D1', '#4B7B90', '#0A7EA4'];
 const recommendedSleepMinutes = 8 * 60;
 
+const deltaX = 6; // 막대 그래프 권장 수면시간 라인 이동 값
+const basicPadding = 20;
+const cardPadding = 18;
+
+export const lineColorConfigs = {
+  mood: {
+    main: '#ffd903',
+    sub: '#fafd61',
+  },
+  sleepQuality: {
+    main: '#54C2B8',
+    sub: '#b7f2ed',
+  },
+  control: {
+    main: '#404cbb',
+    sub: '#c6c9e6',
+  },
+  goalSatisfaction: {
+    main: '#e88a0f',
+    sub: '#ffddaf',
+  },
+} as const;
+
+// 라인차트 리젠드 순서
+export const LINE_LEGEND_COLOR_KEYS = [
+  'mood',
+  'sleepQuality',
+  'control',
+  'goalSatisfaction',
+] as const;
+
+export const mainLineColors = LINE_LEGEND_COLOR_KEYS.map(
+  key => lineColorConfigs[key].main,
+);
+
 function renderBarHeight(value: number, max: number) {
   return Math.max(24, (value / max) * 100);
 }
@@ -117,9 +159,8 @@ function computeAverage(values: number[]) {
   return values.reduce((s, v) => s + v, 0) / values.length;
 }
 
-function formatAsFiveScale(values: number[]) {
-  const avg = computeAverage(values);
-  return `${avg.toFixed(1)}/5`;
+function formatAverageToOneDecimal(values: number[]) {
+  return computeAverage(values).toFixed(1);
 }
 
 function formatAsPercentFromFiveScale(values: number[]) {
@@ -136,8 +177,8 @@ function formatSleepDifference(sleep: string) {
   const hours = Math.floor(difference / 60);
   const minutes = difference % 60;
   const formattedDifference = [
-    hours > 0 ? `${hours}h` : '',
-    minutes > 0 ? `${minutes}m` : '',
+    hours > 0 ? `${hours}시간` : '',
+    minutes > 0 ? `${minutes}분` : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -156,10 +197,17 @@ export default function LogAnalysisScreen() {
   const [selectedWeek, setSelectedWeek] = useState<WeekOption>('이번주');
   const current = weeklyData[selectedWeek];
   const currentIndex = weekOptions.indexOf(selectedWeek);
+  const { width } = useWindowDimensions();
+  const sleepGuidelineXPoints = useRef<{ [key: string]: number | undefined }>({
+    start: undefined,
+    end: undefined,
+  });
+  const chartWidth = width - basicPadding * 2 - cardPadding * 2;
 
   const handleSelectWeek = (direction: 'prev' | 'next') => {
     const nextIndex =
       direction === 'prev' ? currentIndex + 1 : currentIndex - 1;
+
     if (nextIndex >= 0 && nextIndex < weekOptions.length) {
       setSelectedWeek(weekOptions[nextIndex]);
     }
@@ -249,7 +297,8 @@ export default function LogAnalysisScreen() {
             </View>
             <ThemedText style={styles.metricName}>기분</ThemedText>
             <ThemedText style={styles.metricLargeValue}>
-              {formatAsFiveScale(current.chart.mood)}
+              {formatAverageToOneDecimal(current.chart.mood)}
+              <ThemedText style={styles.metricScaleSuffix}>/5</ThemedText>
             </ThemedText>
           </View>
 
@@ -263,7 +312,8 @@ export default function LogAnalysisScreen() {
             </View>
             <ThemedText style={styles.metricName}>수면의 질</ThemedText>
             <ThemedText style={styles.metricLargeValue}>
-              {formatAsFiveScale(current.chart.quality)}
+              {formatAverageToOneDecimal(current.chart.quality)}
+              <ThemedText style={styles.metricScaleSuffix}>/5</ThemedText>
             </ThemedText>
           </View>
 
@@ -289,7 +339,7 @@ export default function LogAnalysisScreen() {
                 color="#D88718"
               />
             </View>
-            <ThemedText style={styles.metricName}>목표 수행 만족도</ThemedText>
+            <ThemedText style={styles.metricName}>{`수행 만족도`}</ThemedText>
             <ThemedText style={styles.metricLargeValue}>
               {current.summary.goalPercent}
             </ThemedText>
@@ -313,25 +363,40 @@ export default function LogAnalysisScreen() {
             data={lineChartData}
             xKey="month"
             yKey="sleep"
-            width={410}
+            width={chartWidth}
             height={170}
             barRadius={50}
             showHorizontalGridLines={false}
             yDomain={{ min: 0, max: 10 }}
             formatYLabel={value => `${value}h`}
             renderBar={barProps => {
-              console.log('barProps.seriesIndexssecond:', barProps.bar);
-              // const { bar, fill, radius } = barProps;
+              // 권장수면시간 가이드 x좌표 저장
+              if (barProps.bar.dataIndex === 0) {
+                sleepGuidelineXPoints.current.start = barProps.bar.x - deltaX;
+              } else if (barProps.bar.dataIndex === lineChartData.length - 1) {
+                sleepGuidelineXPoints.current.end =
+                  barProps.bar.x + barProps.bar.width + deltaX;
+              }
+
+              const sleepValue = barProps.bar.value;
+              const barHeight = barProps.bar.height;
+              const perUnitHeight = sleepValue > 0 ? barHeight / sleepValue : 0;
+              const bottomY = barProps.bar.y + barHeight;
 
               return (
-                <Fragment key={barProps.bar.seriesIndex}>
-                  {/* TODO: key 명칭 수정 */}
-                  (barProps.bar.seriesIndex === 0) && (
-                  {
-                    /* TODO: 권장 수면시간 가이드라인 */
-                    // <Line y1={8} y2={8} stroke="black" />
-                  }
-                  )
+                <Fragment>
+                  {/* 권장 수면시간 라인 */}
+                  {barProps.bar.dataIndex === lineChartData.length - 1 && (
+                    <Line
+                      x1={sleepGuidelineXPoints.current.start}
+                      x2={sleepGuidelineXPoints.current.end}
+                      y1={bottomY - 8 * perUnitHeight}
+                      y2={bottomY - 8 * perUnitHeight}
+                      stroke={'#dfe1e8'}
+                      // strokeDasharray="5 4"
+                    />
+                  )}
+
                   <Rect
                     x={barProps.bar.x}
                     y={barProps.bar.y}
@@ -344,15 +409,6 @@ export default function LogAnalysisScreen() {
                 </Fragment>
               );
             }}
-            theme={
-              {
-                // labelColor: '#5B6670',
-                // seriesColors: ['#10b981'], // 막대 색상 지정
-                // colors: {
-                //   primary: '#10b981', // 기본 막대 색상 지정
-                // },
-              }
-            }
           />
         </View>
       </ThemedView>
@@ -370,9 +426,6 @@ export default function LogAnalysisScreen() {
         </View>
         <View style={styles.legendBoxRow}>
           <View style={styles.legendBox}>
-            <ThemedText style={styles.legendBoxText}>수면시간</ThemedText>
-          </View>
-          <View style={styles.legendBox}>
             <ThemedText style={styles.legendBoxText}>기분</ThemedText>
           </View>
           <View style={styles.legendBox}>
@@ -381,6 +434,11 @@ export default function LogAnalysisScreen() {
           <View style={styles.legendBox}>
             <ThemedText style={styles.legendBoxText}>통제감</ThemedText>
           </View>
+          <View style={styles.legendBox}>
+            <ThemedText style={styles.legendBoxText}>
+              {'수행 \n만족도'}
+            </ThemedText>
+          </View>
         </View>
         <View style={styles.lineChartArea}>
           <LineChart
@@ -388,12 +446,12 @@ export default function LogAnalysisScreen() {
             xKey="month"
             series={[
               {
-                yKey: 'mood',
+                yKey: LINE_LEGEND_COLOR_KEYS[0],
                 label: '기분',
                 threshold: {
                   y: 3,
-                  aboveColor: '#ffd903',
-                  belowColor: '#fafd61',
+                  aboveColor: lineColorConfigs.mood.main,
+                  belowColor: lineColorConfigs.mood.sub,
                 },
                 dot: {
                   radius: 4,
@@ -403,60 +461,70 @@ export default function LogAnalysisScreen() {
                 curve: 'monotone',
               },
               {
-                yKey: 'quality',
+                yKey: LINE_LEGEND_COLOR_KEYS[1],
                 label: '수면의 질',
                 threshold: {
                   y: 3,
-                  aboveColor: '#54C2B8',
-                  belowColor: '#b7f2ed',
+                  aboveColor: lineColorConfigs.sleepQuality.main,
+                  belowColor: lineColorConfigs.sleepQuality.sub,
                 },
                 dot: {
                   radius: 4,
-                  fill: '#54C2B8',
+                  fill: lineColorConfigs.sleepQuality.main,
                   stroke: '#ffffff',
                 },
                 curve: 'monotone',
               },
               {
-                yKey: 'control',
+                yKey: LINE_LEGEND_COLOR_KEYS[2],
                 label: '통제감',
                 threshold: {
                   y: 3,
-                  aboveColor: '#404cbb',
-                  belowColor: '#c6c9e6',
+                  aboveColor: lineColorConfigs.control.main,
+                  belowColor: lineColorConfigs.control.sub,
                 },
                 dot: {
                   radius: 4,
-                  fill: '#404cbb',
+                  fill: lineColorConfigs.control.main,
                   stroke: '#ffffff',
                 },
                 curve: 'monotone',
               },
               {
-                yKey: 'goalSatisfaction',
-                label: '기분',
+                yKey: LINE_LEGEND_COLOR_KEYS[3],
+                label: '수행 만족도',
                 threshold: {
                   y: 3,
-                  aboveColor: '#e88a0f',
-                  belowColor: '#ffddaf',
+                  aboveColor: lineColorConfigs.goalSatisfaction.main,
+                  belowColor: lineColorConfigs.goalSatisfaction.sub,
                 },
                 dot: {
                   radius: 4,
-                  fill: '#e88a0f',
+                  fill: lineColorConfigs.goalSatisfaction.main,
                   stroke: '#ffffff',
                 },
                 curve: 'monotone',
               },
             ]}
+            // debugLayout
+            legend={{
+              position: 'bottom',
+              wrap: true,
+              labelColor: '#909eb1',
+            }}
             referenceLines={[
               {
                 y: 3,
-                label: 'Plan',
-                labelContainer: true,
-                strokeDasharray: [5, 4],
+                // label: '보통',
+                // labelContainer: true,
+                // strokeDasharray: [5, 4],
+                color: '#dfe1e8',
               },
             ]}
-            width={410}
+            theme={{
+              series: mainLineColors,
+            }}
+            width={chartWidth}
             height={240}
           />
         </View>
@@ -468,7 +536,9 @@ export default function LogAnalysisScreen() {
             <ThemedText type="subtitle" style={styles.cardTitle}>
               기록 현황
             </ThemedText>
-            <ThemedText style={styles.heatmapCaption}>4월 기록률</ThemedText>
+            <ThemedText style={styles.heatmapCaption}>
+              이번달의 입력 상태를 확인해보세요.
+            </ThemedText>
           </View>
           <View style={styles.heatmapHeaderRight}>
             <View style={styles.heatmapMeta}>
@@ -494,46 +564,6 @@ export default function LogAnalysisScreen() {
             </View>
           ))}
         </View>
-
-        {/* 히트맵 리젠드 */}
-        {/* <View style={styles.heatmapLegendRow}>
-          <View style={styles.heatmapLegendItem}>
-            <View
-              style={[
-                styles.heatmapLegendColor,
-                { backgroundColor: heatColors[0] },
-              ]}
-            />
-            <ThemedText style={styles.heatmapLegendText}>0%</ThemedText>
-          </View>
-          <View style={styles.heatmapLegendItem}>
-            <View
-              style={[
-                styles.heatmapLegendColor,
-                { backgroundColor: heatColors[1] },
-              ]}
-            />
-            <ThemedText style={styles.heatmapLegendText}>40%</ThemedText>
-          </View>
-          <View style={styles.heatmapLegendItem}>
-            <View
-              style={[
-                styles.heatmapLegendColor,
-                { backgroundColor: heatColors[2] },
-              ]}
-            />
-            <ThemedText style={styles.heatmapLegendText}>80%</ThemedText>
-          </View>
-          <View style={styles.heatmapLegendItem}>
-            <View
-              style={[
-                styles.heatmapLegendColor,
-                { backgroundColor: heatColors[4] },
-              ]}
-            />
-            <ThemedText style={styles.heatmapLegendText}>100%</ThemedText>
-          </View>
-        </View> */}
 
         <View style={styles.dateRow}>
           {current.dates.map((date, index) => (
@@ -564,7 +594,7 @@ export default function LogAnalysisScreen() {
 const styles = StyleSheet.create({
   page: {
     flexGrow: 1,
-    padding: 20,
+    padding: basicPadding,
     backgroundColor: '#F8FBFD',
   },
   topBar: {
@@ -574,7 +604,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   pageTitle: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '700',
   },
   filterButton: {
@@ -585,7 +615,7 @@ const styles = StyleSheet.create({
   },
   filterButtonText: {
     color: '#0A7EA4',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
   dateCard: {
@@ -624,12 +654,14 @@ const styles = StyleSheet.create({
   },
   dateRangeText: {
     color: '#0F4C70',
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '700',
   },
   summaryCard: {
     borderRadius: 24,
-    padding: 18,
+    paddingTop: 20,
+    paddingHorizontal: 16,
+    paddingBottom: 25,
     backgroundColor: '#ffffff',
     shadowColor: '#000000',
     shadowOpacity: 0.05,
@@ -641,7 +673,7 @@ const styles = StyleSheet.create({
   summaryTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 18,
+    marginBottom: 20,
   },
   summaryIcon: {
     width: 64,
@@ -660,8 +692,8 @@ const styles = StyleSheet.create({
   },
   summaryTitle: {
     color: '#5B6670',
-    fontSize: 14,
-    marginBottom: 2,
+    fontSize: 16,
+    marginBottom: 4,
   },
   summaryLargeValue: {
     fontSize: 35,
@@ -671,29 +703,29 @@ const styles = StyleSheet.create({
   },
   summarySubText: {
     color: '#0A7EA4',
-    fontSize: 14,
-    marginTop: 3,
+    fontSize: 16,
+    marginTop: 5,
     backgroundColor: '#f7f9faef',
     borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
   },
   metricGrid: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginHorizontal: -4,
+    marginHorizontal: -2,
   },
   metricCard: {
     width: '25%',
     alignItems: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: 2,
   },
   metricName: {
     color: '#5B6670',
-    fontSize: 12,
-    lineHeight: 17,
+    fontSize: 14,
+    lineHeight: 20,
     textAlign: 'center',
-    marginTop: 10,
+    marginTop: 12,
   },
   metricValue: {
     color: '#121826',
@@ -701,16 +733,17 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginBottom: 6,
   },
-  metricNote: {
-    color: '#A8B3BD',
-    fontSize: 11,
-  },
   metricLargeValue: {
-    fontSize: 18,
+    fontSize: 23,
     fontWeight: '800',
     color: '#121826',
     marginTop: 4,
     textAlign: 'center',
+  },
+  metricScaleSuffix: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginLeft: 4,
   },
   metricIcon: {
     width: 64,
@@ -739,7 +772,7 @@ const styles = StyleSheet.create({
   },
   flowBarCard: {
     borderRadius: 24,
-    padding: 18,
+    padding: cardPadding,
     backgroundColor: '#ffffff',
     shadowColor: '#000000',
     shadowOpacity: 0.05,
@@ -766,14 +799,14 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   cardTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '700',
   },
   cardDescription: {
     color: '#5B6670',
-    fontSize: 12,
-    marginTop: 4,
-    lineHeight: 18,
+    fontSize: 14,
+    marginTop: 6,
+    lineHeight: 21,
   },
   editButton: {
     paddingHorizontal: 12,
@@ -783,7 +816,7 @@ const styles = StyleSheet.create({
   },
   editButtonText: {
     color: '#0A7EA4',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
   },
   legendRow: {
@@ -803,7 +836,7 @@ const styles = StyleSheet.create({
   },
   legendText: {
     color: '#5B6670',
-    fontSize: 12,
+    fontSize: 14,
   },
   chartArea: {
     flexDirection: 'row',
@@ -815,10 +848,6 @@ const styles = StyleSheet.create({
     height: 140,
     marginRight: 10,
     backgroundColor: 'ligh',
-  },
-  axisText: {
-    color: '#A8B3BD',
-    fontSize: 12,
   },
   graphColumns: {
     flex: 1,
@@ -843,14 +872,14 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   chartDay: {
-    marginTop: 8,
+    marginTop: 10,
     color: '#5B6670',
-    fontSize: 12,
+    fontSize: 14,
   },
   dateRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginTop: 8,
+    marginTop: 10,
   },
   dateColumn: {
     width: '13%',
@@ -858,34 +887,34 @@ const styles = StyleSheet.create({
   },
   dateText: {
     color: '#5B6670',
-    fontSize: 13,
-    marginBottom: 6,
+    fontSize: 14,
+    marginBottom: 5,
   },
   dayEditButton: {
-    paddingVertical: 6,
-    paddingHorizontal: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
     borderRadius: 10,
     backgroundColor: '#F4FBFF',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
+    minHeight: 56,
   },
   dayButtonDate: {
     color: '#5B6670',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
-    marginBottom: 3,
+    marginBottom: 4,
   },
   dayButtonEdit: {
     color: '#0A7EA4',
-    fontSize: 10,
+    fontSize: 14,
     fontWeight: '700',
-    marginBottom: 2,
+    marginBottom: 4,
   },
   legendBoxRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: 16,
   },
   legendBox: {
     flex: 1,
@@ -893,12 +922,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#D8E7F5',
     backgroundColor: '#F7F9FB',
-    padding: 10,
-    marginRight: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 6,
+    marginRight: 6,
   },
   legendBoxText: {
     color: '#5B6670',
-    fontSize: 12,
+    fontSize: 14,
+    lineHeight: 20,
     textAlign: 'center',
   },
   lineChartArea: {
@@ -926,7 +957,9 @@ const styles = StyleSheet.create({
   },
   heatmapCard: {
     borderRadius: 24,
-    padding: 14,
+    paddingTop: 20,
+    paddingHorizontal: 16,
+    paddingBottom: 25,
     backgroundColor: '#ffffff',
     shadowColor: '#000000',
     shadowOpacity: 0.05,
@@ -948,19 +981,19 @@ const styles = StyleSheet.create({
   },
   heatmapCaption: {
     color: '#5B6670',
-    fontSize: 12,
+    fontSize: 14,
   },
   heatmapMeta: {
     alignItems: 'flex-end',
   },
   heatmapPercent: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '700',
     color: '#121826',
   },
   heatmapSubText: {
     color: '#5B6670',
-    fontSize: 12,
+    fontSize: 14,
   },
   heatmapGridWide: {
     flexDirection: 'row',
@@ -972,45 +1005,24 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     borderRadius: 6,
   },
-  heatmapLegendRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  heatmapLegendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  heatmapLegendColor: {
-    width: 16,
-    height: 16,
-    borderRadius: 3,
-  },
-  heatmapLegendText: {
-    color: '#A8B3BD',
-    fontSize: 12,
-    fontWeight: '500',
-  },
   heatmapCellWrap: {
     width: '12%',
     alignItems: 'center',
   },
   heatmapCellPercentText: {
-    marginTop: 6,
+    marginTop: 8,
     color: '#A8B3BD',
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: 14,
+    fontWeight: '400',
   },
   dateInfo: {
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   dayLabelTextInDate: {
     color: '#5B6670',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
-    marginBottom: 2,
+    marginBottom: 4,
   },
 });
