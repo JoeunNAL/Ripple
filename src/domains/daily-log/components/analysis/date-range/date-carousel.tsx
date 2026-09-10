@@ -1,0 +1,54 @@
+import { ThemedText } from '@/components/themed-text';
+import { StyleSheet, View } from 'react-native';
+import DataRangeNavButton from './date-range-nav-button';
+
+interface buttonConfig {
+  label: string;
+  onPress: () => void;
+  disabled: boolean;
+}
+
+interface PageHeaderProps {
+  start: string;
+  end: string;
+  prevButton: buttonConfig;
+  nextButton: buttonConfig;
+}
+
+export default function DateCarousel({
+  start,
+  end,
+  prevButton,
+  nextButton,
+}: PageHeaderProps) {
+  return (
+    <View style={styles.dateCard}>
+      <DataRangeNavButton
+        text={prevButton.label}
+        disabled={prevButton.disabled}
+        onPress={prevButton.onPress}
+      />
+      <ThemedText
+        style={styles.dateRangeText}
+      >{`${start} ~ ${end}`}</ThemedText>
+      <DataRangeNavButton
+        text={nextButton.label}
+        disabled={nextButton.disabled}
+        onPress={nextButton.onPress}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  dateCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  dateRangeText: {
+    color: '#0F4C70',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+});

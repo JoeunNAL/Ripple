@@ -1,17 +1,19 @@
 import { ThemedText } from '@/components/themed-text';
 import { StyleSheet, View } from 'react-native';
 
-type AnalysisSectionHeaderProps = {
+export interface AnalysisSectionHeaderProps {
   title: string;
   description?: string;
-};
+  marginBottom?: number;
+}
 
 export default function AnalysisSectionHeader({
   title,
   description,
+  marginBottom = 20,
 }: AnalysisSectionHeaderProps) {
   return (
-    <View style={styles.cardHeaderWithButton}>
+    <View style={[styles.cardContainer, { marginBottom }]}>
       <View>
         <ThemedText type="subtitle" style={styles.cardTitle}>
           {title}
@@ -25,20 +27,19 @@ export default function AnalysisSectionHeader({
 }
 
 const styles = StyleSheet.create({
-  cardHeaderWithButton: {
+  cardContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 14,
   },
   cardTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '700',
   },
   cardDescription: {
     color: '#5B6670',
-    fontSize: 12,
-    marginTop: 4,
-    lineHeight: 18,
+    fontSize: 14,
+    marginTop: 6,
+    lineHeight: 21,
   },
 });
