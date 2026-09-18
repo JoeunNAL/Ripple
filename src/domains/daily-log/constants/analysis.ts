@@ -59,8 +59,8 @@ export const LINE_CHART_LEGENDS = [
     },
     icon: {
       name: 'tune-variant',
-      color: '#D27C21',
-      background: '#FFF4E2',
+      color: '#df6464',
+      background: '#f7eded',
       size: SUMMARY_ICON_SIZE - 2,
     },
   },
@@ -79,25 +79,6 @@ export const LINE_CHART_LEGENDS = [
     },
   },
 ] as const;
-
-export const lineChartSeries = LINE_CHART_LEGENDS.map((element, idx) => {
-  return {
-    yKey: element.key,
-    key: element.key,
-    label: element.label,
-    threshold: {
-      y: 3,
-      aboveColor: element.color.main,
-      belowColor: element.color.sub,
-    },
-    dot: {
-      radius: 4,
-      fill: element.color.main,
-      stroke: '#ffffff',
-    },
-    curve: 'monotone' as const,
-  };
-});
 
 // export const  = LINE_CHART_LEGENDS.map((element) => {
 
