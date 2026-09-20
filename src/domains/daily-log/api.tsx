@@ -1,10 +1,10 @@
 import {
+  loadLocalAnalysisData,
   loadLocalDailyLogForEdit,
   saveDailyLogToLocal,
   updateDailyLogToLocal,
 } from '@/domains/daily-log/repository';
 import { Alert } from 'react-native';
-import { temp } from './constants/chart-sample';
 import { DEFAULT_TIME_ZONE } from './constants/form';
 import { DailyLogFormValues, UpdateGroup } from './types/form';
 
@@ -108,13 +108,13 @@ async function updateDailyLog(data: UpdateGroup, date: string) {
 /* GET /api/v1/logs/analysis */
 async function loadAnalysisRecode(startDate: string, endDate: string) {
   try {
-    // const result = await loadLocalAnalysisData({
-    //   startDate,
-    //   endDate,
-    //   timezone: DEFAULT_TIME_ZONE,
-    // });
+    const result = await loadLocalAnalysisData({
+      startDate,
+      endDate,
+      timezone: DEFAULT_TIME_ZONE,
+    });
 
-    const result = temp;
+    // const result = temp;
 
     if (!result) {
       throw Error(`분석 데이터 로드 오류 발생`);

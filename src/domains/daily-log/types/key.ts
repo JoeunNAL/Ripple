@@ -12,6 +12,8 @@ export enum MetricName {
   GOAL_SATISFACTION = 'goal_satisfaction', // 목표 수행 만족도
 }
 
+export type MetricServerKey = (typeof MetricName)[keyof typeof MetricName];
+
 export type MetricClientKey =
   | keyof UpdateGroupItem
   | typeof TOTAL_SLEEP_DURATION_CLIENT_KEY;

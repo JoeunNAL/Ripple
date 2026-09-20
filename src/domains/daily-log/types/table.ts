@@ -24,6 +24,11 @@ export interface MetricTable extends BaseTimestamp {
   unit: string;
 }
 
+// daily_log와 metric 테이블을 inner JOIN 결과 타입
+export interface DailyLogWithMetricRow extends DailyLogTable {
+  metric_name: string;
+}
+
 export enum FieldDataType {
   STRING = 'string',
   NUMERIC = 'numeric',

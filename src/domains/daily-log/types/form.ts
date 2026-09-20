@@ -74,6 +74,13 @@ export interface DailyLogRangeQueryParams {
   timezone?: string;
 }
 
+export interface DailyLogAnalysisQueryParams extends Omit<
+  DailyLogRangeQueryParams,
+  'endDate'
+> {
+  endDate: string;
+}
+
 export interface SetSleepTimeParams {
   type: 'bed' | 'wake';
   recodeValue: string;

@@ -13,6 +13,7 @@ import {
 } from '@/domains/daily-log/constants/metric';
 import {
   DailyLogTable,
+  DailyLogWithMetricRow,
   FieldDataType,
   MetricConfig,
 } from '@/domains/daily-log/types/table';
@@ -21,7 +22,9 @@ import { getDeviceId, getUserId } from '@/utils/auth';
 import { getNextDay } from '@/utils/date';
 import dayjs from 'dayjs';
 import uuid from 'react-native-uuid';
+import type { AnalysisValues } from './constants/chart-sample';
 import type {
+  DailyLogAnalysisQueryParams,
   DailyLogFormValues,
   DailyLogRangeQueryParams,
   Nullable,
@@ -30,7 +33,12 @@ import type {
 import { MetricName } from './types/key';
 import type { MetricCompletionStatus } from './types/today-process';
 import { calculateSleepDurationMinutes } from './utils';
-import { isRatingKey, isTimeKey } from './utils/type-guards';
+import {
+  isRatingKey,
+  isTimeKey,
+  isValidMetricName,
+  metricAnalysisKeyMap,
+} from './utils/type-guards';
 
 export async function saveDailyLogToLocal(data: DailyLogFormValues) {
   const db = await getDB();
@@ -483,4 +491,131 @@ export async function updateDailyLogToLocal({
   }
 
   return true;
+}
+
+export async function loadLocalAnalysisData({
+  startDate,
+  endDate,
+  timezone = DEFAULT_TIME_ZONE,
+}: DailyLogAnalysisQueryParams) {
+  const db = await getDB();
+
+  let selectStatement: NullableSQLiteStatement = null;
+  let metricStatement: NullableSQLiteStatement = null;
+
+  try {
+    selectStatement = await db.prepareAsync(`
+      SELECT dl.*, m.id AS metric_id, m.name AS metric_name
+        FROM daily_log dl
+        INNER JOIN metric m ON dl.metric_id = m.id
+        WHERE dl.user_id = $user_id 
+          AND dl.device_id = $device_id
+          AND m.is_active = 1
+          AND dl.date BETWEEN $start_date AND $end_date
+        ORDER BY dl.date ASC;
+    `);
+    metricStatement = await db.prepareAsync(
+      `SELECT * FROM metric where is_active = 1`,
+    );
+
+    /**
+     * 1. metric과 daily_log를 join
+     *    (date 기준으로 정렬)
+     *    (is_active = ture)(date가 범위 안에 해당한 걸)(user_id, device_id 동일)
+     * 2. 조인테이블을 순회하며 values의 형태로 만듬
+     *    key : metric name으로 매칭
+     *    인덱스 : daily_log.date와 시작점의 diff가 저장 위치
+     *    없으면 null 추가
+     *
+     * 3. 수면시간 계산
+     *    values.sleep SUM() * 60 / 길이
+     * 4. recode 퍼센트 계산
+     *    matric 테이블에서 active한 것의 개수 추출
+     *    비율 : 조인테이블 항목수 / 활성매트릭 개수 * (시작날-끝날 차이 일자)
+     * 5. monthly_recode
+     *    최대 2회 반복(시작날 끝날이 다르면 2개, 같으면 1개 추가)
+     *    total_days -> dayjs메서드
+     * 6. recoded_days
+     *    year_month에 해당하는 데일리로그 추출 후 개수
+     *
+     */
+
+    const deviceId = await getDeviceId();
+    const userId = await getUserId();
+
+    // join 되어있는 로그 정보
+    const logResult = await selectStatement.executeAsync<DailyLogWithMetricRow>(
+      {
+        $user_id: userId,
+        $device_id: deviceId,
+        $start_date: startDate,
+        $end_date: endDate,
+      },
+    );
+    const selectedLogs = await logResult.getAllAsync();
+
+    console.log('--: ', selectedLogs);
+
+    const totalDays = dayjs(endDate).diff(dayjs(startDate), 'day') + 1;
+    const emptyValues = () => Array<Nullable<number>>(totalDays).fill(null);
+
+    const analysisValues: AnalysisValues = {
+      sleep: emptyValues(),
+      mood: emptyValues(),
+      sleep_quality: emptyValues(),
+      control: emptyValues(),
+      goal_satisfaction: emptyValues(),
+      heatmap: emptyValues(),
+    };
+
+    // 반환값 values 형태로 변환
+    for (const log of selectedLogs) {
+      const metricName = log.metric_name;
+      console.log('메트릭 항목: ', metricName, log);
+
+      if (!isValidMetricName(metricName)) continue;
+
+      console.log('메트릭 항목 남음: ', metricName);
+
+      const analysisKey = metricAnalysisKeyMap[metricName];
+      const targetValues = analysisValues[analysisKey];
+      if (!targetValues) continue;
+
+      const dayIndex = dayjs(log.date).diff(dayjs(startDate), 'day');
+      if (dayIndex < 0 || dayIndex >= totalDays) continue;
+
+      targetValues[dayIndex] = log.value_numeric;
+    }
+
+    // TODO:
+
+    return {
+      start_date: startDate,
+      end_date: endDate,
+      summary: {
+        sleep_avg: '444분',
+        record_completion_percent: 66,
+        monthly_record: [
+          {
+            year_month: '2026-04',
+            total_days: 30,
+            recorded_days: 18,
+          },
+          {
+            year_month: '2026-05',
+            total_days: 31,
+            recorded_days: 4,
+          },
+        ],
+      },
+      values: {
+        ...analysisValues,
+      },
+    };
+  } catch (error) {
+    console.log('loadLocalAnalysisData 함수 오류', error);
+  } finally {
+    await selectStatement?.finalizeAsync();
+    await metricStatement?.finalizeAsync();
+  }
 }
