@@ -4,6 +4,7 @@ import {
   updateDailyLogToLocal,
 } from '@/domains/daily-log/repository';
 import { Alert } from 'react-native';
+import { temp } from './constants/chart-sample';
 import { DEFAULT_TIME_ZONE } from './constants/form';
 import { DailyLogFormValues, UpdateGroup } from './types/form';
 
@@ -104,6 +105,27 @@ async function updateDailyLog(data: UpdateGroup, date: string) {
   }
 }
 
+/* GET /api/v1/logs/analysis */
+async function loadAnalysisRecode(startDate: string, endDate: string) {
+  try {
+    // const result = await loadLocalAnalysisData({
+    //   startDate,
+    //   endDate,
+    //   timezone: DEFAULT_TIME_ZONE,
+    // });
+
+    const result = temp;
+
+    if (!result) {
+      throw Error(`분석 데이터 로드 오류 발생`);
+    }
+
+    return result;
+  } catch (error) {
+    console.log('loadAnalysisRecode 에러', error);
+  }
+}
+
 // const response = await fetch('/api/daily-log', {
 //   method: 'POST',
 //   headers: { 'Content-Type': 'application/json' },
@@ -116,4 +138,5 @@ export const dailyLogApi = {
   saveDailyLog,
   updateDailyLog,
   loadTodayDailyLog,
+  loadAnalysisRecode,
 };

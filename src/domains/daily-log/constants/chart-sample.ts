@@ -1,3 +1,62 @@
+import { Nullable } from '../types/form';
+
+export interface LogAnalysisResponse {
+  start_date: string;
+  end_date: string;
+  summary: AnalysisSummary;
+  values: AnalysisValues;
+}
+
+export interface AnalysisSummary {
+  sleep_avg: string;
+  record_completion_percent: number;
+  monthly_record: AnalysisMonthlyRecord[];
+}
+
+export interface AnalysisMonthlyRecord {
+  year_month: string;
+  total_days: number;
+  recorded_days: number;
+}
+
+export interface AnalysisValues {
+  sleep: Nullable<number>[];
+  mood: Nullable<number>[];
+  sleep_quality: Nullable<number>[];
+  control: Nullable<number>[];
+  goal_satisfaction: Nullable<number>[];
+  heatmap: Nullable<number>[];
+}
+
+export const temp: LogAnalysisResponse = {
+  start_date: '2026-04-28',
+  end_date: '2026-05-04',
+  summary: {
+    sleep_avg: '444분',
+    record_completion_percent: 66,
+    monthly_record: [
+      {
+        year_month: '2026-04',
+        total_days: 30,
+        recorded_days: 18,
+      },
+      {
+        year_month: '2026-05',
+        total_days: 31,
+        recorded_days: 4,
+      },
+    ],
+  },
+  values: {
+    sleep: [7.3, 8.1, 6.5, 7.8, 9.2, 6.9, 7.4],
+    mood: [2, 5, 1, 5, 3, 2, 4],
+    sleep_quality: [1, 5, 2, 5, 3, 1, 4],
+    control: [2, 4, 1, 5, 3, 2, 5],
+    goal_satisfaction: [1, 4, 2, 3, 2, 5, 1],
+    heatmap: [1, 2, 4, 1, 3, 5, 2],
+  },
+};
+
 export type WeekOption = (typeof weekOptions)[number];
 
 interface WeekOptions {

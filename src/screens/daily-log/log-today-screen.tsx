@@ -6,11 +6,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import Colors from '@/constants/theme';
+import { DB_LOG_DATE_FORMAT } from '@/domains/daily-log/constants/form';
 import { useDailyProgress } from '@/domains/daily-log/hooks/use-daily-progress';
 import { MetricName } from '@/domains/daily-log/types/key';
-import * as Sharing from 'expo-sharing';
 import dayjs from 'dayjs';
-import { DB_LOG_DATE_FORMAT } from '@/domains/daily-log/constants/form';
+import * as Sharing from 'expo-sharing';
 
 // import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -130,7 +130,12 @@ export default function LogTodayScreen() {
           </Pressable>
           <Pressable
             style={[styles.secondaryButton, { borderColor: theme.tint }]}
-            onPress={() => router.push('/analysis')}
+            onPress={() =>
+              router.push({
+                pathname: '/analysis',
+                params: { date: dayjs().format(DB_LOG_DATE_FORMAT) },
+              })
+            }
           >
             <ThemedText
               type="subtitle"

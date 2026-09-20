@@ -10,18 +10,12 @@ import SummaryBody from '@/domains/daily-log/components/analysis/summary-body';
 import PageTitle from '@/domains/daily-log/components/page-title';
 import {
   CARD_HORIZONTAL_PADDING_PX,
-  LINE_CHART_LEGENDS,
   PAGE_PADDING_PX,
 } from '@/domains/daily-log/constants/analysis';
-import {
-  lineChartData,
-  weeklyData,
-  WeekOption,
-  weekOptions,
-} from '@/domains/daily-log/constants/chart-sample';
+import { useAnalysisRecode } from '@/domains/daily-log/hooks/use-analysis-recode';
 import dayjs from 'dayjs';
-import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useMemo } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -34,52 +28,38 @@ const heatColors = ['#E9F2F7', '#C6E4F5', '#7FB9D1', '#4B7B90', '#0A7EA4'];
 
 export default function LogAnalysisScreen() {
   const router = useRouter();
-  const [selectedWeek, setSelectedWeek] = useState<WeekOption>('이번주');
-  const [selectedLineKeys, setSelectedLineKeys] = useState<string[]>(
-    LINE_CHART_LEGENDS.map(el => el.key),
-  );
-  const current = weeklyData[selectedWeek];
-  const currentIndex = weekOptions.indexOf(selectedWeek);
+  const { date } = useLocalSearchParams<{ date?: string }>();
+  const {
+    analysis,
+    selectedEndDate,
+    moveWeek,
+    selectedLineChartKeys,
+    toggleLineChartMetric,
+    toggleAllLineChartMetrics,
+  } = useAnalysisRecode({ endDate: date ?? dayjs().format('YYYY-MM-DD') });
+
   const { width } = useWindowDimensions();
   const chartWidth =
     width - PAGE_PADDING_PX * 2 - CARD_HORIZONTAL_PADDING_PX * 2;
 
-  const sleepPatternData = useMemo(
+  const formattedBarChartData = useMemo(
     () =>
-      current.chart.sleep.map((sleep, index) => ({
+      (analysis?.values.sleep ?? []).map((sleep, index) => ({
         day: dayLabels[index],
-        sleep,
+        sleep: sleep ?? 0,
       })),
-    [current.chart.sleep],
+    [analysis?.values.sleep],
   );
 
-  const handleSelectWeek = (direction: 'prev' | 'next') => {
-    const nextIndex =
-      direction === 'prev' ? currentIndex + 1 : currentIndex - 1;
-
-    if (nextIndex >= 0 && nextIndex < weekOptions.length) {
-      setSelectedWeek(weekOptions[nextIndex]);
-    }
-  };
+  if (!analysis)
+    return (
+      <View style={[styles.loading, { width }]}>
+        <ThemedText>로딩중</ThemedText>
+      </View>
+    );
 
   const formatDateRange = (date: string) => {
     return dayjs(date).format('M월 D일');
-  };
-
-  const handleMetricPress = (key: string) => {
-    const nextSelectedKeys = selectedLineKeys.includes(key)
-      ? selectedLineKeys.filter(item => item !== key)
-      : [...selectedLineKeys, key];
-
-    setSelectedLineKeys(nextSelectedKeys);
-  };
-
-  const handleToggleAll = () => {
-    setSelectedLineKeys(
-      selectedLineKeys.length === LINE_CHART_LEGENDS.length
-        ? []
-        : LINE_CHART_LEGENDS.map(el => el.key),
-    );
   };
 
   return (
@@ -94,17 +74,17 @@ export default function LogAnalysisScreen() {
 
       <AnalysisCard marginTop={20} style={styles.carouselWrapper}>
         <DateCarousel
-          start={formatDateRange(current.range.start)}
-          end={formatDateRange(current.range.end)}
+          start={formatDateRange(analysis.start_date)}
+          end={formatDateRange(analysis.end_date)}
           prevButton={{
             label: '‹',
-            onPress: () => handleSelectWeek('prev'),
-            disabled: currentIndex === 2,
+            onPress: () => moveWeek('prev'),
+            disabled: false,
           }}
           nextButton={{
             label: '›',
-            onPress: () => handleSelectWeek('next'),
-            disabled: currentIndex === 0,
+            onPress: () => moveWeek('next'),
+            disabled: dayjs(selectedEndDate).isSame(dayjs(), 'day'),
           }}
         />
       </AnalysisCard>
@@ -115,9 +95,18 @@ export default function LogAnalysisScreen() {
           description={'나의 수면 시간과 항목 사이의 연관성을 확인해보세요.'}
         />
         <SummaryBody
-          sleepDurations={current.chart.sleep}
-          averageSleepText={current.summary.sleep}
-          metrics={current.chart}
+          sleepDurations={analysis.values.sleep.map(value => value ?? 0)}
+          averageSleepText={analysis.summary.sleep_avg}
+          metrics={{
+            mood: analysis.values.mood.map(value => value ?? 0),
+            sleepQuality: analysis.values.sleep_quality.map(
+              value => value ?? 0,
+            ),
+            control: analysis.values.control.map(value => value ?? 0),
+            goalSatisfaction: analysis.values.goal_satisfaction.map(
+              value => value ?? 0,
+            ),
+          }}
         />
       </AnalysisCard>
 
@@ -127,7 +116,10 @@ export default function LogAnalysisScreen() {
           description={'지난 7일간의 수면 시간 변화를 나타냅니다.'}
         />
         <View style={styles.chartArea}>
-          <SleepPatternBarChart width={chartWidth} data={sleepPatternData} />
+          <SleepPatternBarChart
+            width={chartWidth}
+            data={formattedBarChartData}
+          />
         </View>
       </AnalysisCard>
 
@@ -137,15 +129,22 @@ export default function LogAnalysisScreen() {
           description={'수면 패턴과 함께 비교해볼 수 있는 주요 기록입니다.'}
         />
         <LineChartToggleRow
-          selectedKeys={selectedLineKeys}
-          onPressMetric={handleMetricPress}
-          onToggleAll={handleToggleAll}
+          selectedKeys={selectedLineChartKeys}
+          onPressMetric={toggleLineChartMetric}
+          onToggleAll={toggleAllLineChartMetrics}
         />
         <View style={styles.lineChartArea}>
           <LikertLineChart
-            data={lineChartData}
+            data={analysis.values.mood.map((_, index) => ({
+              month: dayjs(analysis.start_date).add(index, 'day').format('M/D'),
+              sleep: analysis.values.sleep[index] ?? 0,
+              mood: analysis.values.mood[index] ?? 0,
+              sleepQuality: analysis.values.sleep_quality[index] ?? 0,
+              control: analysis.values.control[index] ?? 0,
+              goalSatisfaction: analysis.values.goal_satisfaction[index] ?? 0,
+            }))}
             width={chartWidth}
-            selectedKeys={selectedLineKeys}
+            selectedKeys={selectedLineChartKeys}
           />
         </View>
       </AnalysisCard>
@@ -161,13 +160,30 @@ export default function LogAnalysisScreen() {
           </View>
           <View style={styles.heatmapHeaderRight}>
             <ThemedText type="subtitle" style={styles.heatmapPercent}>
-              {current.summary.goalPercent}
+              {analysis.summary.record_completion_percent}%
             </ThemedText>
-            <ThemedText style={styles.heatmapSubText}>20/30</ThemedText>
+            <View style={styles.heatmapRatio}>
+              {analysis.summary.monthly_record.map((el, idx) => {
+                return (
+                  <ThemedText
+                    key={`${el.year_month}`}
+                    style={styles.heatmapSubText}
+                  >
+                    {analysis.summary.monthly_record[idx]?.recorded_days ?? 0}/
+                    {analysis.summary.monthly_record[idx]?.total_days ?? 0}
+                  </ThemedText>
+                );
+              })}
+            </View>
           </View>
         </View>
         <HeatmapDayGrid
-          items={current.heatmap}
+          items={analysis.values.heatmap.map((value, index) => ({
+            date: dayjs(analysis.start_date)
+              .add(index, 'day')
+              .format('YYYY-MM-DD'),
+            value: value ?? 0,
+          }))}
           dayLabels={dayLabels}
           heatColors={heatColors}
           onEdit={date => router.push(`/recode/${date}/edit`)}
@@ -183,6 +199,10 @@ const guide = {
 };
 
 const styles = StyleSheet.create({
+  loading: {
+    height: 100,
+    marginTop: 20,
+  },
   page: {
     flexGrow: 1,
     padding: PAGE_PADDING_PX,
@@ -225,6 +245,10 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '700',
     color: '#121826',
+  },
+  heatmapRatio: {
+    ...guide,
+    backgroundColor: 'lime',
   },
   heatmapSubText: {
     color: '#5B6670',
