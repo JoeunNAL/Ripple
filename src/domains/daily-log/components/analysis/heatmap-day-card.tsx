@@ -27,7 +27,10 @@ export default function HeatmapDayCard({
   return (
     <View style={styles.heatmapCellWrap}>
       <View
-        style={[styles.heatCell, { backgroundColor: heatColors[value - 1] }]}
+        style={[
+          styles.heatCell,
+          { backgroundColor: heatColors[Math.max(0, value - 1)] },
+        ]}
       />
       <ThemedText style={styles.heatmapCellPercentText}>
         {calculateScorePercentage(value)}
@@ -58,7 +61,7 @@ const styles = StyleSheet.create({
   },
   heatmapCellPercentText: {
     marginTop: 8,
-    marginBottom: 15,
+    marginBottom: 8,
     color: '#A8B3BD',
     fontSize: 14,
     fontWeight: '400',
@@ -71,13 +74,11 @@ const styles = StyleSheet.create({
     color: '#5B6670',
     fontSize: 14,
     fontWeight: '600',
-    marginBottom: 4,
   },
   dayButtonDate: {
     color: '#5B6670',
     fontSize: 13,
     fontWeight: '700',
-    marginBottom: 4,
   },
   dayEditButton: {
     paddingTop: 8,

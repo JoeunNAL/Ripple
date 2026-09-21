@@ -5,6 +5,7 @@ import DateCarousel from '@/domains/daily-log/components/analysis/date-range/dat
 import HeatmapDayGrid from '@/domains/daily-log/components/analysis/heatmap-day-grid';
 import LikertLineChart from '@/domains/daily-log/components/analysis/likert-line-chart';
 import LineChartToggleRow from '@/domains/daily-log/components/analysis/line-chart-toggle-row';
+import MonthlyRecordStatus from '@/domains/daily-log/components/analysis/monthly-record-status';
 import SleepPatternBarChart from '@/domains/daily-log/components/analysis/sleep-pattern-bar-chart';
 import SummaryBody from '@/domains/daily-log/components/analysis/summary-body';
 import PageTitle from '@/domains/daily-log/components/page-title';
@@ -144,33 +145,16 @@ export default function LogAnalysisScreen() {
         </View>
       </AnalysisCard>
 
-      <AnalysisCard marginBottom={32}>
-        <View style={styles.heatmapHeaderRow}>
-          <View style={styles.heatmapHeaderLeft}>
-            <AnalysisSectionHeader
-              title={'기록 현황'}
-              description={'이번달의 입력 상태를 확인해보세요.'}
-              marginBottom={0}
-            />
-          </View>
-          <View style={styles.heatmapHeaderRight}>
-            <ThemedText type="subtitle" style={styles.heatmapPercent}>
-              {analysis.summary.record_completion_percent}%
-            </ThemedText>
-            <View style={styles.heatmapRatio}>
-              {analysis.summary.monthly_record.map((el, idx) => {
-                return (
-                  <ThemedText
-                    key={`${el.year_month}`}
-                    style={styles.heatmapSubText}
-                  >
-                    {analysis.summary.monthly_record[idx]?.recorded_days ?? 0}/
-                    {analysis.summary.monthly_record[idx]?.total_days ?? 0}
-                  </ThemedText>
-                );
-              })}
-            </View>
-          </View>
+      <AnalysisCard marginBottom={16} style={styles.heatmapCard}>
+        <View style={styles.heatmapHeader}>
+          <AnalysisSectionHeader
+            title={'기록 현황'}
+            description={`기록을 둘러보며 마음 상태를 점검해 보세요.`}
+            marginBottom={0}
+          />
+          <ThemedText type="subtitle" style={styles.heatmapPercent}>
+            {analysis.summary.record_completion_percent}%
+          </ThemedText>
         </View>
         <HeatmapDayGrid
           items={analysis.values.heatmap.map((value, index) => ({
@@ -183,15 +167,11 @@ export default function LogAnalysisScreen() {
           heatColors={heatColors}
           onEdit={date => router.push(`/recode/${date}/edit`)}
         />
+        <MonthlyRecordStatus records={analysis.summary.monthly_record} />
       </AnalysisCard>
     </ScrollView>
   );
 }
-
-const guide = {
-  outline: 'solid',
-  // outlineWidth: 0.5,
-};
 
 const styles = StyleSheet.create({
   loading: {
@@ -215,38 +195,26 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     minHeight: 170,
   },
-
   lineChartArea: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     minHeight: 170,
     backgroundColor: 'white',
   },
-
-  heatmapHeaderRow: {
+  heatmapCard: {
+    paddingTop: 22,
+    paddingBottom: 18,
+  },
+  heatmapHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'flex-start',
     marginBottom: 14,
   },
-  heatmapHeaderLeft: {
-    flexGrow: 1,
-    ...guide,
-  },
-  heatmapHeaderRight: {
-    alignItems: 'flex-end',
-    ...guide,
-  },
   heatmapPercent: {
-    fontSize: 22,
+    fontSize: 26,
     fontWeight: '700',
-    color: '#121826',
-  },
-  heatmapRatio: {
-    ...guide,
-    backgroundColor: 'lime',
-  },
-  heatmapSubText: {
-    color: '#5B6670',
-    fontSize: 14,
+    color: '#0A7EA4',
+    marginTop: 1,
   },
 });
