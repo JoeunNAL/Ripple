@@ -593,7 +593,13 @@ export async function loadLocalAnalysisData({
       start_date: startDate,
       end_date: endDate,
       summary: {
-        sleep_avg: '444분',
+        sleep_avg: 456,
+        metrics_avg: {
+          mood: 3.14,
+          sleep_quality: 3,
+          control: 3.14,
+          goal_satisfaction: 2.57,
+        },
         record_completion_percent: 66,
         monthly_record: [
           {

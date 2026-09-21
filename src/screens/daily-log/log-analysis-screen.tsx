@@ -95,17 +95,12 @@ export default function LogAnalysisScreen() {
           description={'나의 수면 시간과 항목 사이의 연관성을 확인해보세요.'}
         />
         <SummaryBody
-          sleepDurations={analysis.values.sleep.map(value => value ?? 0)}
-          averageSleepText={analysis.summary.sleep_avg}
+          averageSleep={analysis.summary.sleep_avg}
           metrics={{
-            mood: analysis.values.mood.map(value => value ?? 0),
-            sleepQuality: analysis.values.sleep_quality.map(
-              value => value ?? 0,
-            ),
-            control: analysis.values.control.map(value => value ?? 0),
-            goalSatisfaction: analysis.values.goal_satisfaction.map(
-              value => value ?? 0,
-            ),
+            mood: analysis.summary.metrics_avg.mood,
+            sleepQuality: analysis.summary.metrics_avg.sleep_quality,
+            control: analysis.summary.metrics_avg.control,
+            goalSatisfaction: analysis.summary.metrics_avg.goal_satisfaction,
           }}
         />
       </AnalysisCard>

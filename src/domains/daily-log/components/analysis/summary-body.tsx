@@ -8,67 +8,48 @@ import MetricAverageItem, {
 
 const recommendedSleepMinutes = 8 * 60;
 
-function computeAverage(values: number[]) {
-  if (!values || values.length === 0) return 0;
-  return values.reduce((s, v) => s + v, 0) / values.length;
-}
-
-function formatAverageToOneDecimal(values: number[]) {
-  return computeAverage(values).toFixed(1);
-}
-
-function getAverageTimeString(values: number[]) {
-  const total = values.reduce((acc, cur) => acc + cur, 0);
-  const average = total / values.length;
-
-  const totalMinutes = Math.floor(average * 60);
-
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-
-  if (hours === 0) {
-    return `${minutes}분`;
-  }
-  if (minutes === 0) {
-    return `${hours}시간`;
-  }
-
-  return `${hours}시간 ${minutes}분`;
-}
-
-function getSleepDeficit(sleep: string) {
-  const match = sleep.match(/(\d+)시간\s*(\d+)분/);
-  if (!match) return '권장 시간 8h와 비교해보세요.';
-
-  const averageSleepMinutes = Number(match[1]) * 60 + Number(match[2]);
+function getSleepDeficit(averageSleepMinutes: number) {
   const difference = Math.abs(recommendedSleepMinutes - averageSleepMinutes);
-  const hours = Math.floor(difference / 60);
-  const minutes = difference % 60;
-  const formattedDifference = [
+  const formattedDifference = formatMinutesToKoreanTime(difference);
+
+  if (averageSleepMinutes < recommendedSleepMinutes) {
+    return `권장 시간(8시간)보다 ${formattedDifference} 부족해요.`;
+  }
+  if (averageSleepMinutes > recommendedSleepMinutes) {
+    return `권장 시간(8시간)보다 ${formattedDifference} 많아요.`;
+  }
+  if (averageSleepMinutes === recommendedSleepMinutes) {
+    return '권장 시간(8시간)과 같아요.';
+  }
+
+  return '';
+}
+
+function formatMinutesToKoreanTime(minute: number) {
+  const hours = Math.floor(minute / 60);
+  const minutes = minute % 60;
+  const text = [
     hours > 0 ? `${hours}시간` : '',
     minutes > 0 ? `${minutes}분` : '',
   ]
     .filter(Boolean)
     .join(' ');
 
-  if (averageSleepMinutes < recommendedSleepMinutes) {
-    return `권장 시간 8h보다 ${formattedDifference} 부족해요.`;
-  }
-  if (averageSleepMinutes > recommendedSleepMinutes) {
-    return `권장 시간 8h보다 ${formattedDifference} 많아요.`;
-  }
-  return '권장 시간 8h와 같아요.';
+  return text;
 }
 
 interface SummaryBodyProps {
-  averageSleepText: string;
-  sleepDurations: number[];
-  metrics: Record<string, number[]>;
+  averageSleep: number;
+  metrics: {
+    mood: number;
+    sleepQuality: number;
+    control: number;
+    goalSatisfaction: number;
+  };
 }
 export default function SummaryBody({
-  sleepDurations,
   metrics,
-  averageSleepText,
+  averageSleep,
 }: SummaryBodyProps) {
   return (
     <View>
@@ -85,12 +66,12 @@ export default function SummaryBody({
           <View style={styles.summarySleepTime}>
             <ThemedText style={styles.summaryTimePrefix}>약</ThemedText>
             <ThemedText style={styles.summaryAverageTime}>
-              {getAverageTimeString(sleepDurations)}
+              {formatMinutesToKoreanTime(averageSleep)}
             </ThemedText>
           </View>
           <View style={styles.sleepDeficitSpace}>
             <ThemedText style={styles.sleepDeficit}>
-              {getSleepDeficit(averageSleepText)}
+              {getSleepDeficit(averageSleep)}
             </ThemedText>
           </View>
         </View>
@@ -103,12 +84,14 @@ export default function SummaryBody({
               <MetricAverageItem
                 iconConfig={{
                   color: el.icon.color,
+                  // color: el.color.main,
                   size: el.icon.size,
                   name: el.icon.name,
                 }}
+                // backgroundColor={el.color.sub}
                 backgroundColor={el.icon.background}
                 label={el.label.replace('\n', ' ')}
-                average={formatAverageToOneDecimal(metrics[el.key])}
+                average={metrics[el.key].toFixed(1)}
               />
             </View>
           );
