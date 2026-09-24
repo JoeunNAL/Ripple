@@ -5,38 +5,27 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 export interface HeatmapDayCardProps {
   date: string;
-  value: number;
-  dayLabel: string;
-  heatColors: string[];
+  dayOfWeek: string;
+  percentage: number;
+  heatColor: string;
   onEdit: (date: string) => void;
 }
 
 export default function HeatmapDayCard({
   date,
-  value,
-  dayLabel,
-  heatColors,
+  dayOfWeek,
+  percentage,
+  heatColor,
   onEdit,
 }: HeatmapDayCardProps) {
-  const calculateScorePercentage = (value: number) => {
-    const activeMetricCount = 5;
-
-    return `${Math.round((value / activeMetricCount) * 100)}%`;
-  };
-
   return (
     <View style={styles.heatmapCellWrap}>
-      <View
-        style={[
-          styles.heatCell,
-          { backgroundColor: heatColors[Math.max(0, value - 1)] },
-        ]}
-      />
+      <View style={[styles.heatCell, { backgroundColor: heatColor }]} />
       <ThemedText style={styles.heatmapCellPercentText}>
-        {calculateScorePercentage(value)}
+        {percentage}%
       </ThemedText>
       <View style={styles.dateInfo}>
-        <ThemedText style={styles.dayLabelTextInDate}>{dayLabel}</ThemedText>
+        <ThemedText style={styles.dayLabelTextInDate}>{dayOfWeek}</ThemedText>
         <ThemedText style={styles.dayButtonDate}>
           {dayjs(date).format('M/D')}
         </ThemedText>

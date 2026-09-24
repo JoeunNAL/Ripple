@@ -15,6 +15,7 @@ import {
 } from '@/domains/daily-log/constants/analysis';
 import { useAnalysisRecode } from '@/domains/daily-log/hooks/use-analysis-recode';
 import dayjs from 'dayjs';
+import 'dayjs/locale/ko';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import {
@@ -24,8 +25,17 @@ import {
   View,
 } from 'react-native';
 
+dayjs.locale('ko'); // 요일 한국어 설정
+
 const dayLabels = ['월', '화', '수', '목', '금', '토', '일'];
-const heatColors = ['#E9F2F7', '#C6E4F5', '#7FB9D1', '#4B7B90', '#0A7EA4'];
+const heatColors = [
+  '#E9F2F7',
+  '#C6E4F5',
+  '#9CCFE5',
+  '#7FB9D1',
+  '#4B7B90',
+  '#0A7EA4',
+];
 
 export default function LogAnalysisScreen() {
   const router = useRouter();
@@ -45,11 +55,11 @@ export default function LogAnalysisScreen() {
 
   const formattedBarChartData = useMemo(
     () =>
-      (analysis?.values.sleep ?? []).map((sleep, index) => ({
+      (analysis?.chart.sleep ?? []).map((sleep, index) => ({
         day: dayLabels[index],
         sleep: sleep ?? 0,
       })),
-    [analysis?.values.sleep],
+    [analysis?.chart.sleep],
   );
 
   if (!analysis)
@@ -131,13 +141,13 @@ export default function LogAnalysisScreen() {
         />
         <View style={styles.lineChartArea}>
           <LikertLineChart
-            data={analysis.values.mood.map((_, index) => ({
-              month: dayjs(analysis.start_date).add(index, 'day').format('M/D'),
-              sleep: analysis.values.sleep[index] ?? 0,
-              mood: analysis.values.mood[index] ?? 0,
-              sleepQuality: analysis.values.sleep_quality[index] ?? 0,
-              control: analysis.values.control[index] ?? 0,
-              goalSatisfaction: analysis.values.goal_satisfaction[index] ?? 0,
+            data={analysis.chart.mood.map((_, index) => ({
+              month: dayjs(analysis.start_date).add(index, 'day').format('ddd'),
+              sleep: analysis.chart.sleep[index] ?? 0,
+              mood: analysis.chart.mood[index] ?? 0,
+              sleepQuality: analysis.chart.sleep_quality[index] ?? 0,
+              control: analysis.chart.control[index] ?? 0,
+              goalSatisfaction: analysis.chart.goal_satisfaction[index] ?? 0,
             }))}
             width={chartWidth}
             selectedKeys={selectedLineChartKeys}
@@ -157,13 +167,8 @@ export default function LogAnalysisScreen() {
           </ThemedText>
         </View>
         <HeatmapDayGrid
-          items={analysis.values.heatmap.map((value, index) => ({
-            date: dayjs(analysis.start_date)
-              .add(index, 'day')
-              .format('YYYY-MM-DD'),
-            value: value ?? 0,
-          }))}
-          dayLabels={dayLabels}
+          items={analysis.heatmap}
+          totalActiveMetrics={analysis.total_active_metrics}
           heatColors={heatColors}
           onEdit={date => router.push(`/recode/${date}/edit`)}
         />
