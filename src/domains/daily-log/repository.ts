@@ -16,13 +16,18 @@ import {
   DailyLogWithMetricRow,
   FieldDataType,
   MetricConfig,
+  MetricTable,
 } from '@/domains/daily-log/types/table';
 import { NullableSQLiteStatement } from '@/domains/user/types/table';
 import { getDeviceId, getUserId } from '@/utils/auth';
 import { getNextDay } from '@/utils/date';
 import dayjs from 'dayjs';
+import 'dayjs/locale/ko';
 import uuid from 'react-native-uuid';
-import type { AnalysisValues } from './constants/chart-sample';
+import type {
+  AnalysisChartValues,
+  AnalysisHeatmapItem,
+} from './constants/chart-sample';
 import type {
   DailyLogAnalysisQueryParams,
   DailyLogFormValues,
@@ -39,6 +44,16 @@ import {
   isValidMetricName,
   metricAnalysisKeyMap,
 } from './utils/type-guards';
+
+function calculateAverage(values: Nullable<number>[]) {
+  const validValues = values.filter((value): value is number => value !== null);
+
+  if (validValues.length === 0) return 0;
+
+  return (
+    validValues.reduce((total, value) => total + value, 0) / validValues.length
+  );
+}
 
 export async function saveDailyLogToLocal(data: DailyLogFormValues) {
   const db = await getDB();
@@ -502,6 +517,7 @@ export async function loadLocalAnalysisData({
 
   let selectStatement: NullableSQLiteStatement = null;
   let metricStatement: NullableSQLiteStatement = null;
+  let monthlyStatement: NullableSQLiteStatement = null;
 
   try {
     selectStatement = await db.prepareAsync(`
@@ -527,16 +543,19 @@ export async function loadLocalAnalysisData({
      *    인덱스 : daily_log.date와 시작점의 diff가 저장 위치
      *    없으면 null 추가
      *
-     * 3. 수면시간 계산
-     *    values.sleep SUM() * 60 / 길이
+     * 3. 평균 수면시간, 항목별 평균값 계산 : values 활용
+     *    values.sleep SUM() * 60 / 미입력값 제외한 개수
+
      * 4. recode 퍼센트 계산
      *    matric 테이블에서 active한 것의 개수 추출
      *    비율 : 조인테이블 항목수 / 활성매트릭 개수 * (시작날-끝날 차이 일자)
-     * 5. monthly_recode
+     * 
+     * 5. heatmap 계산
+     * 6. monthly_record
      *    최대 2회 반복(시작날 끝날이 다르면 2개, 같으면 1개 추가)
      *    total_days -> dayjs메서드
-     * 6. recoded_days
-     *    year_month에 해당하는 데일리로그 추출 후 개수
+     * 7. recorded_days
+     *    year_month 전체의 기록 일자 개수
      *
      */
 
@@ -554,18 +573,21 @@ export async function loadLocalAnalysisData({
     );
     const selectedLogs = await logResult.getAllAsync();
 
+    const metricResult = await metricStatement.executeAsync<MetricTable>();
+    const activeMetrics = await metricResult.getAllAsync();
+    const totalActiveMetricCount = activeMetrics.length;
+
     console.log('--: ', selectedLogs);
 
     const totalDays = dayjs(endDate).diff(dayjs(startDate), 'day') + 1;
     const emptyValues = () => Array<Nullable<number>>(totalDays).fill(null);
 
-    const analysisValues: AnalysisValues = {
+    const analysisValues: AnalysisChartValues = {
       sleep: emptyValues(),
       mood: emptyValues(),
       sleep_quality: emptyValues(),
       control: emptyValues(),
       goal_satisfaction: emptyValues(),
-      heatmap: emptyValues(),
     };
 
     // 반환값 values 형태로 변환
@@ -587,41 +609,116 @@ export async function loadLocalAnalysisData({
       targetValues[dayIndex] = log.value_numeric;
     }
 
-    // TODO:
+    // heatmap 배열 계산
+    const activeMetricIds = new Set(activeMetrics.map(metric => metric.id));
+    const recordedMetricIdsByDate = new Map<string, Set<number>>();
+
+    for (const log of selectedLogs) {
+      if (!activeMetricIds.has(log.metric_id)) continue;
+
+      const recordedMetricIds =
+        recordedMetricIdsByDate.get(log.date) ?? new Set<number>();
+      recordedMetricIds.add(log.metric_id);
+      recordedMetricIdsByDate.set(log.date, recordedMetricIds);
+    }
+
+    const heatmap: AnalysisHeatmapItem[] = [];
+
+    for (let dayIndex = 0; dayIndex < totalDays; dayIndex++) {
+      const date = dayjs(startDate)
+        .add(dayIndex, 'day')
+        .format(DB_LOG_DATE_FORMAT);
+      const recordedMetricCount = recordedMetricIdsByDate.get(date)?.size ?? 0;
+
+      heatmap.push({
+        date,
+        day_of_week: dayjs(date).locale('ko').format('dd'),
+        recorded_count: recordedMetricCount,
+      });
+    }
+
+    // values에 채운 기록을 기반으로 평균 계산
+    const sleepAverage = calculateAverage(analysisValues.sleep);
+    const metricAverages = {
+      mood: calculateAverage(analysisValues.mood),
+      sleep_quality: calculateAverage(analysisValues.sleep_quality),
+      control: calculateAverage(analysisValues.control),
+      goal_satisfaction: calculateAverage(analysisValues.goal_satisfaction),
+    };
+
+    // 기간 동안의 기록 현황 퍼센트 계산
+    const totalMetricCount = totalActiveMetricCount * totalDays;
+    const recordCompletionPercent = totalMetricCount
+      ? Math.round((selectedLogs.length / totalMetricCount) * 100)
+      : 0;
+
+    // 조회한 달 monthly_record 추출 (해당 달 전체 기록 일자)
+    const firstMonthPattern = `${dayjs(startDate).format('YYYY-MM')}%`;
+    const lastMonthPattern = `${dayjs(endDate).format('YYYY-MM')}%`;
+    const isSameMonth = firstMonthPattern === lastMonthPattern;
+    const monthCondition = isSameMonth
+      ? 'dl.date LIKE $first_month'
+      : '(dl.date LIKE $first_month OR dl.date LIKE $last_month)';
+
+    monthlyStatement = await db.prepareAsync(`
+      SELECT DISTINCT dl.date
+        FROM daily_log dl
+        INNER JOIN metric m ON dl.metric_id = m.id
+        WHERE dl.user_id = $user_id
+          AND dl.device_id = $device_id
+          AND m.is_active = 1
+          AND ${monthCondition}
+        ORDER BY dl.date ASC;
+    `);
+
+    const monthlyResult = await monthlyStatement.executeAsync<{ date: string }>(
+      {
+        $user_id: userId,
+        $device_id: deviceId,
+        $first_month: firstMonthPattern,
+        ...(!isSameMonth && { $last_month: lastMonthPattern }),
+      },
+    );
+    const monthlyLogs = await monthlyResult.getAllAsync();
+
+    const monthlyRecord = [];
+    let targetMonth = dayjs(startDate).startOf('month');
+    const lastMonth = dayjs(endDate).startOf('month');
+
+    while (targetMonth.isBefore(lastMonth) || targetMonth.isSame(lastMonth)) {
+      const yearMonth = targetMonth.format('YYYY-MM');
+
+      monthlyRecord.push({
+        year_month: yearMonth,
+        total_days: targetMonth.daysInMonth(),
+        recorded_days: monthlyLogs.filter(
+          log => dayjs(log.date).format('YYYY-MM') === yearMonth,
+        ).length,
+      });
+
+      targetMonth = targetMonth.add(1, 'month');
+    }
 
     return {
       start_date: startDate,
       end_date: endDate,
+      total_active_metrics: totalActiveMetricCount,
       summary: {
-        sleep_avg: 456,
-        metrics_avg: {
-          mood: 3.14,
-          sleep_quality: 3,
-          control: 3.14,
-          goal_satisfaction: 2.57,
-        },
-        record_completion_percent: 66,
-        monthly_record: [
-          {
-            year_month: '2026-04',
-            total_days: 30,
-            recorded_days: 18,
-          },
-          {
-            year_month: '2026-05',
-            total_days: 31,
-            recorded_days: 4,
-          },
-        ],
+        sleep_avg: sleepAverage,
+        metrics_avg: metricAverages,
+        record_completion_percent: recordCompletionPercent,
+        monthly_record: monthlyRecord,
       },
-      values: {
+      chart: {
         ...analysisValues,
       },
+      heatmap,
     };
   } catch (error) {
     console.log('loadLocalAnalysisData 함수 오류', error);
   } finally {
     await selectStatement?.finalizeAsync();
     await metricStatement?.finalizeAsync();
+    await monthlyStatement?.finalizeAsync();
   }
 }

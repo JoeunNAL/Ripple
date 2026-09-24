@@ -1,4 +1,4 @@
-import { AnalysisValues } from '../constants/chart-sample';
+import { AnalysisChartValues } from '../constants/chart-sample';
 import { NonRatingFieldKey, RatingKey, TimeKey } from '../types/form';
 import { MetricName, MetricServerKey } from '../types/key';
 
@@ -23,7 +23,7 @@ export const metricAnalysisKeyMap = {
   [MetricName.SLEEP_QUALITY]: 'sleep_quality',
   [MetricName.CONTROL_LEVEL]: 'control',
   [MetricName.GOAL_SATISFACTION]: 'goal_satisfaction',
-} satisfies Partial<Record<MetricServerKey, keyof AnalysisValues>>;
+} satisfies Partial<Record<MetricServerKey, keyof AnalysisChartValues>>;
 
 export const isTimeKey = (key: string): key is TimeKey => {
   return TIME_KEYS.includes(key as TimeKey);
