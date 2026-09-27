@@ -13,7 +13,9 @@ import {
   CARD_HORIZONTAL_PADDING_PX,
   PAGE_PADDING_PX,
 } from '@/domains/daily-log/constants/analysis';
+import { DB_LOG_DATE_FORMAT } from '@/domains/daily-log/constants/form';
 import { useAnalysisRecode } from '@/domains/daily-log/hooks/use-analysis-recode';
+import { getKoreanDayOfWeek } from '@/utils/date';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -47,7 +49,9 @@ export default function LogAnalysisScreen() {
     selectedLineChartKeys,
     toggleLineChartMetric,
     toggleAllLineChartMetrics,
-  } = useAnalysisRecode({ endDate: date ?? dayjs().format('YYYY-MM-DD') });
+  } = useAnalysisRecode({
+    endDate: date ?? dayjs().format(DB_LOG_DATE_FORMAT),
+  });
 
   const { width } = useWindowDimensions();
   const chartWidth =
@@ -142,7 +146,7 @@ export default function LogAnalysisScreen() {
         <View style={styles.lineChartArea}>
           <LikertLineChart
             data={analysis.chart.mood.map((_, index) => ({
-              month: dayjs(analysis.start_date).add(index, 'day').format('ddd'),
+              month: getKoreanDayOfWeek(analysis.start_date, index),
               sleep: analysis.chart.sleep[index] ?? 0,
               mood: analysis.chart.mood[index] ?? 0,
               sleepQuality: analysis.chart.sleep_quality[index] ?? 0,

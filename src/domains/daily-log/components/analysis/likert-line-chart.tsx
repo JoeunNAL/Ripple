@@ -54,7 +54,7 @@ export default function LikertLineChart({
           color: '#dfe1e8',
         },
       ]}
-      yDomain={{ min: 1, max: 5 }}
+      yDomain={{ min: 0, max: 5 }}
       theme={{
         series: legendColors,
       }}
