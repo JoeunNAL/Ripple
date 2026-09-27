@@ -15,7 +15,7 @@ import {
 } from '@/domains/daily-log/constants/analysis';
 import { DB_LOG_DATE_FORMAT } from '@/domains/daily-log/constants/form';
 import { useAnalysisRecode } from '@/domains/daily-log/hooks/use-analysis-recode';
-import { getKoreanDayOfWeek } from '@/utils/date';
+import { getKoreanDayOfWeek, getWeeklyStartDate } from '@/utils/date';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -29,7 +29,6 @@ import {
 
 dayjs.locale('ko'); // 요일 한국어 설정
 
-const dayLabels = ['월', '화', '수', '목', '금', '토', '일'];
 const heatColors = [
   '#E9F2F7',
   '#C6E4F5',
@@ -60,8 +59,11 @@ export default function LogAnalysisScreen() {
   const formattedBarChartData = useMemo(
     () =>
       (analysis?.chart.sleep ?? []).map((sleep, index) => ({
-        day: dayLabels[index],
-        sleep: sleep ?? 0,
+        day: getKoreanDayOfWeek(
+          getWeeklyStartDate(selectedEndDate, DB_LOG_DATE_FORMAT),
+          index,
+        ),
+        sleep: sleep ? Math.round((sleep / 60) * 10) / 10 : 0, // 소수점 1자리까지 표기
       })),
     [analysis?.chart.sleep],
   );

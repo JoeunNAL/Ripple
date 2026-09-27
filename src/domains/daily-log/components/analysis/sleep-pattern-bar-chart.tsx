@@ -12,6 +12,8 @@ interface SleepPatternBarChartProps {
   width: number;
   data: SleepPatternBarDatum[];
 }
+const BAR_CHART_Y_TICK_COUNT = 7;
+const RECOMMENDED_SLEEP_TICK_INDEX = 3;
 
 export default function SleepPatternBarChart({
   width,
@@ -31,9 +33,12 @@ export default function SleepPatternBarChart({
       height={170}
       barRadius={50}
       showHorizontalGridLines={false}
-      yDomain={{ min: 0, max: 10 }}
+      // showValuesOnTopOfBars
+      yDomain={{ min: 0, max: 12 }}
+      yTickCount={BAR_CHART_Y_TICK_COUNT}
       formatYLabel={value => `${value}h`}
       renderBar={barProps => {
+        // 권장수면시간 라인 x 좌표 설정
         if (barProps.bar.dataIndex === 0) {
           sleepGuidelineXPoints.current.start = barProps.bar.x - DELTA_X;
         } else if (barProps.bar.dataIndex === data.length - 1) {
@@ -41,10 +46,9 @@ export default function SleepPatternBarChart({
             barProps.bar.x + barProps.bar.width + DELTA_X;
         }
 
-        const sleepValue = barProps.bar.value;
-        const barHeight = barProps.bar.height;
-        const perUnitHeight = sleepValue > 0 ? barHeight / sleepValue : 0;
-        const bottomY = barProps.bar.y + barHeight;
+        // 권장수면시간 라인 y 좌표 설정
+        const bottomY = barProps.bar.y + barProps.bar.height;
+        const unitHeight = bottomY / BAR_CHART_Y_TICK_COUNT;
 
         return (
           <Fragment>
@@ -53,8 +57,16 @@ export default function SleepPatternBarChart({
               <Line
                 x1={sleepGuidelineXPoints.current.start}
                 x2={sleepGuidelineXPoints.current.end}
-                y1={bottomY - 8 * perUnitHeight}
-                y2={bottomY - 8 * perUnitHeight}
+                y1={
+                  bottomY -
+                  (BAR_CHART_Y_TICK_COUNT - RECOMMENDED_SLEEP_TICK_INDEX) *
+                    unitHeight
+                }
+                y2={
+                  bottomY -
+                  (BAR_CHART_Y_TICK_COUNT - RECOMMENDED_SLEEP_TICK_INDEX) *
+                    unitHeight
+                }
                 stroke={'#dfe1e8'}
               />
             )}

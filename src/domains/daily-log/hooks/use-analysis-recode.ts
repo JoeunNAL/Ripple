@@ -1,9 +1,11 @@
 import dayjs from '@/libs/dayjs';
+import { getWeeklyStartDate } from '@/utils/date';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { dailyLogApi } from '../api';
 import { LINE_CHART_LEGENDS } from '../constants/analysis';
 import type { LogAnalysisResponse } from '../constants/chart-sample';
+import { DB_LOG_DATE_FORMAT } from '../constants/form';
 
 export interface UseAnalysisRecodeProps {
   endDate: string;
@@ -20,9 +22,7 @@ export function useAnalysisRecode({ endDate }: UseAnalysisRecodeProps) {
     useCallback(() => {
       let isActive = true;
 
-      const startDate = dayjs(selectedEndDate)
-        .subtract(6, 'day')
-        .format('YYYY-MM-DD');
+      const startDate = getWeeklyStartDate(selectedEndDate, DB_LOG_DATE_FORMAT);
 
       dailyLogApi
         .loadAnalysisRecode(startDate, selectedEndDate)
