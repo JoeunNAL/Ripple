@@ -1,5 +1,6 @@
 import dayjs from '@/libs/dayjs';
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { dailyLogApi } from '../api';
 import { LINE_CHART_LEGENDS } from '../constants/analysis';
 import type { LogAnalysisResponse } from '../constants/chart-sample';
@@ -15,21 +16,25 @@ export function useAnalysisRecode({ endDate }: UseAnalysisRecodeProps) {
     LINE_CHART_LEGENDS.map(el => el.key),
   );
 
-  useEffect(() => {
-    let isActive = true;
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
 
-    const startDate = dayjs(selectedEndDate)
-      .subtract(6, 'day')
-      .format('YYYY-MM-DD');
+      const startDate = dayjs(selectedEndDate)
+        .subtract(6, 'day')
+        .format('YYYY-MM-DD');
 
-    dailyLogApi.loadAnalysisRecode(startDate, selectedEndDate).then(result => {
-      if (isActive && result) setAnalysis(result);
-    });
+      dailyLogApi
+        .loadAnalysisRecode(startDate, selectedEndDate)
+        .then(result => {
+          if (isActive && result) setAnalysis(result);
+        });
 
-    return () => {
-      isActive = false;
-    };
-  }, [selectedEndDate]);
+      return () => {
+        isActive = false;
+      };
+    }, [selectedEndDate]),
+  );
 
   const moveWeek = (direction: 'prev' | 'next') => {
     const amount = direction === 'prev' ? -7 : 7;
