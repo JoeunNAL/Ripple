@@ -1,8 +1,10 @@
 import { isSameDayAs } from '@/utils/date';
 import dayjs from 'dayjs';
+import { useLocalSearchParams } from 'expo-router';
 import { SetStateAction, useState } from 'react';
 import {
   AM_TEXT,
+  DB_LOG_DATE_FORMAT,
   DEFAULT_TIME_ZONE,
   initialSleepTimeState,
   PM_TEXT,
@@ -26,6 +28,8 @@ import {
 } from '../utils';
 
 export function useDailyLogForm() {
+  const { date } = useLocalSearchParams<{ date: string }>();
+
   const [ratings, setRatings] = useState({
     mood: 0,
     sleepQuality: 0,
@@ -36,14 +40,16 @@ export function useDailyLogForm() {
   const [wakeTime, setWakeTime] = useState(initialSleepTimeState);
 
   const timezone = DEFAULT_TIME_ZONE;
+  const userLocalDate = date ?? dayjs().tz(timezone).format(DB_LOG_DATE_FORMAT);
+
   const utcBedTime = convertSleepTimeToUTCISO({
     sleepTime: bedTime,
-    userLocalDate: dayjs().tz(timezone).format('YYYY-MM-DD'),
+    userLocalDate,
     userTimezone: timezone,
   });
   const utcWakeTime = convertSleepTimeToUTCISO({
     sleepTime: wakeTime,
-    userLocalDate: dayjs().tz(timezone).format('YYYY-MM-DD'),
+    userLocalDate,
     userTimezone: timezone,
     timeOnly: true,
   });

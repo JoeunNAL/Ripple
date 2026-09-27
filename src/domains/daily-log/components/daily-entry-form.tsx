@@ -5,10 +5,7 @@ import FormLabel from '@/domains/daily-log/components/form-label';
 import FormSectionDescription from '@/domains/daily-log/components/form-section-description';
 import FormSubTitle from '@/domains/daily-log/components/form-sub-title';
 import CompactSleepTimePicker from '@/domains/daily-log/components/sleep-time-picker';
-import {
-  DB_LOG_DATE_FORMAT,
-  formEvaluationCategory,
-} from '@/domains/daily-log/constants/form';
+import { formEvaluationCategory } from '@/domains/daily-log/constants/form';
 import { useDailyLogCreation } from '@/domains/daily-log/hooks/use-daily-log-creation';
 import type {
   DayOption,
@@ -17,7 +14,7 @@ import type {
 } from '@/domains/daily-log/types/form';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import dayjs from 'dayjs';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useDailyLogEditing } from '../hooks/use-daily-log-editing';
 import { useDailyLogForm } from '../hooks/use-daily-log-form';
@@ -27,7 +24,6 @@ import {
 } from '../utils';
 
 export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
-  const router = useRouter();
   const { date } = useLocalSearchParams<{ date: string }>();
   const colorScheme = useColorScheme() ?? 'light';
   const theme = Colors[colorScheme];
@@ -68,7 +64,6 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
           ...hookValues,
           changeRatingScore,
           applyUtcToSleepTime,
-          date: date ?? dayjs().tz().format(DB_LOG_DATE_FORMAT),
         },
   );
 
@@ -81,7 +76,9 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
     <ScrollView contentContainerStyle={styles.page}>
       <ThemedView style={[styles.header, { borderColor: theme.tint }]}>
         <ThemedText type="title" style={styles.headerTitle}>
-          {mode === 'edit' ? '오늘 기록 수정하기' : '오늘 기록하기'}
+          {mode === 'edit'
+            ? `${date && dayjs(date).format('MM.DD')} 기록 수정하기`
+            : '오늘 기록하기'}
         </ThemedText>
       </ThemedView>
 

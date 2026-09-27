@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 import { dailyLogApi } from '../api';
 import {
@@ -21,9 +22,12 @@ export function useDailyLogEditing({
   utcBedTime,
   utcWakeTime,
   changeRatingScore,
-  date,
 }: DailyLogSaveParams) {
+  const { date } = useLocalSearchParams<{ date: string }>();
   const initialRecodeValue = useRef<InitialFormRecode>(initialFormRecode);
+
+  const timezone = DEFAULT_TIME_ZONE;
+  const userLocalDate = date ?? dayjs().tz(timezone).format(DB_LOG_DATE_FORMAT);
 
   const handleSubmit = () => {
     const grouping: UpdateGroup = {
@@ -34,12 +38,12 @@ export function useDailyLogEditing({
     const timezone = DEFAULT_TIME_ZONE;
     const initialUTCBedTime = convertSleepTimeToUTCISO({
       sleepTime: initialSleepTimeState,
-      userLocalDate: date || dayjs.tz().format(DB_LOG_DATE_FORMAT),
+      userLocalDate,
       userTimezone: timezone,
     });
     const initialUTCWakeTime = convertSleepTimeToUTCISO({
       sleepTime: initialSleepTimeState,
-      userLocalDate: date || dayjs.tz().format(DB_LOG_DATE_FORMAT),
+      userLocalDate,
       userTimezone: timezone,
       timeOnly: true,
     });
@@ -167,8 +171,8 @@ export function useDailyLogEditing({
   );
 
   useEffect(() => {
-    getLogForEdit(date || dayjs.tz().format(DB_LOG_DATE_FORMAT));
-  }, [getLogForEdit, date]);
+    getLogForEdit(userLocalDate);
+  }, [getLogForEdit, userLocalDate]);
 
   return {
     handleSubmit,
