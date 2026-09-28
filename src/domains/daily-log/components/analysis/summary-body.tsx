@@ -26,8 +26,10 @@ function getSleepDeficit(averageSleepMinutes: number) {
 }
 
 function formatMinutesToKoreanTime(minute: number) {
-  const hours = Math.floor(minute / 60);
-  const minutes = minute % 60;
+  const integerMinute = Math.floor(Number(minute)) || 0;
+  const hours = Math.floor(integerMinute / 60);
+  const minutes = Math.floor(integerMinute % 60);
+
   const text = [
     hours > 0 ? `${hours}시간` : '',
     minutes > 0 ? `${minutes}분` : '',
@@ -35,7 +37,7 @@ function formatMinutesToKoreanTime(minute: number) {
     .filter(Boolean)
     .join(' ');
 
-  return text;
+  return text || '0분';
 }
 
 interface SummaryBodyProps {
