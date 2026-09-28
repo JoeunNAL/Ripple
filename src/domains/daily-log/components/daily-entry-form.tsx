@@ -25,7 +25,8 @@ import {
 
 export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
   const { date } = useLocalSearchParams<{ date: string }>();
-  const colorScheme = useColorScheme() ?? 'light';
+  const colorScheme: 'light' | 'dark' =
+    useColorScheme() === 'dark' ? 'dark' : 'light';
   const theme = Colors[colorScheme];
 
   const {
