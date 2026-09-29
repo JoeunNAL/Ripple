@@ -9,11 +9,13 @@ export interface HeatmapDayCardProps {
   percentage: number;
   heatColor: string;
   onEdit: (date: string) => void;
+  // count: number;
 }
 
 export default function HeatmapDayCard({
   date,
   dayOfWeek,
+  // count,
   percentage,
   heatColor,
   onEdit,
@@ -24,6 +26,7 @@ export default function HeatmapDayCard({
       <ThemedText style={styles.heatmapCellPercentText}>
         {percentage}%
       </ThemedText>
+      {/* <ThemedText style={styles.heatmapCellPercentText}>{count}</ThemedText> */}
       <View style={styles.dateInfo}>
         <ThemedText style={styles.dayLabelTextInDate}>{dayOfWeek}</ThemedText>
         <ThemedText style={styles.dayButtonDate}>

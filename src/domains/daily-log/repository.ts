@@ -360,6 +360,7 @@ export async function updateDailyLogToLocal({
           assignSleepWakeTime(metric, group.insert[metric] as string);
         }
 
+        // 그 외 항목
         const logId = uuid.v4();
         const metricConfig: MetricConfig = metricClientKeyMap.get(metric)!;
 
@@ -372,6 +373,8 @@ export async function updateDailyLogToLocal({
           metricConfig.value_type === 'numeric' && typeof value === 'number'
             ? (value ?? null)
             : null;
+
+        // console.log('추가 항목: ', metric, value, typeof value);
 
         await insertStatement.executeAsync({
           $id: logId,
@@ -401,6 +404,7 @@ export async function updateDailyLogToLocal({
           assignSleepWakeTime(metric, group.update[metric] as string);
         }
 
+        // 그 외 항목
         const metricConfig: MetricConfig = metricClientKeyMap.get(metric)!;
 
         const value = group.update[metric];
@@ -412,6 +416,8 @@ export async function updateDailyLogToLocal({
           metricConfig.value_type === 'numeric' && typeof value === 'number'
             ? (value ?? null)
             : null;
+
+        // console.log('업데이트 항목: ', metric, value, typeof value);
 
         await updateStatement.executeAsync({
           $updated_at: nowInSeconds,
@@ -440,7 +446,7 @@ export async function updateDailyLogToLocal({
     const existingLogs = await selectResult.getAllAsync();
 
     existingLogs.forEach(log => {
-      console.log('불러온 log : ', log.metric_id, log);
+      console.log('수면시간 불러온 log : ', log.metric_id, log);
 
       const logMetric = metricIdMap[log.metric_id].client_key;
 
@@ -470,6 +476,8 @@ export async function updateDailyLogToLocal({
       );
 
       if (hasBaseTotalSleepTime) {
+        // console.log('수면시간 업데이트 항목: ', total);
+
         await updateStatement.executeAsync({
           $updated_at: nowInSeconds,
           $timezone: timezone,
@@ -482,6 +490,8 @@ export async function updateDailyLogToLocal({
           $user_id: userId,
         });
       } else {
+        // console.log('수면시간 추가 항목: ', total);
+
         await insertStatement.executeAsync({
           $id: uuid.v4(),
           $created_at: nowInSeconds,
@@ -534,31 +544,6 @@ export async function loadLocalAnalysisData({
       `SELECT * FROM metric where is_active = 1`,
     );
 
-    /**
-     * 1. metric과 daily_log를 join
-     *    (date 기준으로 정렬)
-     *    (is_active = ture)(date가 범위 안에 해당한 걸)(user_id, device_id 동일)
-     * 2. 조인테이블을 순회하며 values의 형태로 만듬
-     *    key : metric name으로 매칭
-     *    인덱스 : daily_log.date와 시작점의 diff가 저장 위치
-     *    없으면 null 추가
-     *
-     * 3. 평균 수면시간, 항목별 평균값 계산 : values 활용
-     *    values.sleep SUM() * 60 / 미입력값 제외한 개수
-
-     * 4. recode 퍼센트 계산
-     *    matric 테이블에서 active한 것의 개수 추출
-     *    비율 : 조인테이블 항목수 / 활성매트릭 개수 * (시작날-끝날 차이 일자)
-     * 
-     * 5. heatmap 계산
-     * 6. monthly_record
-     *    최대 2회 반복(시작날 끝날이 다르면 2개, 같으면 1개 추가)
-     *    total_days -> dayjs메서드
-     * 7. recorded_days
-     *    year_month 전체의 기록 일자 개수
-     *
-     */
-
     const deviceId = await getDeviceId();
     const userId = await getUserId();
 
@@ -577,7 +562,7 @@ export async function loadLocalAnalysisData({
     const activeMetrics = await metricResult.getAllAsync();
     const totalActiveMetricCount = activeMetrics.length;
 
-    console.log('--: ', selectedLogs);
+    // console.log('--: ', selectedLogs);
 
     const totalDays = dayjs(endDate).diff(dayjs(startDate), 'day') + 1;
     const emptyValues = () => Array<Nullable<number>>(totalDays).fill(null);
@@ -593,11 +578,11 @@ export async function loadLocalAnalysisData({
     // 반환값 values 형태로 변환
     for (const log of selectedLogs) {
       const metricName = log.metric_name;
-      console.log('메트릭 항목: ', metricName, log);
+      // console.log('메트릭 항목: ', metricName, log);
 
       if (!isValidMetricName(metricName)) continue;
 
-      console.log('메트릭 항목 남음: ', metricName);
+      // console.log('메트릭 항목 남음: ', metricName);
 
       const analysisKey = metricAnalysisKeyMap[metricName];
       const targetValues = analysisValues[analysisKey];
@@ -629,6 +614,7 @@ export async function loadLocalAnalysisData({
         .add(dayIndex, 'day')
         .format(DB_LOG_DATE_FORMAT);
       const recordedMetricCount = recordedMetricIdsByDate.get(date)?.size ?? 0;
+      // console.log('-- : ', recordedMetricIdsByDate.get(date));
 
       heatmap.push({
         date,

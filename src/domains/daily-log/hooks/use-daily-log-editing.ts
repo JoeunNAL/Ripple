@@ -24,7 +24,9 @@ export function useDailyLogEditing({
   changeRatingScore,
 }: DailyLogSaveParams) {
   const { date } = useLocalSearchParams<{ date: string }>();
-  const initialRecodeValue = useRef<InitialFormRecode>(initialFormRecode);
+  const initialRecodeValue = useRef<InitialFormRecode>(
+    structuredClone(initialFormRecode),
+  );
 
   const timezone = DEFAULT_TIME_ZONE;
   const userLocalDate = date ?? dayjs().tz(timezone).format(DB_LOG_DATE_FORMAT);
@@ -58,11 +60,12 @@ export function useDailyLogEditing({
         isRatingKey(key) &&
         ratings[key] !== initialRecodeValue.current[key]
       ) {
+        // ratings에 속하는 값
         if (!initialRecodeValue.current[key]) {
-          // ratings에 속하는 값이 추가된 경우
+          // 추가된 경우
           grouping.insert[key] = ratings[key];
         } else {
-          // ratings에 속하는 값이 수정된 경우
+          // 수정된 경우
           grouping.update[key] = ratings[key];
         }
       } else if (
@@ -105,7 +108,11 @@ export function useDailyLogEditing({
         const todayMetrics = todayDailyLog.metrics;
 
         todayMetrics?.forEach(metric => {
-          // console.log('---', metric);
+          // console.log(
+          //   '---로드메트릭확인',
+          //   metric.metric_name,
+          //   metric.value_number,
+          // );
 
           switch (metric.metric_id) {
             // metricConfigs의 id 참고

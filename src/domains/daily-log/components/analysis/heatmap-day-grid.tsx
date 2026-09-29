@@ -41,6 +41,7 @@ export default function HeatmapDayGrid({
             percentage={percentage}
             heatColor={heatColors[colorIndex]}
             onEdit={onEdit}
+            // count={el.recorded_count}
           />
         );
       })}

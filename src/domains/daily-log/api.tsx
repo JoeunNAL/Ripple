@@ -114,7 +114,7 @@ async function loadAnalysisRecode(startDate: string, endDate: string) {
       timezone: DEFAULT_TIME_ZONE,
     });
 
-    // const result = temp;
+    // console.log('result : ', result);
 
     if (!result) {
       throw Error(`분석 데이터 로드 오류 발생`);
