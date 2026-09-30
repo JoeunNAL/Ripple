@@ -1,6 +1,6 @@
 import { ThemedText } from '@/components/themed-text';
+import DataRangeNavButton from '@/domains/daily-log/components/analysis/date-range/date-range-nav-button';
 import { StyleSheet, View } from 'react-native';
-import DataRangeNavButton from './date-range-nav-button';
 
 interface buttonConfig {
   label: string;

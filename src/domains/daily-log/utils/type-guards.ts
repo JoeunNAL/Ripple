@@ -1,6 +1,10 @@
-import { AnalysisChartValues } from '../constants/chart-sample';
-import { NonRatingFieldKey, RatingKey, TimeKey } from '../types/form';
-import { MetricName, MetricServerKey } from '../types/key';
+import { AnalysisChartValues } from '@/domains/daily-log/constants/chart-sample';
+import {
+  NonRatingFieldKey,
+  RatingKey,
+  TimeKey,
+} from '@/domains/daily-log/types/form';
+import { MetricName, MetricServerKey } from '@/domains/daily-log/types/key';
 
 // 타입가드를 위한 상수
 export const TIME_KEYS = ['bedTime', 'wakeTime'] as const;

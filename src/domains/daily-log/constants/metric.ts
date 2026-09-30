@@ -1,9 +1,9 @@
-import { MetricName } from '../types/key';
+import { MetricName } from '@/domains/daily-log/types/key';
 import {
   FieldDataType,
   InputComponentType,
   MetricConfig,
-} from '../types/table';
+} from '@/domains/daily-log/types/table';
 
 export const WAKE_TIME_CLIENT_KEY = 'wakeTime';
 export const BED_TIME_CLIENT_KEY = 'bedTime';

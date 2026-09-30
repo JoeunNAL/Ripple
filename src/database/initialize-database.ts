@@ -1,6 +1,6 @@
+import { insertQueries } from '@/database/metric-table';
 import * as SQLite from 'expo-sqlite';
 import { type SQLiteDatabase } from 'expo-sqlite';
-import { insertQueries } from './metric-table';
 
 let sqliteDbInstance: null | SQLite.SQLiteDatabase = null;
 
@@ -59,6 +59,7 @@ const statements = [
     description TEXT,
     unit TEXT
   );`,
+  // `update metric set name = 'wake_time' where name = 'wake_up_time'`,
   `CREATE TABLE IF NOT EXISTS daily_log (
     id TEXT PRIMARY KEY,
     created_at INTEGER NOT NULL,
@@ -90,7 +91,12 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
       }
     });
 
-    console.log('데이터베이스 초기화 완료...', db);
+    // const result = await db.getAllAsync(`select name from metric`);
+    // result.forEach(row => {
+    //   console.log('metric row', row);
+    // });
+
+    // console.log('데이터베이스 초기화 완료...', db);
   } catch (error) {
     console.error('Failed to initialize database:', error);
     throw error;
@@ -108,3 +114,22 @@ export async function getDB() {
 
   return sqliteDbInstance;
 }
+
+export async function removeDB() {
+  try {
+    // 열려있는 db 변수가 있다면 먼저 종료
+    if (sqliteDbInstance) {
+      await sqliteDbInstance.closeSync();
+    }
+
+    // 삭제할 데이터베이스 파일 이름 지정
+    await SQLite.deleteDatabaseAsync(databaseName);
+    console.log('데이터베이스가 삭제되었습니다.');
+  } catch (error) {
+    console.error('DB 삭제 실패:', error);
+  }
+}
+
+// export async function loadDB() {
+
+// }

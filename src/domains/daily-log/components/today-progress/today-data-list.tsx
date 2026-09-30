@@ -1,11 +1,7 @@
 import { ThemedText } from '@/components/themed-text';
 import { todayProgressConfig } from '@/domains/daily-log/constants/today-progress';
-import type { MetricProgressState } from '@/domains/daily-log/types/today-process';
+import type { TodayDataListProps } from '@/domains/daily-log/types/today-progress';
 import { StyleSheet, View } from 'react-native';
-
-interface TodayDataListProps {
-  activeMetricProgress: MetricProgressState;
-}
 
 export function TodayDataList({ activeMetricProgress }: TodayDataListProps) {
   return (

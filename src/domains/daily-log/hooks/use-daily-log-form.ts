@@ -1,7 +1,3 @@
-import { isSameDayAs } from '@/utils/date';
-import dayjs from 'dayjs';
-import { useLocalSearchParams } from 'expo-router';
-import { SetStateAction, useState } from 'react';
 import {
   AM_TEXT,
   DB_LOG_DATE_FORMAT,
@@ -11,7 +7,7 @@ import {
   sleepTimeTickerConfig,
   TODAY_KOREAN_TEXT,
   YESTERDAY_KOREAN_TEXT,
-} from '../constants/form';
+} from '@/domains/daily-log/constants/form';
 import type {
   BaseSleepTime,
   DayOption,
@@ -20,12 +16,16 @@ import type {
   RatingScoreLabel,
   SetSleepTimeParams,
   SleepTimeOfDay,
-} from '../types/form';
+} from '@/domains/daily-log/types/form';
 import {
   calculateCompletedCount,
   calculateSleepDurationMinutes,
   convertSleepTimeToUTCISO,
-} from '../utils';
+} from '@/domains/daily-log/utils';
+import { isSameDayAs } from '@/utils/date';
+import dayjs from 'dayjs';
+import { useLocalSearchParams } from 'expo-router';
+import { SetStateAction, useState } from 'react';
 
 export function useDailyLogForm() {
   const { date } = useLocalSearchParams<{ date: string }>();

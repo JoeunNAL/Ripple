@@ -1,17 +1,9 @@
 import { DELTA_X } from '@/domains/daily-log/constants/analysis';
+import type { SleepPatternBarChartProps } from '@/domains/daily-log/types/analysis';
 import { Fragment, useRef } from 'react';
 import { BarChart } from 'react-native-chart-kit/v2';
 import { Line, Rect } from 'react-native-svg';
 
-export interface SleepPatternBarDatum {
-  day: string;
-  sleep: number;
-}
-
-interface SleepPatternBarChartProps {
-  width: number;
-  data: SleepPatternBarDatum[];
-}
 const BAR_CHART_Y_TICK_COUNT = 7;
 const RECOMMENDED_SLEEP_TICK_INDEX = 3;
 

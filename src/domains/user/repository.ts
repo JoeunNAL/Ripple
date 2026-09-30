@@ -1,8 +1,12 @@
 import { getDB } from '@/database/initialize-database';
+import { NewUserInfo } from '@/domains/user/types/register-user';
+import {
+  DeviceTable,
+  NullableSQLiteStatement,
+  UserTable,
+} from '@/domains/user/types/table';
 import dayjs from 'dayjs';
 import uuid from 'react-native-uuid';
-import { NewUserInfo } from './types/register-user';
-import { DeviceTable, NullableSQLiteStatement, UserTable } from './types/table';
 
 export async function createNewUser({
   deviceId,

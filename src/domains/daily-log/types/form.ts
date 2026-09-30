@@ -3,8 +3,8 @@ import {
   PM_TEXT,
   TODAY_KOREAN_TEXT,
   YESTERDAY_KOREAN_TEXT,
-} from '../constants/form';
-import { RATING_KEYS, TIME_KEYS } from '../utils/type-guards';
+} from '@/domains/daily-log/constants/form';
+import { RATING_KEYS, TIME_KEYS } from '@/domains/daily-log/utils/type-guards';
 
 export type Nullable<T> = T | null;
 
@@ -21,6 +21,8 @@ export type RatingKey = (typeof RATING_KEYS)[number];
 
 export type NonRatingFields = Omit<InitialFormRecode, keyof FormRatings>;
 
+export type BaseSleepTime = Omit<SleepTimeOfDay, 'dayOption'>;
+
 export interface TimeOfDay {
   hour: number;
   minute: number;
@@ -30,8 +32,6 @@ export interface SleepTimeOfDay extends TimeOfDay {
   dayOption: DayOption;
   daypart: Daypart;
 }
-
-export interface BaseSleepTime extends Omit<SleepTimeOfDay, 'dayOption'> {}
 
 export interface FormRatings {
   mood: Nullable<number>;

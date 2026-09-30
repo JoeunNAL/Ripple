@@ -1,5 +1,5 @@
-import type { TOTAL_SLEEP_DURATION_CLIENT_KEY } from '../constants/metric';
-import { UpdateGroupItem } from './form';
+import type { TOTAL_SLEEP_DURATION_CLIENT_KEY } from '@/domains/daily-log/constants/metric';
+import type { UpdateGroupItem } from '@/domains/daily-log/types/form';
 
 // 수집 항목을 서버와 동일한 명칭으로 유지
 export enum MetricName {

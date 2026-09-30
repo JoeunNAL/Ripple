@@ -1,7 +1,7 @@
 import { ThemedView } from '@/components/themed-view';
+import { CARD_HORIZONTAL_PADDING_PX } from '@/domains/daily-log/constants/analysis';
+import { AnalysisCardProps } from '@/domains/daily-log/types/analysis';
 import { StyleSheet } from 'react-native';
-import { CARD_HORIZONTAL_PADDING_PX } from '../../constants/analysis';
-import { AnalysisCardProps } from '../../types/analysis';
 
 export default function AnalysisCard({
   children,

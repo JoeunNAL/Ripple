@@ -1,6 +1,6 @@
+import type { TOTAL_SLEEP_DURATION_CLIENT_KEY } from '@/domains/daily-log/constants/metric';
 import type { MetricName } from '@/domains/daily-log/types/key';
 import { BaseTimestamp } from '@/domains/user/types/table';
-import type { TOTAL_SLEEP_DURATION_CLIENT_KEY } from '../constants/metric';
 
 export interface DailyLogTable extends BaseTimestamp {
   id: string;

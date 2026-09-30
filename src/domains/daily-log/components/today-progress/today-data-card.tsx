@@ -1,13 +1,9 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import type { MetricProgressState } from '@/domains/daily-log/types/today-process';
+import { TodayDataList } from '@/domains/daily-log/components/today-progress/today-data-list';
+import type { TodayDataCardProps } from '@/domains/daily-log/types/today-progress';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
-import { TodayDataList } from './today-data-list';
-
-interface TodayDataCardProps {
-  activeMetricProgress: MetricProgressState;
-}
 
 export function TodayDataCard({ activeMetricProgress }: TodayDataCardProps) {
   return (

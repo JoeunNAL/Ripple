@@ -1,10 +1,10 @@
 import { DEFAULT_TIME_ZONE } from '@/domains/daily-log/constants/form';
 import { todayProgressConfig } from '@/domains/daily-log/constants/today-progress';
 import { getTodayLocalLogs } from '@/domains/daily-log/repository';
+import type { MetricProgressState } from '@/domains/daily-log/types/today-process';
 import { getDeviceId } from '@/utils/auth';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { MetricProgressState } from '../types/today-process';
 
 export function useDailyProgress() {
   const [totalCount, setTotalCount] = useState(0);

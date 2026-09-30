@@ -1,4 +1,4 @@
-import { MetricName } from './key';
+import { MetricName } from '@/domains/daily-log/types/key';
 
 export type MetricProgressState = Partial<Record<MetricName, boolean>>;
 

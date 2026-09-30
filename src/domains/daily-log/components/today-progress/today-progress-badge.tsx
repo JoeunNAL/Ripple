@@ -1,11 +1,7 @@
 import { ThemedText } from '@/components/themed-text';
+import type { TodayProgressBadgeProps } from '@/domains/daily-log/types/today-progress';
 import { StyleSheet, View } from 'react-native';
 import { ProgressRing } from 'react-native-chart-kit/v2';
-
-interface TodayProgressBadgeProps {
-  completedItemCount: number;
-  totalCount: number;
-}
 
 export function TodayProgressBadge({
   completedItemCount,

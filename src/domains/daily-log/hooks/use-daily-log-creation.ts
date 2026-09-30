@@ -1,10 +1,16 @@
+import { dailyLogApi } from '@/domains/daily-log/api';
+import {
+  DB_LOG_DATE_FORMAT,
+  DEFAULT_TIME_ZONE,
+} from '@/domains/daily-log/constants/form';
+import type {
+  DailyLogFormValues,
+  DailyLogSaveParams,
+} from '@/domains/daily-log/types/form';
+import type { NumericMetricClientKey } from '@/domains/daily-log/types/table';
+import { isDefaultSleepTimeState } from '@/domains/daily-log/utils/form';
 import dayjs from 'dayjs';
 import { Alert } from 'react-native';
-import { dailyLogApi } from '../api';
-import { DB_LOG_DATE_FORMAT, DEFAULT_TIME_ZONE } from '../constants/form';
-import type { DailyLogFormValues, DailyLogSaveParams } from '../types/form';
-import type { NumericMetricClientKey } from '../types/table';
-import { isDefaultSleepTimeState } from '../utils/form';
 
 export function useDailyLogCreation({
   ratings,
@@ -59,6 +65,7 @@ export function useDailyLogCreation({
   const proceedToNextStep = () => {
     // 형식 변환
     const date = dayjs().format(DB_LOG_DATE_FORMAT);
+    // const date = dayjs().tz(DEFAULT_TIME_ZONE).format(DB_LOG_DATE_FORMAT);
 
     const options: DailyLogFormValues = {
       date,

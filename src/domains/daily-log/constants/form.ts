@@ -1,4 +1,7 @@
-import type { InitialFormRecode, SleepTimeOfDay } from '../types/form';
+import type {
+  InitialFormRecode,
+  SleepTimeOfDay,
+} from '@/domains/daily-log/types/form';
 
 // wheelPicker에서 표기되는 값 목록
 export const YESTERDAY_KOREAN_TEXT = '어제';

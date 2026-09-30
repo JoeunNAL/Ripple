@@ -1,6 +1,6 @@
 import keys from '@/constants/key';
-import { makeNewUUID } from './maker';
-import secureStorage from './secure-storage';
+import { makeNewUUID } from '@/utils/maker';
+import secureStorage from '@/utils/secure-storage';
 
 // 사용자 정보
 

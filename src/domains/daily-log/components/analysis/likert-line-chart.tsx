@@ -1,11 +1,6 @@
 import { LINE_CHART_LEGENDS } from '@/domains/daily-log/constants/analysis';
+import type { LikertLineChartProps } from '@/domains/daily-log/types/analysis';
 import { LineChart } from 'react-native-chart-kit/v2';
-
-interface LikertLineChartProps {
-  width: number;
-  data: Record<string, string | number>[];
-  selectedKeys?: string[];
-}
 
 export default function LikertLineChart({
   width,

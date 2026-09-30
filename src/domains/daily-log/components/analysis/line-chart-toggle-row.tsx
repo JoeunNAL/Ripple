@@ -1,6 +1,6 @@
 import { ThemedText } from '@/components/themed-text';
+import { LINE_CHART_LEGENDS } from '@/domains/daily-log/constants/analysis';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { LINE_CHART_LEGENDS } from '../../constants/analysis';
 
 export interface LineChartToggleRowItem {
   label: string;
@@ -48,7 +48,9 @@ export default function LineChartToggleRow({
             key={el.key}
             onPress={() => onPressMetric?.(el.key)}
           >
-            <ThemedText style={styles.legendBoxText}>{el.label.replace(' ','\n')}</ThemedText>
+            <ThemedText style={styles.legendBoxText}>
+              {el.label.replace(' ', '\n')}
+            </ThemedText>
           </Pressable>
         );
       })}

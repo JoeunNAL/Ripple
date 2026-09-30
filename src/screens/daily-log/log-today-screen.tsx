@@ -1,44 +1,17 @@
-import { databaseName } from '@/database/initialize-database';
-import { File, Paths } from 'expo-file-system';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+// import { Text } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import Colors from '@/constants/theme';
 import { TodayDataCard } from '@/domains/daily-log/components/today-progress/today-data-card';
+import { TodayProgressBadge } from '@/domains/daily-log/components/today-progress/today-progress-badge';
 import { TodayProgressFooter } from '@/domains/daily-log/components/today-progress/today-progress-footer';
 import { DB_LOG_DATE_FORMAT } from '@/domains/daily-log/constants/form';
 import { useDailyProgress } from '@/domains/daily-log/hooks/use-daily-progress';
 import dayjs from 'dayjs';
-import * as Sharing from 'expo-sharing';
-import { TodayProgressBadge } from '../../domains/daily-log/components/today-progress/today-progress-badge';
-
+// import { exportDatabase } from '@/utils/export-database';
 // import { useColorScheme } from '@/hooks/use-color-scheme';
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-// 개발용으로 추가
-async function exportDatabase() {
-  try {
-    // DB파일 생성
-    const dbFile = new File(Paths.document, 'SQLite', databaseName);
-
-    if (!dbFile.exists) {
-      alert('공유할 DB 파일이 존재하지 않습니다.');
-      return;
-    }
-
-    // 쉐어링이 가능하다면 파일공유를 위한 native 팝업창 띄우기
-    const isAvailable = await Sharing.isAvailableAsync();
-
-    if (isAvailable) {
-      await Sharing.shareAsync(dbFile.uri);
-    } else {
-      alert('이 기기에서는 파일 공유를 지원하지 않습니다.');
-    }
-  } catch (error) {
-    console.error('DB 추출 오류 발생:', error);
-  }
-}
 
 export default function LogTodayScreen() {
   const router = useRouter();

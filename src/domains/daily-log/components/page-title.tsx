@@ -1,6 +1,6 @@
 import { ThemedText } from '@/components/themed-text';
+import { PageHeaderProps } from '@/domains/daily-log/types/analysis';
 import { StyleSheet, View } from 'react-native';
-import { PageHeaderProps } from '../types/analysis';
 
 export default function PageTitle({ title, subtitle }: PageHeaderProps) {
   return (

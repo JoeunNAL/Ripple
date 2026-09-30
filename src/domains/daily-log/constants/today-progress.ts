@@ -1,4 +1,4 @@
-import { MetricName } from '../types/key';
+import { MetricName } from '@/domains/daily-log/types/key';
 
 export const todayProgressConfig = [
   { label: '오늘의 기분', value: '기분 체크', key: MetricName.MOOD },
