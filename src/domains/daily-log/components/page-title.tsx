@@ -20,6 +20,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   title: {
+    color: '#466072',
     fontSize: 24,
     lineHeight: 32,
   },

@@ -16,7 +16,8 @@ export default function FormLabel({
 const styles = StyleSheet.create({
   ratingLabel: {
     fontSize: 15,
-    color: '#334150',
+    // color: '#334150',
+    color: '#436174',
     fontWeight: '600',
   },
 });

@@ -12,7 +12,6 @@ export default function FormSectionDescription({
 const styles = StyleSheet.create({
   description: {
     color: '#5B6670',
-    marginBottom: 10,
     fontSize: 14,
   },
 });

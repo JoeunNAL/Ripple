@@ -1,7 +1,7 @@
 import { databaseName } from '@/database/initialize-database';
 import { File, Paths } from 'expo-file-system';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -9,6 +9,7 @@ import Colors from '@/constants/theme';
 import { DB_LOG_DATE_FORMAT } from '@/domains/daily-log/constants/form';
 import { useDailyProgress } from '@/domains/daily-log/hooks/use-daily-progress';
 import { MetricName } from '@/domains/daily-log/types/key';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import dayjs from 'dayjs';
 import * as Sharing from 'expo-sharing';
 
@@ -17,7 +18,7 @@ import * as Sharing from 'expo-sharing';
 export const todayProgressConfig = [
   { label: '오늘의 기분', value: '기분 체크', key: MetricName.MOOD },
   {
-    label: '합산 수면시간',
+    label: '취침 · 기상 시간',
     value: '수면량 확인',
     key: MetricName.TOTAL_SLEEP_DURATION,
   },
@@ -29,7 +30,7 @@ export const todayProgressConfig = [
   { label: '통제감', value: '오늘의 안정감', key: MetricName.CONTROL_LEVEL },
   {
     label: '목표 달성 만족도',
-    value: '완료 감각',
+    value: '완성도 체감',
     key: MetricName.GOAL_SATISFACTION,
   },
 ];
@@ -65,71 +66,90 @@ export default function LogTodayScreen() {
   // const colorScheme = useColorScheme() ?? 'light';
   const theme = Colors[colorScheme];
 
-  const { totalCount, completedItemCount, activeMetricProgress } =
+  const { totalCount, completedItemCount, activeMetricProgress, hasTodayData } =
     useDailyProgress();
 
   return (
-    <ScrollView style={[styles.page, { backgroundColor: theme.background }]}>
+    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
       <View style={styles.container}>
-        <ThemedText type="title" style={styles.title}>
-          오늘의 진행률
-        </ThemedText>
-        <ThemedView style={styles.statusCard}>
-          <View style={styles.statusTop}>
-            <ThemedText type="subtitle" style={styles.cardTitle}>
-              오늘의 데이터
-            </ThemedText>
-            <ThemedText style={styles.cardBadge}>
-              {completedItemCount}/{totalCount} 완료
+        <View style={styles.progressHeader}>
+          <View style={styles.intro}>
+            {/* <ThemedText type="title" style={styles.introTitle}>
+              오늘의 진행률
+            </ThemedText> */}
+            <ThemedText style={styles.introDescription}>
+              오늘 어떤 하루를 보내셨나요?{'\n'}
+              매일 하루를 완성하고 조금씩 달라지는{'\n'}
+              나를 확인해 보세요.
             </ThemedText>
           </View>
-          <ThemedText style={styles.cardHint}>
-            오늘 입력해야 할 항목이 얼마나 채워졌는지 한눈에 확인해보세요.
-          </ThemedText>
-          {todayProgressConfig.map((item, index) => (
-            <View key={item.label} style={styles.statRow}>
-              <View
-                style={[
-                  styles.dot,
-                  activeMetricProgress[item.key] && styles.dotFilled,
-                ]}
+          <View style={styles.progressBadge}>
+            <ThemedText style={styles.progressCount}>
+              {completedItemCount}/{totalCount}
+            </ThemedText>
+            <ThemedText style={styles.progressLabel}>완료</ThemedText>
+          </View>
+        </View>
+
+        <ThemedView style={styles.statusCard}>
+          <View style={styles.cardHeading}>
+            <View style={styles.cardTitleRow}>
+              <MaterialCommunityIcons
+                name="chart-bar"
+                size={22}
+                color="#1685A5"
               />
-              <View style={styles.statTextGroup}>
-                <ThemedText style={styles.statName}>{item.label}</ThemedText>
-                <ThemedText style={styles.statValue}>{item.value}</ThemedText>
-              </View>
+              <ThemedText type="subtitle" style={styles.cardTitle}>
+                오늘의 데이터
+              </ThemedText>
             </View>
-          ))}
+            <ThemedText style={styles.cardDescription}>
+              오늘이 지나기 전에 남은 기록을 완성해 보세요.
+            </ThemedText>
+          </View>
+          <View style={styles.statList}>
+            {todayProgressConfig.map((item, index) => (
+              <View
+                key={item.label}
+                style={[
+                  styles.statRow,
+                  index < todayProgressConfig.length - 1 &&
+                    styles.statRowBorder,
+                ]}
+              >
+                <View
+                  style={[
+                    styles.dot,
+                    activeMetricProgress[item.key] && styles.dotFilled,
+                  ]}
+                />
+                <View style={styles.statTextGroup}>
+                  <ThemedText style={styles.statName}>{item.label}</ThemedText>
+                  <ThemedText style={styles.statValue}>{item.value}</ThemedText>
+                </View>
+              </View>
+            ))}
+          </View>
         </ThemedView>
 
-        <Pressable
-          style={[styles.primaryButton, { backgroundColor: theme.tint }]}
-          onPress={() =>
-            router.push({
-              pathname: '/recode/[date]/edit',
-              params: { date: dayjs().format(DB_LOG_DATE_FORMAT) },
-            })
-          }
-        >
-          <ThemedText type="subtitle" style={styles.buttonText}>
-            오늘 기록 수정하기
-          </ThemedText>
-        </Pressable>
-
-        <View style={styles.actionRow}>
+        <View style={styles.actionButtons}>
           <Pressable
-            style={[styles.secondaryButton, { borderColor: theme.tint }]}
-            onPress={() => router.push('/recode/new')}
+            style={[styles.recordButton, { backgroundColor: theme.tint }]}
+            onPress={() =>
+              hasTodayData
+                ? router.push({
+                    pathname: '/recode/[date]/edit',
+                    params: { date: dayjs().format(DB_LOG_DATE_FORMAT) },
+                  })
+                : router.push('/recode/new')
+            }
           >
-            <ThemedText
-              type="subtitle"
-              style={[styles.secondaryText, { color: theme.tint }]}
-            >
-              기록하기
+            <ThemedText type="subtitle" style={styles.recordButtonText}>
+              {hasTodayData ? '오늘 기록 수정하기' : '기록하기'}
             </ThemedText>
           </Pressable>
           <Pressable
-            style={[styles.secondaryButton, { borderColor: theme.tint }]}
+            style={[styles.analysisButton, { borderColor: theme.tint }]}
             onPress={() =>
               router.push({
                 pathname: '/analysis',
@@ -145,13 +165,18 @@ export default function LogTodayScreen() {
             </ThemedText>
           </Pressable>
         </View>
-      </View>
+        <ThemedText style={styles.footerHint}>
+          {/* 모든 항목을 입력하면 더 정확한 분석과 맞춤형 인사이트를 확인할 수
+          있어요. */}
+          모든 항목을 입력하면 더 정확한 분석이 가능해요.
+        </ThemedText>
 
-      <View>
         {/* 개발용 파일 추출 임시 버튼 */}
-        <Pressable onPress={exportDatabase}>
-          <Text>💾 컴퓨터로 DB 파일 보내기</Text>
-        </Pressable>
+        {/* <View>
+          <Pressable onPress={exportDatabase}>
+            <Text>💾 컴퓨터로 DB 파일 보내기</Text>
+          </Pressable>
+        </View> */}
       </View>
     </ScrollView>
   );
@@ -160,52 +185,111 @@ export default function LogTodayScreen() {
 const styles = StyleSheet.create({
   page: {
     flex: 1,
+    backgroundColor: '#F8FBFD',
+  },
+  content: {
+    flexGrow: 1,
   },
   container: {
-    padding: 20,
-    paddingTop: 70,
-    gap: 18,
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 12,
+    gap: 16,
   },
-  title: {
-    marginBottom: 8,
+  progressHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 16,
+  },
+  intro: {
+    flex: 1,
+    gap: 7,
+    paddingHorizontal: 2,
+  },
+  introTitle: {
+    color: '#16232D',
+    fontSize: 27,
+    lineHeight: 35,
+  },
+  introDescription: {
+    // color: '#416f7c',
+    color: '#71808A',
+    fontSize: 16,
+    lineHeight: 25,
+    fontWeight: '500',
+  },
+  progressBadge: {
+    width: 82,
+    height: 82,
+    borderRadius: 41,
+    borderWidth: 4,
+    borderColor: '#1685A5',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  progressCount: {
+    color: '#1685A5',
+    fontSize: 19,
+    fontWeight: '700',
+  },
+  progressLabel: {
+    color: '#1685A5',
+    fontSize: 14,
+    fontWeight: '600',
   },
   statusCard: {
+    flex: 0,
     borderRadius: 24,
-    padding: 20,
+    padding: 18,
+    paddingTop: 23,
     backgroundColor: '#ffffff',
     shadowColor: '#000000',
     shadowOpacity: 0.05,
     shadowRadius: 22,
     shadowOffset: { width: 0, height: 12 },
     elevation: 5,
-    gap: 14,
+    gap: 8,
   },
-  statusTop: {
+  cardHeading: {
+    gap: 6,
+    marginBottom: 5,
+  },
+  cardTitleRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 10,
+    gap: 9,
   },
   cardTitle: {
     letterSpacing: 0.2,
+    // color: '#263C49',
+    // color: '#334150',
+    color: '#436174',
   },
-  cardBadge: {
-    backgroundColor: '#EAF6FC',
-    color: '#0F4C70',
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 999,
-    overflow: 'hidden',
-    fontSize: 14,
-  },
-  cardHint: {
+  cardDescription: {
+    // color: '#7A8790',
     color: '#5B6670',
-    lineHeight: 22,
+    fontSize: 14,
+    lineHeight: 21,
+  },
+  statList: {
+    flex: 0,
   },
   statRow: {
+    // backgroundColor: 'pink',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 20,
+    minHeight: 50,
+    // paddingVertical: 7,
+    paddingTop: 7,
+    paddingBottom: 5,
+  },
+  statRowBorder: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#E6EDF1',
   },
   dot: {
     width: 10,
@@ -213,6 +297,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
     borderColor: '#CBD5E1',
+    marginLeft: 8,
   },
   dotFilled: {
     backgroundColor: '#4B7B90',
@@ -223,33 +308,51 @@ const styles = StyleSheet.create({
   },
   statName: {
     fontSize: 16,
+    fontWeight: '500',
   },
   statValue: {
-    color: '#7A8790',
+    color: '#646f77',
     fontSize: 14,
     marginTop: 2,
   },
-  primaryButton: {
-    borderRadius: 16,
-    paddingVertical: 16,
-    alignItems: 'center',
+  actionButtons: {
+    gap: 8,
   },
-  buttonText: {
+  recordButton: {
+    borderRadius: 16,
+    minHeight: 52,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#087A99',
+    shadowOpacity: 0.14,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
+  },
+  recordButtonText: {
     color: '#ffffff',
+    textAlign: 'center',
   },
-  actionRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  secondaryButton: {
-    flex: 1,
+  analysisButton: {
     borderRadius: 16,
-    paddingVertical: 16,
+    minHeight: 48,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
     alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
     backgroundColor: '#ffffff',
   },
   secondaryText: {
     fontWeight: '700',
+  },
+  footerHint: {
+    color: '#7A8790',
+    fontSize: 14,
+    lineHeight: 18,
+    textAlign: 'center',
+    paddingHorizontal: 8,
   },
 });

@@ -1,9 +1,7 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import Colors from '@/constants/theme';
 import FormLabel from '@/domains/daily-log/components/form-label';
-import FormSectionDescription from '@/domains/daily-log/components/form-section-description';
-import FormSubTitle from '@/domains/daily-log/components/form-sub-title';
+import FormSectionHeader from '@/domains/daily-log/components/form-section-header';
 import CompactSleepTimePicker from '@/domains/daily-log/components/sleep-time-picker';
 import { formEvaluationCategory } from '@/domains/daily-log/constants/form';
 import { useDailyLogCreation } from '@/domains/daily-log/hooks/use-daily-log-creation';
@@ -12,9 +10,6 @@ import type {
   Daypart,
   RecordPageMode,
 } from '@/domains/daily-log/types/form';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import dayjs from 'dayjs';
-import { useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useDailyLogEditing } from '../hooks/use-daily-log-editing';
 import { useDailyLogForm } from '../hooks/use-daily-log-form';
@@ -24,11 +19,6 @@ import {
 } from '../utils';
 
 export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
-  const { date } = useLocalSearchParams<{ date: string }>();
-  const colorScheme: 'light' | 'dark' =
-    useColorScheme() === 'dark' ? 'dark' : 'light';
-  const theme = Colors[colorScheme];
-
   const {
     ratings,
     bedTime,
@@ -74,23 +64,24 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
   const previewSleepDuration = formatSleepDuration(sleepDuration);
 
   return (
-    <ScrollView contentContainerStyle={styles.page}>
-      <ThemedView style={[styles.header, { borderColor: theme.tint }]}>
+    <ScrollView style={styles.scrollView} contentContainerStyle={styles.page}>
+      {/* <ThemedView style={[styles.header, { borderColor: theme.tint }]}>
         <ThemedText type="title" style={styles.headerTitle}>
           {mode === 'edit'
             ? `${date && dayjs(date).format('MM.DD')} 기록 수정하기`
             : '오늘 기록하기'}
         </ThemedText>
-      </ThemedView>
+      </ThemedView> */}
 
       {/* 오늘의 기분 : 필수 입력 */}
       <ThemedView style={styles.moodCard}>
-        <ThemedText type="subtitle" style={styles.moodTitle}>
-          오늘의 기분
-        </ThemedText>
-        <ThemedText style={styles.moodDescription}>
-          5점 척도로 오늘 하루의 감정을 기록해보세요.
-        </ThemedText>
+        <FormSectionHeader
+          title="오늘의 기분"
+          description="오늘의 마음 상태를 5단계 중 선택해 주세요."
+          titleStyle={{
+            color: '#1B4965',
+          }}
+        />
         <View style={styles.moodScoreGroup}>
           {Array.from({ length: 5 }, (_, index) => {
             const score = index + 1;
@@ -126,10 +117,10 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
 
       {/* 수면 영역 */}
       <ThemedView style={styles.card}>
-        <FormSubTitle>수면</FormSubTitle>
-        <FormSectionDescription>
-          어제 취침부터 오늘 기상까지의 수면 시간을 기록해주세요.
-        </FormSectionDescription>
+        <FormSectionHeader
+          title="수면"
+          description="취침부터 기상까지의 수면 시간을 기록해주세요."
+        />
         <ThemedView style={styles.timeGuideCard}>
           <ThemedText style={styles.timeGuideLabel}>시간 표기 안내</ThemedText>
           <ThemedText style={styles.timeGuideText}>
@@ -138,7 +129,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
         </ThemedView>
         <View style={styles.timeFieldCard}>
           <View style={styles.timeFieldHeader}>
-            <FormLabel>어제 취침 시간</FormLabel>
+            <FormLabel>취침 시간</FormLabel>
             <ThemedText style={styles.timeFieldValue}>
               {previewBedTime}
             </ThemedText>
@@ -160,7 +151,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
         </View>
         <View style={styles.timeFieldCard}>
           <View style={styles.timeFieldHeader}>
-            <FormLabel>오늘 기상 시간</FormLabel>
+            <FormLabel>기상 시간</FormLabel>
             <ThemedText style={styles.timeFieldValue}>
               {previewWakeTime}
             </ThemedText>
@@ -222,10 +213,11 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
 
       {/* 만족감 */}
       <ThemedView style={styles.card}>
-        <FormSubTitle>만족감</FormSubTitle>
-        <FormSectionDescription>
-          오늘 하루를 내 뜻대로 잘 이끌었는지 체크해 보세요.
-        </FormSectionDescription>
+        <FormSectionHeader
+          title="만족감"
+          description="오늘 하루를 내 뜻대로 잘 이끌었는지 체크해 보세요."
+          marginBottom={8}
+        />
         {formEvaluationCategory.map(item => (
           <View key={item.key} style={styles.ratingItemRow}>
             <FormLabel>{item.label}</FormLabel>
@@ -263,7 +255,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
       </ThemedView>
 
       <ThemedText style={styles.progressSummary}>
-        {completedCount}/5 항목을 채웠어요. 편안하게 하루를 되돌아보세요.
+        {completedCount}/5 항목을 채웠어요. 잠시 멈춰서 오늘을 기록해 보세요.
       </ThemedText>
 
       <Pressable
@@ -282,14 +274,12 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
 }
 
 const styles = StyleSheet.create({
+  scrollView: {
+    backgroundColor: '#F8FBFD',
+  },
   page: {
     padding: 20,
     gap: 18,
-  },
-  header: {
-    borderBottomWidth: 1,
-    paddingBottom: 16,
-    marginBottom: 8,
   },
   backButton: {
     paddingVertical: 4,
@@ -299,9 +289,6 @@ const styles = StyleSheet.create({
   backText: {
     color: '#4B7B90',
   },
-  headerTitle: {
-    lineHeight: 40,
-  },
   // 오늘의 기분 카드(강조 영역)
   moodCard: {
     borderRadius: 24,
@@ -309,16 +296,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EFF7FB',
     borderWidth: 1.5,
     borderColor: '#C7E7F2',
-    gap: 14,
-  },
-  moodTitle: {
-    color: '#1B4965',
-    marginBottom: 4,
-  },
-  moodDescription: {
-    color: '#5B6670',
-    lineHeight: 20,
-    marginBottom: 6,
+    gap: 12,
   },
   moodScoreGroup: {
     flexDirection: 'row',
@@ -396,6 +374,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 20,
     padding: 18,
+    paddingTop: 25,
     backgroundColor: '#ffffff',
     shadowColor: '#000000',
     shadowOpacity: 0.06,

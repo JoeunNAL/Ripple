@@ -35,6 +35,8 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 18,
     fontWeight: '700',
+    // color: '#334150',
+    color: '#436174',
   },
   cardDescription: {
     color: '#5B6670',

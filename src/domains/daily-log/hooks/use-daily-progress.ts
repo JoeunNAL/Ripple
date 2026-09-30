@@ -9,6 +9,7 @@ import { MetricProgressState } from '../types/today-process';
 export function useDailyProgress() {
   const [totalCount, setTotalCount] = useState(0);
   const [completedItemCount, setCompletedItemCount] = useState(0);
+  const [hasTodayData, setHasTodayData] = useState(false);
   const [activeMetricProgress, setActiveMetricProgress] =
     useState<MetricProgressState>({});
 
@@ -28,14 +29,12 @@ export function useDailyProgress() {
 
       if (todayLogs) {
         setTotalCount(todayLogs.total_count);
-        setActiveMetricProgress(prev => {
-          const result = { ...prev };
-
-          todayLogs.items.forEach(item => {
-            result[item.key] = item.is_completed;
-          });
-          return result;
-        });
+        setHasTodayData(todayLogs.items.length > 0);
+        setActiveMetricProgress(
+          Object.fromEntries(
+            todayLogs.items.map(item => [item.key, item.is_completed]),
+          ),
+        );
 
         // 입력완료 숫자 계산
         setCompletedItemCount(() => {
@@ -61,5 +60,6 @@ export function useDailyProgress() {
     totalCount,
     completedItemCount,
     activeMetricProgress,
+    hasTodayData,
   };
 }

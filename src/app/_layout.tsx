@@ -1,11 +1,12 @@
+import PageHeader from '@/components/page-header';
 import {
   databaseName,
   initializeDatabase,
 } from '@/database/initialize-database';
 import { useUserInit } from '@/domains/user/hooks/use-user-Init';
 import { useColorScheme } from '@/hooks/use-color-scheme.web';
-import '@/libs/dayjs';
-import { Stack } from 'expo-router';
+import dayjs from '@/libs/dayjs';
+import { Stack, usePathname, useRouter } from 'expo-router';
 import {
   DarkTheme,
   DefaultTheme,
@@ -14,6 +15,7 @@ import {
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { Suspense } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Text } from 'react-native';
 
@@ -23,16 +25,18 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
 
   return (
-    <Suspense fallback={<Text>...로딩중</Text>}>
-      <SQLiteProvider databaseName={databaseName} onInit={initializeDatabase}>
-        <ThemeProvider
-          value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
-        >
-          <AppInnerContent />
-          <StatusBar style="auto" />
-        </ThemeProvider>
-      </SQLiteProvider>
-    </Suspense>
+    <SafeAreaProvider>
+      <Suspense fallback={<Text>...로딩중</Text>}>
+        <SQLiteProvider databaseName={databaseName} onInit={initializeDatabase}>
+          <ThemeProvider
+            value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
+          >
+            <AppInnerContent />
+            <StatusBar style="auto" />
+          </ThemeProvider>
+        </SQLiteProvider>
+      </Suspense>
+    </SafeAreaProvider>
   );
 }
 
@@ -42,8 +46,93 @@ function AppInnerContent() {
   if (!isReady) return null;
 
   return (
-    <Stack screenOptions={{ headerShown: true }}>
-      <Stack.Screen name="(home)/index" options={{ headerShown: false }} />
+    <Stack
+      screenOptions={{
+        headerShown: true,
+        header: props => <AppHeader {...props} />,
+      }}
+    >
+      <Stack.Screen name="(home)/index" options={{ headerShown: true }} />
     </Stack>
+  );
+}
+
+function AppHeader({ navigation, route }: { navigation: any; route: any }) {
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const isHomePage = pathname === '/';
+
+  const handleBack = () => {
+    if (isHomePage) {
+      router.replace('/');
+      return;
+    }
+
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      return;
+    }
+
+    router.push('/');
+  };
+
+  const isAnalysisPage = pathname === '/analysis';
+  const isEditPage = pathname.includes('/edit');
+  const editDate = route?.params?.date;
+
+  const title = isHomePage
+    ? '오늘의 진행률'
+    : isAnalysisPage
+      ? '분석 결과'
+      : isEditPage
+        ? `${typeof editDate === 'string' ? `${dayjs(editDate).format('MM.DD')} ` : ''}기록 수정하기`
+        : '오늘 기록하기';
+
+  const subtitle = isHomePage
+    ? '오늘의 기록 진행 상황을 확인해보세요.'
+    : isAnalysisPage
+      ? '이번 주의 수면과 감정 흐름을 한눈에 확인해보세요.'
+      : '오늘의 감정과 수면을 정리해보세요.';
+
+  // 왼쪽 아이콘 버튼
+  const backLabel = isHomePage || isAnalysisPage ? '홈' : '뒤로';
+  // 오른쪽 아이콘 버튼
+  const linkLabel = isHomePage
+    ? undefined
+    : isAnalysisPage
+      ? '기록하기'
+      : '분석보기';
+
+  const handleLinkPress = () => {
+    if (isAnalysisPage) {
+      const selectedDate =
+        typeof route?.params?.date === 'string' && route.params.date
+          ? route.params.date
+          : dayjs().format('YYYY-MM-DD');
+
+      router.push({
+        pathname: '/recode/[date]/edit',
+        params: { date: selectedDate },
+      });
+      return;
+    }
+
+    router.push({
+      pathname: '/analysis',
+      params: { date: dayjs().format('YYYY-MM-DD') },
+    });
+  };
+
+  return (
+    <PageHeader
+      title={title}
+      subtitle={subtitle}
+      showBackButton={!isHomePage}
+      backLabel={backLabel}
+      linkLabel={linkLabel}
+      onBack={handleBack}
+      onLinkPress={handleLinkPress}
+    />
   );
 }

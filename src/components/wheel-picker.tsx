@@ -1,5 +1,4 @@
 import { ThemedText } from '@/components/themed-text';
-import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 export default function WheelPicker({
@@ -37,6 +36,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f6fbff',
   },
   navButton: {
+    width: '100%',
     padding: 6,
     justifyContent: 'center',
     alignItems: 'center',

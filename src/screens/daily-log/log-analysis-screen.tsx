@@ -81,6 +81,7 @@ export default function LogAnalysisScreen() {
 
   return (
     <ScrollView
+      style={styles.scrollView}
       contentContainerStyle={styles.page}
       showsVerticalScrollIndicator={false}
     >
@@ -185,6 +186,9 @@ export default function LogAnalysisScreen() {
 }
 
 const styles = StyleSheet.create({
+  scrollView: {
+    backgroundColor: '#F8FBFD',
+  },
   loading: {
     height: 100,
     marginTop: 20,
