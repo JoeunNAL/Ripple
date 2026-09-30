@@ -8,7 +8,6 @@ import LineChartToggleRow from '@/domains/daily-log/components/analysis/line-cha
 import MonthlyRecordStatus from '@/domains/daily-log/components/analysis/monthly-record-status';
 import SleepPatternBarChart from '@/domains/daily-log/components/analysis/sleep-pattern-bar-chart';
 import SummaryBody from '@/domains/daily-log/components/analysis/summary-body';
-import PageTitle from '@/domains/daily-log/components/page-title';
 import {
   CARD_HORIZONTAL_PADDING_PX,
   PAGE_PADDING_PX,
@@ -65,7 +64,7 @@ export default function LogAnalysisScreen() {
         ),
         sleep: sleep ? Math.round((sleep / 60) * 10) / 10 : 0, // 소수점 1자리까지 표기
       })),
-    [analysis?.chart.sleep],
+    [analysis?.chart.sleep, selectedEndDate],
   );
 
   if (!analysis)
@@ -80,113 +79,129 @@ export default function LogAnalysisScreen() {
   };
 
   return (
-    <ScrollView
-      style={styles.scrollView}
-      contentContainerStyle={styles.page}
-      showsVerticalScrollIndicator={false}
-    >
-      <PageTitle
-        title={'분석 결과'}
-        subtitle={'이번 주의 수면과 감정 흐름을 한눈에 확인해보세요.'}
-      />
-
-      <AnalysisCard marginTop={20} style={styles.carouselWrapper}>
-        <DateCarousel
-          start={formatDateRange(analysis.start_date)}
-          end={formatDateRange(analysis.end_date)}
-          prevButton={{
-            label: '‹',
-            onPress: () => moveWeek('prev'),
-            disabled: false,
-          }}
-          nextButton={{
-            label: '›',
-            onPress: () => moveWeek('next'),
-            disabled: dayjs(selectedEndDate).isSame(dayjs(), 'day'),
-          }}
-        />
-      </AnalysisCard>
-
-      <AnalysisCard>
-        <AnalysisSectionHeader
-          title={'최근 7일 평균'}
-          description={'나의 수면 시간과 항목 사이의 연관성을 확인해보세요.'}
-        />
-        <SummaryBody
-          averageSleep={analysis.summary.sleep_avg}
-          metrics={{
-            mood: analysis.summary.metrics_avg.mood,
-            sleepQuality: analysis.summary.metrics_avg.sleep_quality,
-            control: analysis.summary.metrics_avg.control,
-            goalSatisfaction: analysis.summary.metrics_avg.goal_satisfaction,
-          }}
-        />
-      </AnalysisCard>
-
-      <AnalysisCard marginBottom={16} style={styles.flowBarCard}>
-        <AnalysisSectionHeader
-          title={'지난 7일간의 수면 패턴'}
-          description={'지난 7일간의 수면 시간 변화를 나타냅니다.'}
-        />
-        <View style={styles.chartArea}>
-          <SleepPatternBarChart
-            width={chartWidth}
-            data={formattedBarChartData}
+    <View style={styles.container}>
+      <View style={styles.stickyDateArea}>
+        <AnalysisCard marginBottom={3} style={styles.carouselWrapper}>
+          <DateCarousel
+            start={formatDateRange(analysis.start_date)}
+            end={formatDateRange(analysis.end_date)}
+            prevButton={{
+              label: '‹',
+              onPress: () => moveWeek('prev'),
+              disabled: false,
+            }}
+            nextButton={{
+              label: '›',
+              onPress: () => moveWeek('next'),
+              disabled: dayjs(selectedEndDate).isSame(dayjs(), 'day'),
+            }}
           />
-        </View>
-      </AnalysisCard>
+        </AnalysisCard>
+      </View>
 
-      <AnalysisCard>
-        <AnalysisSectionHeader
-          title={'항목별 7일간의 흐름'}
-          description={'수면 패턴과 함께 비교해볼 수 있는 주요 기록입니다.'}
-        />
-        <LineChartToggleRow
-          selectedKeys={selectedLineChartKeys}
-          onPressMetric={toggleLineChartMetric}
-          onToggleAll={toggleAllLineChartMetrics}
-        />
-        <View style={styles.lineChartArea}>
-          <LikertLineChart
-            data={analysis.chart.mood.map((_, index) => ({
-              month: getKoreanDayOfWeek(analysis.start_date, index),
-              sleep: analysis.chart.sleep[index] ?? 0,
-              mood: analysis.chart.mood[index] ?? 0,
-              sleepQuality: analysis.chart.sleep_quality[index] ?? 0,
-              control: analysis.chart.control[index] ?? 0,
-              goalSatisfaction: analysis.chart.goal_satisfaction[index] ?? 0,
-            }))}
-            width={chartWidth}
-            selectedKeys={selectedLineChartKeys}
-          />
-        </View>
-      </AnalysisCard>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.page}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* <PageTitle
+          title={'분석 결과'}
+          subtitle={'이번 주의 수면과 감정 흐름을 한눈에 확인해보세요.'}
+        /> */}
 
-      <AnalysisCard marginBottom={16} style={styles.heatmapCard}>
-        <View style={styles.heatmapHeader}>
+        <AnalysisCard>
           <AnalysisSectionHeader
-            title={'기록 현황'}
-            description={`기록을 둘러보며 마음 상태를 점검해 보세요.`}
-            marginBottom={0}
+            title={'최근 7일 평균'}
+            description={'나의 수면 시간과 항목 사이의 연관성을 확인해보세요.'}
           />
-          <ThemedText type="subtitle" style={styles.heatmapPercent}>
-            {analysis.summary.record_completion_percent}%
-          </ThemedText>
-        </View>
-        <HeatmapDayGrid
-          items={analysis.heatmap}
-          totalActiveMetrics={analysis.total_active_metrics}
-          heatColors={heatColors}
-          onEdit={date => router.push(`/recode/${date}/edit`)}
-        />
-        <MonthlyRecordStatus records={analysis.summary.monthly_record} />
-      </AnalysisCard>
-    </ScrollView>
+          <SummaryBody
+            averageSleep={analysis.summary.sleep_avg}
+            metrics={{
+              mood: analysis.summary.metrics_avg.mood,
+              sleepQuality: analysis.summary.metrics_avg.sleep_quality,
+              control: analysis.summary.metrics_avg.control,
+              goalSatisfaction: analysis.summary.metrics_avg.goal_satisfaction,
+            }}
+          />
+        </AnalysisCard>
+
+        <AnalysisCard marginBottom={16} style={styles.flowBarCard}>
+          <AnalysisSectionHeader
+            title={'지난 7일간의 수면 패턴'}
+            description={'지난 7일간의 수면 시간 변화를 나타냅니다.'}
+          />
+          <View style={styles.chartArea}>
+            <SleepPatternBarChart
+              width={chartWidth}
+              data={formattedBarChartData}
+            />
+          </View>
+        </AnalysisCard>
+
+        <AnalysisCard>
+          <AnalysisSectionHeader
+            title={'항목별 7일간의 흐름'}
+            description={'수면 패턴과 함께 비교해볼 수 있는 주요 기록입니다.'}
+          />
+          <LineChartToggleRow
+            selectedKeys={selectedLineChartKeys}
+            onPressMetric={toggleLineChartMetric}
+            onToggleAll={toggleAllLineChartMetrics}
+          />
+          <View style={styles.lineChartArea}>
+            <LikertLineChart
+              data={analysis.chart.mood.map((_, index) => ({
+                month: getKoreanDayOfWeek(analysis.start_date, index),
+                sleep: analysis.chart.sleep[index] ?? 0,
+                mood: analysis.chart.mood[index] ?? 0,
+                sleepQuality: analysis.chart.sleep_quality[index] ?? 0,
+                control: analysis.chart.control[index] ?? 0,
+                goalSatisfaction: analysis.chart.goal_satisfaction[index] ?? 0,
+              }))}
+              width={chartWidth}
+              selectedKeys={selectedLineChartKeys}
+            />
+          </View>
+        </AnalysisCard>
+
+        <AnalysisCard marginBottom={16} style={styles.heatmapCard}>
+          <View style={styles.heatmapHeader}>
+            <AnalysisSectionHeader
+              title={'기록 현황'}
+              description={`기록을 둘러보며 마음 상태를 점검해 보세요.`}
+              marginBottom={0}
+            />
+            <ThemedText type="subtitle" style={styles.heatmapPercent}>
+              {analysis.summary.record_completion_percent}%
+            </ThemedText>
+          </View>
+          <HeatmapDayGrid
+            items={analysis.heatmap}
+            totalActiveMetrics={analysis.total_active_metrics}
+            heatColors={heatColors}
+            onEdit={date => router.push(`/recode/${date}/edit`)}
+          />
+          <MonthlyRecordStatus records={analysis.summary.monthly_record} />
+        </AnalysisCard>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F8FBFD',
+  },
+  stickyDateArea: {
+    paddingHorizontal: PAGE_PADDING_PX,
+    paddingTop: PAGE_PADDING_PX,
+    backgroundColor: '#F8FBFD',
+    zIndex: 1,
+    elevation: 1,
+  },
   scrollView: {
+    flex: 1,
     backgroundColor: '#F8FBFD',
   },
   loading: {
@@ -195,7 +210,11 @@ const styles = StyleSheet.create({
   },
   page: {
     flexGrow: 1,
+    paddingHorizontal: PAGE_PADDING_PX,
+    paddingBottom: PAGE_PADDING_PX,
+    paddingTop: 16,
     padding: PAGE_PADDING_PX,
+
     backgroundColor: '#F8FBFD',
   },
   carouselWrapper: {
