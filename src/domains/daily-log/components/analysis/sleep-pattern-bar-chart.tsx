@@ -18,6 +18,7 @@ export default function SleepPatternBarChart({
 
   return (
     <BarChart
+      // TODO: 타입 수정
       data={data as unknown as Record<string, unknown>[]}
       xKey="day"
       yKey="sleep"

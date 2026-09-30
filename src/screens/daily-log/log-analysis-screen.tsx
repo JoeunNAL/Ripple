@@ -62,7 +62,7 @@ export default function LogAnalysisScreen() {
           getWeeklyStartDate(selectedEndDate, DB_LOG_DATE_FORMAT),
           index,
         ),
-        sleep: sleep ? Math.round((sleep / 60) * 10) / 10 : 0, // 소수점 1자리까지 표기
+        sleep: sleep === null ? null : Math.round((sleep / 60) * 10) / 10, // 소수점 1자리까지 표기
       })),
     [analysis?.chart.sleep, selectedEndDate],
   );

@@ -1,4 +1,8 @@
 import { getDB } from '@/database/initialize-database';
+import type {
+  AnalysisChartValues,
+  AnalysisHeatmapItem,
+} from '@/domains/daily-log/constants/chart-sample';
 import {
   DB_LOG_DATE_FORMAT,
   DEFAULT_TIME_ZONE,
@@ -11,6 +15,14 @@ import {
   TOTAL_SLEEP_DURATION_CLIENT_KEY,
   WAKE_TIME_CLIENT_KEY,
 } from '@/domains/daily-log/constants/metric';
+import type {
+  DailyLogAnalysisQueryParams,
+  DailyLogFormValues,
+  DailyLogRangeQueryParams,
+  Nullable,
+  UpdateGroup,
+} from '@/domains/daily-log/types/form';
+import { MetricName } from '@/domains/daily-log/types/key';
 import {
   DailyLogTable,
   DailyLogWithMetricRow,
@@ -18,37 +30,25 @@ import {
   MetricConfig,
   MetricTable,
 } from '@/domains/daily-log/types/table';
+import type { MetricCompletionStatus } from '@/domains/daily-log/types/today-process';
+import { calculateSleepDurationMinutes } from '@/domains/daily-log/utils';
+import {
+  isRatingKey,
+  isTimeKey,
+  isValidMetricName,
+  metricAnalysisKeyMap,
+} from '@/domains/daily-log/utils/type-guards';
 import { NullableSQLiteStatement } from '@/domains/user/types/table';
 import { getDeviceId, getUserId } from '@/utils/auth';
 import { getNextDay } from '@/utils/date';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
 import uuid from 'react-native-uuid';
-import type {
-  AnalysisChartValues,
-  AnalysisHeatmapItem,
-} from './constants/chart-sample';
-import type {
-  DailyLogAnalysisQueryParams,
-  DailyLogFormValues,
-  DailyLogRangeQueryParams,
-  Nullable,
-  UpdateGroup,
-} from './types/form';
-import { MetricName } from './types/key';
-import type { MetricCompletionStatus } from './types/today-process';
-import { calculateSleepDurationMinutes } from './utils';
-import {
-  isRatingKey,
-  isTimeKey,
-  isValidMetricName,
-  metricAnalysisKeyMap,
-} from './utils/type-guards';
 
-function calculateAverage(values: Nullable<number>[]) {
+function calculateAverage(values: Nullable<number>[]): Nullable<number> {
   const validValues = values.filter((value): value is number => value !== null);
 
-  if (validValues.length === 0) return 0;
+  if (validValues.length === 0) return null;
 
   return (
     validValues.reduce((total, value) => total + value, 0) / validValues.length
@@ -115,7 +115,7 @@ export async function saveDailyLogToLocal(data: DailyLogFormValues) {
       console.log('--실행', metric.label, valueNumeric, valueString);
 
       // 입력값 있는 것만 INSERT INTO daily_log 실행
-      await statement.executeAsync({
+      await statement!.executeAsync({
         $id: logId,
         $created_at: nowInSeconds,
         $updated_at: nowInSeconds,
@@ -157,6 +157,7 @@ export async function getTodayLocalLogs({
     );
 
     const todayDate = dayjs().tz(timezone).format(DB_LOG_DATE_FORMAT);
+    console.log('todayDate', todayDate, timezone);
 
     const logResult = await dailyStatement.executeAsync<DailyLogTable>({
       $date: todayDate,
@@ -376,7 +377,7 @@ export async function updateDailyLogToLocal({
 
         // console.log('추가 항목: ', metric, value, typeof value);
 
-        await insertStatement.executeAsync({
+        await insertStatement!.executeAsync({
           $id: logId,
           $created_at: nowInSeconds,
           $updated_at: nowInSeconds,
@@ -419,7 +420,7 @@ export async function updateDailyLogToLocal({
 
         // console.log('업데이트 항목: ', metric, value, typeof value);
 
-        await updateStatement.executeAsync({
+        await updateStatement!.executeAsync({
           $updated_at: nowInSeconds,
           $timezone: timezone,
           $value_string: stringValue,
@@ -437,7 +438,7 @@ export async function updateDailyLogToLocal({
     if (!newWakeTime && !newBedTime) return true;
 
     // 총 수면시간 추가/수정
-    const selectResult = await selectStatement.executeAsync<DailyLogTable>({
+    const selectResult = await selectStatement!.executeAsync<DailyLogTable>({
       $date: date,
       $device_id: deviceId,
       $user_id: userId,
@@ -478,7 +479,7 @@ export async function updateDailyLogToLocal({
       if (hasBaseTotalSleepTime) {
         // console.log('수면시간 업데이트 항목: ', total);
 
-        await updateStatement.executeAsync({
+        await updateStatement!.executeAsync({
           $updated_at: nowInSeconds,
           $timezone: timezone,
           $value_string: null,
@@ -492,7 +493,7 @@ export async function updateDailyLogToLocal({
       } else {
         // console.log('수면시간 추가 항목: ', total);
 
-        await insertStatement.executeAsync({
+        await insertStatement!.executeAsync({
           $id: uuid.v4(),
           $created_at: nowInSeconds,
           $updated_at: nowInSeconds,
@@ -509,6 +510,7 @@ export async function updateDailyLogToLocal({
     }
   } catch (error) {
     console.log('updateDailyLogToLocal 에러', error);
+    // return false;
   } finally {
     await updateStatement?.finalizeAsync();
     await insertStatement?.finalizeAsync();

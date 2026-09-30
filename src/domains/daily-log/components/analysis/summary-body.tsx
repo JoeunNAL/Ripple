@@ -1,10 +1,14 @@
 import { ThemedText } from '@/components/themed-text';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
-import { LINE_CHART_LEGENDS, SLEEP_LEGEND } from '../../constants/analysis';
 import MetricAverageItem, {
   styles as metricItemStyles,
-} from './metric-average-item';
+} from '@/domains/daily-log/components/analysis/metric-average-item';
+import {
+  LINE_CHART_LEGENDS,
+  SLEEP_LEGEND,
+} from '@/domains/daily-log/constants/analysis';
+import type { SummaryBodyProps } from '@/domains/daily-log/types/analysis';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { StyleSheet, View } from 'react-native';
 
 const recommendedSleepMinutes = 8 * 60;
 
@@ -40,15 +44,6 @@ function formatMinutesToKoreanTime(minute: number) {
   return text || '0분';
 }
 
-interface SummaryBodyProps {
-  averageSleep: number;
-  metrics: {
-    mood: number;
-    sleepQuality: number;
-    control: number;
-    goalSatisfaction: number;
-  };
-}
 export default function SummaryBody({
   metrics,
   averageSleep,
@@ -66,15 +61,21 @@ export default function SummaryBody({
         <View style={styles.summaryTextGroup}>
           <ThemedText style={styles.summaryTitle}>평균 수면시간</ThemedText>
           <View style={styles.summarySleepTime}>
-            <ThemedText style={styles.summaryTimePrefix}>약</ThemedText>
+            {averageSleep !== null && (
+              <ThemedText style={styles.summaryTimePrefix}>약</ThemedText>
+            )}
             <ThemedText style={styles.summaryAverageTime}>
-              {formatMinutesToKoreanTime(averageSleep)}
+              {averageSleep === null
+                ? '기록 없음'
+                : formatMinutesToKoreanTime(averageSleep)}
             </ThemedText>
           </View>
           <View style={styles.sleepDeficitSpace}>
-            <ThemedText style={styles.sleepDeficit}>
-              {getSleepDeficit(averageSleep)}
-            </ThemedText>
+            {averageSleep !== null && (
+              <ThemedText style={styles.sleepDeficit}>
+                {getSleepDeficit(averageSleep)}
+              </ThemedText>
+            )}
           </View>
         </View>
       </View>
@@ -93,7 +94,9 @@ export default function SummaryBody({
                 // backgroundColor={el.color.sub}
                 backgroundColor={el.icon.background}
                 label={el.label.replace('\n', ' ')}
-                average={metrics[el.key].toFixed(1)}
+                average={
+                  metrics[el.key] === null ? ' ' : metrics[el.key]!.toFixed(1)
+                }
               />
             </View>
           );

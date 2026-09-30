@@ -1,4 +1,4 @@
-import { Nullable } from '../types/form';
+import { Nullable } from '@/domains/daily-log/types/form';
 
 export interface LogAnalysisResponse {
   start_date: string;
@@ -10,17 +10,17 @@ export interface LogAnalysisResponse {
 }
 
 export interface AnalysisSummary {
-  sleep_avg: number;
+  sleep_avg: Nullable<number>;
   metrics_avg: AnalysisMetricAverages;
   record_completion_percent: number;
   monthly_record: AnalysisMonthlyRecord[];
 }
 
 export interface AnalysisMetricAverages {
-  mood: number;
-  sleep_quality: number;
-  control: number;
-  goal_satisfaction: number;
+  mood: Nullable<number>;
+  sleep_quality: Nullable<number>;
+  control: Nullable<number>;
+  goal_satisfaction: Nullable<number>;
 }
 
 export interface AnalysisMonthlyRecord {
@@ -43,10 +43,6 @@ export interface AnalysisHeatmapItem {
   day_of_week: string;
   recorded_count: number;
 }
-
-
-
-
 
 // 분석페이지 5점 척도 라인차트용 임시 데이터
 export const lineChartData = [
