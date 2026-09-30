@@ -1,6 +1,6 @@
 import { DEFAULT_TIME_ZONE } from '@/domains/daily-log/constants/form';
+import { todayProgressConfig } from '@/domains/daily-log/constants/today-progress';
 import { getTodayLocalLogs } from '@/domains/daily-log/repository';
-import { todayProgressConfig } from '@/screens/daily-log/log-today-screen';
 import { getDeviceId } from '@/utils/auth';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
