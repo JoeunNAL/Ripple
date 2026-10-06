@@ -107,7 +107,7 @@ export function useDailyLogEditing({
       const todayDailyLog = await dailyLogApi.loadTodayDailyLog(targetDate);
 
       if (todayDailyLog) {
-        const userTimezone = todayDailyLog.timezone;
+        // const userTimezone = todayDailyLog.timezone;
         const todayMetrics = todayDailyLog.metrics;
 
         todayMetrics?.forEach(metric => {
@@ -181,8 +181,9 @@ export function useDailyLogEditing({
   );
 
   useEffect(() => {
+    console.log('수정 로드 파람 date:', date);
     getLogForEdit(userLocalDate);
-  }, [getLogForEdit, userLocalDate]);
+  }, [getLogForEdit, userLocalDate, date]);
 
   return {
     handleSubmit,

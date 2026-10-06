@@ -40,7 +40,8 @@ export function useDailyLogForm() {
   const [wakeTime, setWakeTime] = useState(initialSleepTimeState);
 
   const timezone = DEFAULT_TIME_ZONE;
-  const userLocalDate = date ?? dayjs().tz(timezone).format(DB_LOG_DATE_FORMAT);
+  //TODO: 타임존 적용 필요(라이브러리 변경)
+  const userLocalDate = date ?? dayjs().format(DB_LOG_DATE_FORMAT);
 
   const utcBedTime = convertSleepTimeToUTCISO({
     sleepTime: bedTime,

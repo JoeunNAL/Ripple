@@ -1,7 +1,7 @@
 import { DEFAULT_TIME_ZONE } from '@/domains/daily-log/constants/form';
 import {
   loadLocalAnalysisData,
-  loadLocalDailyLogForEdit,
+  loadLocalDailyLogsForDateRange,
   saveDailyLogToLocal,
   updateDailyLogToLocal,
 } from '@/domains/daily-log/repository';
@@ -36,7 +36,7 @@ async function saveDailyLog(data: DailyLogFormValues) {
       );
     }
   } catch (error) {
-    // TODO: 로컬저장 vs 서버저장 문제인지 확인 필요
+    // TODO: 서버 추가 후 로컬저장 vs 서버저장 문제인지 확인 필요
     console.log('saveDailyLog 에러', error);
   }
 }
@@ -44,7 +44,7 @@ async function saveDailyLog(data: DailyLogFormValues) {
 /* GET /api/v1/logs */
 async function loadTodayDailyLog(date: string) {
   try {
-    const result = await loadLocalDailyLogForEdit({
+    const result = await loadLocalDailyLogsForDateRange({
       startDate: date,
       timezone: DEFAULT_TIME_ZONE,
     });
@@ -69,7 +69,7 @@ async function loadTodayDailyLog(date: string) {
 
     return result.daily_logs[0];
   } catch (error) {
-    // TODO: 로컬 vs 서버 문제인지 확인 필요
+    // TODO: 서버 연결시 로컬 vs 서버 문제인지 확인 필요
     console.log('loadTodayDailyLog 에러', error);
   }
 }
@@ -103,7 +103,7 @@ async function updateDailyLog(data: UpdateGroup, date: string) {
       );
     }
   } catch (error) {
-    // TODO: 로컬저장 vs 서버저장 문제인지 확인 필요
+    // TODO: 서버 추가 후 로컬저장 vs 서버저장 문제인지 확인 필요
     console.log('updateDailyLog 에러', error);
   }
 }

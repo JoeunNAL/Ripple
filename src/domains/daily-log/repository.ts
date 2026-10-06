@@ -78,6 +78,7 @@ export async function saveDailyLogToLocal(data: DailyLogFormValues) {
     // 생성 시각(created_at)과 수정 시각(updated_at)은 초 단위 Unix Timestamp로 기록
     // 기상시간, 취침시간은 UTC ISO 8601 형식(z 포함)으로 기록
     // 총 수면시간은 분 단위로 환산하여 기록
+    // await db.withTransactionAsync(async () => {
     for (const metric of metricConfigs) {
       const key = metric.client_key;
 
@@ -129,6 +130,7 @@ export async function saveDailyLogToLocal(data: DailyLogFormValues) {
         $is_synced: isSynced ? 1 : 0, // 규칙 1 반영 (0 또는 1)
       });
     }
+    // });
 
     return true; // 성공 시 true 반환
   } catch (error) {
@@ -156,8 +158,8 @@ export async function getTodayLocalLogs({
       `SELECT * FROM daily_log WHERE date = $date AND device_id = $device_id`,
     );
 
-    const todayDate = dayjs().tz(timezone).format(DB_LOG_DATE_FORMAT);
-    console.log('todayDate', todayDate, timezone);
+    // TODO: timezone 적용 필요(라이브러리 변경)
+    const todayDate = dayjs().format(DB_LOG_DATE_FORMAT);
 
     const logResult = await dailyStatement.executeAsync<DailyLogTable>({
       $date: todayDate,
@@ -192,7 +194,7 @@ export async function getTodayLocalLogs({
   }
 }
 
-export async function loadLocalDailyLogForEdit({
+export async function loadLocalDailyLogsForDateRange({
   startDate,
   endDate,
   timezone = DEFAULT_TIME_ZONE,
@@ -211,7 +213,7 @@ export async function loadLocalDailyLogForEdit({
 
     const totalDays = !endDate
       ? 1
-      : dayjs(endDate).diff(dayjs(startDate), 'day');
+      : Math.max(dayjs(endDate).diff(dayjs(startDate), 'day') + 1, 0);
 
     const dailyLogList = [];
     let round = 1; // 반복문 조회 회수 카운트
@@ -273,7 +275,7 @@ export async function loadLocalDailyLogForEdit({
       daily_logs: dailyLogList,
     };
   } catch (error) {
-    console.log('loadLocalDailyLogForEdit 함수 오류', error);
+    console.log('loadLocalDailyLogsForDateRange 함수 오류', error);
   } finally {
     await statement?.finalizeAsync();
   }
@@ -301,7 +303,7 @@ export async function updateDailyLogToLocal({
   let newWakeTime: Nullable<string> = null;
   let newBedTime: Nullable<string> = null;
 
-  const assignSleepWakeTime = (metric: string, value: string) => {
+  const assignSleepTime = (metric: string, value: string) => {
     if (metric === WAKE_TIME_CLIENT_KEY) {
       newWakeTime = value;
     }
@@ -349,6 +351,7 @@ export async function updateDailyLogToLocal({
     const nowInSeconds = dayjs().unix();
     const isSynced = false;
 
+    // await db.withTransactionAsync(async () => {
     // 추가
     const insertMetrics = Object.keys(
       group.insert,
@@ -358,7 +361,7 @@ export async function updateDailyLogToLocal({
       if (metricClientKeyMap.has(metric)) {
         // 기상시간, 취침시간, 총 수면시간 계산용
         if (metric === WAKE_TIME_CLIENT_KEY || metric === BED_TIME_CLIENT_KEY) {
-          assignSleepWakeTime(metric, group.insert[metric] as string);
+          assignSleepTime(metric, group.insert[metric] as string);
         }
 
         // 그 외 항목
@@ -402,7 +405,7 @@ export async function updateDailyLogToLocal({
       if (metricClientKeyMap.has(metric)) {
         // 기상시간, 취침시간, 총 수면시간 계산용
         if (metric === WAKE_TIME_CLIENT_KEY || metric === BED_TIME_CLIENT_KEY) {
-          assignSleepWakeTime(metric, group.update[metric] as string);
+          assignSleepTime(metric, group.update[metric] as string);
         }
 
         // 그 외 항목
@@ -508,16 +511,17 @@ export async function updateDailyLogToLocal({
         });
       }
     }
+
+    return true;
+    // });
   } catch (error) {
     console.log('updateDailyLogToLocal 에러', error);
-    // return false;
+    return false;
   } finally {
     await updateStatement?.finalizeAsync();
     await insertStatement?.finalizeAsync();
     await selectStatement?.finalizeAsync();
   }
-
-  return true;
 }
 
 export async function loadLocalAnalysisData({

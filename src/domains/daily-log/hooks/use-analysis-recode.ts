@@ -40,7 +40,7 @@ export function useAnalysisRecode({ endDate }: UseAnalysisRecodeProps) {
     const amount = direction === 'prev' ? -7 : 7;
     const nextEndDate = dayjs(selectedEndDate)
       .add(amount, 'day')
-      .format('YYYY-MM-DD');
+      .format(DB_LOG_DATE_FORMAT);
 
     if (dayjs(nextEndDate).isAfter(dayjs(), 'day')) return;
 
