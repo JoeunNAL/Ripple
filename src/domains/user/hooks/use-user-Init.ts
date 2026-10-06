@@ -7,9 +7,13 @@ import { useEffect, useState } from 'react';
 
 export function useUserInit() {
   const [isReady, setIsReady] = useState(false);
+  const [initError, setInitError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     async function initUser() {
+      setInitError(false);
+
       try {
         // 디바이스 체크
         let deviceId = await getDeviceId();
@@ -49,12 +53,22 @@ export function useUserInit() {
         setIsReady(true);
       } catch (error) {
         setIsReady(false);
+        setInitError(true);
         console.error('로컬 사용자 조회 실패:', error);
       }
     }
 
     initUser();
-  }, []);
+  }, [retryCount]);
 
-  return { isReady };
+  return {
+    isReady,
+    initError,
+    retryCount,
+    retry: () =>
+      setRetryCount(count => {
+        // console.log('retryCount:', count + 1);
+        return count + 1;
+      }),
+  };
 }

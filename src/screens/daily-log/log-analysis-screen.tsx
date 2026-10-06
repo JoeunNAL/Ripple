@@ -1,3 +1,4 @@
+import LoadingScreen from '@/components/loading-screen';
 import { ThemedText } from '@/components/themed-text';
 import AnalysisSectionHeader from '@/domains/daily-log/components/analysis-section-header';
 import AnalysisCard from '@/domains/daily-log/components/analysis/card';
@@ -12,7 +13,9 @@ import {
   CARD_HORIZONTAL_PADDING_PX,
   PAGE_PADDING_PX,
 } from '@/domains/daily-log/constants/analysis';
-import { DB_LOG_DATE_FORMAT } from '@/domains/daily-log/constants/form';
+import {
+  DB_LOG_DATE_FORMAT,
+} from '@/domains/daily-log/constants/form';
 import { useAnalysisRecode } from '@/domains/daily-log/hooks/use-analysis-recode';
 import { getKoreanDayOfWeek, getWeeklyStartDate } from '@/utils/date';
 import dayjs from 'dayjs';
@@ -67,12 +70,7 @@ export default function LogAnalysisScreen() {
     [analysis?.chart.sleep, selectedEndDate],
   );
 
-  if (!analysis)
-    return (
-      <View style={[styles.loading, { width }]}>
-        <ThemedText>로딩중</ThemedText>
-      </View>
-    );
+  if (!analysis) return <LoadingScreen />;
 
   const formatDateRange = (date: string) => {
     return dayjs(date).format('M월 D일');

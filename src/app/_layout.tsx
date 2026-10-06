@@ -1,3 +1,4 @@
+import LoadingScreen from '@/components/loading-screen';
 import PageHeader from '@/components/page-header';
 import {
   databaseName,
@@ -17,7 +18,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Suspense } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import 'react-native-reanimated';
 
@@ -26,7 +27,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <Suspense fallback={<Text>...로딩중</Text>}>
+      <Suspense fallback={<LoadingScreen />}>
         <SQLiteProvider databaseName={databaseName} onInit={initializeDatabase}>
           <ThemeProvider
             value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
@@ -41,9 +42,26 @@ export default function RootLayout() {
 }
 
 function AppInnerContent() {
-  const { isReady } = useUserInit();
+  const { isReady, initError, retry } = useUserInit();
 
-  if (!isReady) return null;
+  if (!isReady) {
+    if (initError) {
+      return (
+        <View style={styles.initError}>
+          <Text style={styles.errorMessage}>
+            일시적인 오류가 발생했습니다{'\n'}
+            잠시 후 다시 시도하시거나,{'\n'}
+            앱을 종료 후 재실행해 주세요.
+          </Text>
+          <Pressable onPress={retry} accessibilityRole="button">
+            <Text style={styles.retryText}>다시 시도</Text>
+          </Pressable>
+        </View>
+      );
+    }
+
+    return <LoadingScreen />;
+  }
 
   return (
     <Stack
@@ -56,6 +74,25 @@ function AppInnerContent() {
     </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  initError: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 16,
+    padding: 24,
+  },
+  errorMessage: {
+    textAlign: 'center',
+    lineHeight: 22,
+  },
+  retryText: {
+    color: '#1685A5',
+    fontWeight: '700',
+    padding: 8,
+  },
+});
 
 function AppHeader({ navigation, route }: { navigation: any; route: any }) {
   const router = useRouter();
