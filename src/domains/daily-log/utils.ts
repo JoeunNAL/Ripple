@@ -13,17 +13,18 @@ import dayjs from 'dayjs';
 // 오늘 진행률 조회 페이지에서 작성된 평가 항목 수 계산
 export function calculateCompletedCount(
   ratings: FormRatings,
-  sleepDuration: Nullable<number>,
+  utcBedTime: Nullable<string>,
+  utcWakeTime: Nullable<string>,
 ): number {
-  // TODO: 5점 척도 4개와 기상,취침시간 별도로 계산하도록 변경 필요
   const ratingsCount = Object.values(ratings).filter(
     score => typeof score === 'number' && score > 0,
   ).length;
 
-  const isSleepDurationValid =
-    sleepDuration !== null && sleepDuration >= 0 ? 1 : 0;
+  const sleepTimeCount = [utcBedTime, utcWakeTime].filter(
+    time => time !== null,
+  ).length;
 
-  return ratingsCount + isSleepDurationValid;
+  return ratingsCount + sleepTimeCount;
 }
 
 // 취침 시간과 기상 시간을 입력받아 수면 시간을 분(minute) 단위로 반환

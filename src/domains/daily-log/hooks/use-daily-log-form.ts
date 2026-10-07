@@ -56,8 +56,7 @@ export function useDailyLogForm() {
   });
 
   const sleepDuration = calculateSleepDurationMinutes(utcBedTime, utcWakeTime);
-  // TODO: 기상시간,취침시간을 수면시간으로 통합하여 계산한 것을 각각 분리하여 완료 개수 표기
-  const completedCount = calculateCompletedCount(ratings, sleepDuration);
+  const completedCount = calculateCompletedCount(ratings, utcBedTime, utcWakeTime);
   const totalCount = Object.keys(ratings).length + 2;
 
   const changeRatingScore = (
