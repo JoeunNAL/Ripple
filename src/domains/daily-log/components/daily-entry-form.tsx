@@ -141,10 +141,11 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
         <View style={styles.timeFieldCard}>
           <View style={styles.timeFieldHeader}>
             <FormLabel>취침 시간</FormLabel>
-            <ThemedText style={styles.timeFieldValue}>
-              {previewBedTime}
-            </ThemedText>
+            <SleepTimeResetButton onPress={resetBedTime} />
           </View>
+          <ThemedText style={styles.timeFieldValue}>
+            {previewBedTime}
+          </ThemedText>
           <CompactSleepTimePicker
             hour={bedTime.hour ?? 0}
             minute={bedTime.minute ?? 0}
@@ -159,15 +160,15 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
               changeDaypart(setBedTime, value)
             }
           />
-          <SleepTimeResetButton onPress={resetBedTime} />
         </View>
         <View style={styles.timeFieldCard}>
           <View style={styles.timeFieldHeader}>
             <FormLabel>기상 시간</FormLabel>
-            <ThemedText style={styles.timeFieldValue}>
-              {previewWakeTime}
-            </ThemedText>
+            <SleepTimeResetButton onPress={resetWakeTime} />
           </View>
+          <ThemedText style={styles.timeFieldValue}>
+            {previewWakeTime}
+          </ThemedText>
           <CompactSleepTimePicker
             timeOnly
             hour={wakeTime.hour ?? 0}
@@ -181,8 +182,6 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
               changeDaypart(setWakeTime, value)
             }
           />
-
-          <SleepTimeResetButton onPress={resetWakeTime} />
         </View>
         <ThemedView
           style={[
@@ -449,13 +448,14 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   timeFieldValue: {
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    backgroundColor: '#E9F4FB',
-    color: '#4B7B90',
-    fontSize: 12,
-    fontWeight: '600',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    backgroundColor: '#F1F8FC',
+    color: '#163450',
+    fontSize: 16,
+    fontWeight: '700',
+    textAlign: 'center',
   },
   // 추정 수면시간
   durationCard: {
