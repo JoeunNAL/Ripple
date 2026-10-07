@@ -2,6 +2,7 @@ import { dailyLogApi } from '@/domains/daily-log/api';
 import {
   DB_LOG_DATE_FORMAT,
   DEFAULT_TIME_ZONE,
+  initialSleepTimeState,
 } from '@/domains/daily-log/constants/form';
 import type {
   DailyLogFormValues,
@@ -19,6 +20,8 @@ export function useDailyLogCreation({
   utcWakeTime,
   bedTime,
   wakeTime,
+  setBedTime,
+  setWakeTime,
 }: DailyLogSaveParams) {
   const handleSubmit = () => {
     // 필수값 체크
@@ -32,7 +35,7 @@ export function useDailyLogCreation({
     }
 
     // 수면시간 오류 체크
-    if (sleepDuration < 0) {
+    if (sleepDuration !== null && sleepDuration < 0) {
       Alert.alert('', '수면시간을 다시 선택해주세요.', [
         {
           text: '확인',
@@ -102,5 +105,7 @@ export function useDailyLogCreation({
 
   return {
     handleSubmit,
+    resetBedTime: () => setBedTime({ ...initialSleepTimeState }),
+    resetWakeTime: () => setWakeTime({ ...initialSleepTimeState }),
   };
 }

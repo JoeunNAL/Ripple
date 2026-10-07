@@ -3,6 +3,7 @@ import { ThemedView } from '@/components/themed-view';
 import FormLabel from '@/domains/daily-log/components/form-label';
 import FormSectionHeader from '@/domains/daily-log/components/form-section-header';
 import CompactSleepTimePicker from '@/domains/daily-log/components/sleep-time-picker';
+import SleepTimeResetButton from '@/domains/daily-log/components/sleep-time-reset-button';
 import { formEvaluationCategory } from '@/domains/daily-log/constants/form';
 import { useDailyLogCreation } from '@/domains/daily-log/hooks/use-daily-log-creation';
 import { useDailyLogEditing } from '@/domains/daily-log/hooks/use-daily-log-editing';
@@ -26,7 +27,9 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
     wakeTime,
     setWakeTime,
     completedCount,
+    totalCount,
     sleepDuration,
+    userLocalDate,
     changeRatingScore,
     applyUtcToSleepTime,
     changeDayOption,
@@ -46,9 +49,11 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
     utcWakeTime,
     bedTime,
     wakeTime,
+    setBedTime,
+    setWakeTime,
   };
 
-  const { handleSubmit } = useSubmitHook(
+  const { handleSubmit, resetBedTime, resetWakeTime } = useSubmitHook(
     !isEditMode
       ? hookValues
       : {
@@ -58,8 +63,14 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
         },
   );
 
-  const previewWakeTime = convertUTCTimeToSleepTimePreview(utcWakeTime);
-  const previewBedTime = convertUTCTimeToSleepTimePreview(utcBedTime);
+  const previewWakeTime = convertUTCTimeToSleepTimePreview(
+    utcWakeTime,
+    userLocalDate,
+  );
+  const previewBedTime = convertUTCTimeToSleepTimePreview(
+    utcBedTime,
+    userLocalDate,
+  );
 
   const previewSleepDuration = formatSleepDuration(sleepDuration);
 
@@ -135,8 +146,8 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
             </ThemedText>
           </View>
           <CompactSleepTimePicker
-            hour={bedTime.hour}
-            minute={bedTime.minute}
+            hour={bedTime.hour ?? 0}
+            minute={bedTime.minute ?? 0}
             dayOption={bedTime.dayOption}
             daypart={bedTime.daypart}
             onDayOptionChange={(value: DayOption) =>
@@ -148,6 +159,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
               changeDaypart(setBedTime, value)
             }
           />
+          <SleepTimeResetButton onPress={resetBedTime} />
         </View>
         <View style={styles.timeFieldCard}>
           <View style={styles.timeFieldHeader}>
@@ -158,8 +170,8 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
           </View>
           <CompactSleepTimePicker
             timeOnly
-            hour={wakeTime.hour}
-            minute={wakeTime.minute}
+            hour={wakeTime.hour ?? 0}
+            minute={wakeTime.minute ?? 0}
             dayOption={wakeTime.dayOption}
             daypart={wakeTime.daypart}
             onDayOptionChange={(value: DayOption) => {}}
@@ -169,11 +181,25 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
               changeDaypart(setWakeTime, value)
             }
           />
+
+          <SleepTimeResetButton onPress={resetWakeTime} />
         </View>
-        <ThemedView style={styles.durationCard}>
+        <ThemedView
+          style={[
+            styles.durationCard,
+            typeof previewSleepDuration !== 'string' &&
+              styles.durationCardPrompt,
+          ]}
+        >
           <ThemedText style={styles.durationLabel}>추정 수면시간</ThemedText>
-          <ThemedText style={styles.durationText}>
-            {previewSleepDuration}
+          <ThemedText
+            style={[
+              styles.durationText,
+              typeof previewSleepDuration !== 'string' &&
+                styles.durationPromptText,
+            ]}
+          >
+            {previewSleepDuration ?? '취침·기상 시간을 입력해 주세요.'}
           </ThemedText>
         </ThemedView>
 
@@ -255,7 +281,8 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
       </ThemedView>
 
       <ThemedText style={styles.progressSummary}>
-        {completedCount}/5 항목을 채웠어요. 잠시 멈춰서 오늘을 기록해 보세요.
+        {completedCount}/{totalCount} 항목을 채웠어요. 잠시 멈춰서 오늘을 기록해
+        보세요.
       </ThemedText>
 
       <Pressable
@@ -433,11 +460,18 @@ const styles = StyleSheet.create({
   // 추정 수면시간
   durationCard: {
     marginTop: 6,
+    height: 94,
     borderRadius: 14,
     padding: 14,
     backgroundColor: '#E9F4FB',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
+  },
+  durationCardPrompt: {
+    backgroundColor: '#F4FAFD',
+    borderWidth: 1,
+    borderColor: '#D9EBF3',
   },
   durationLabel: {
     color: '#4B7B90',
@@ -448,6 +482,12 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '700',
     color: '#163450',
+  },
+  durationPromptText: {
+    color: '#718096',
+    fontSize: 14,
+    fontWeight: '500',
+    textAlign: 'center',
   },
   // 진행 요약
   progressSummary: {

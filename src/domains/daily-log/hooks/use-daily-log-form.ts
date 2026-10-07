@@ -56,7 +56,9 @@ export function useDailyLogForm() {
   });
 
   const sleepDuration = calculateSleepDurationMinutes(utcBedTime, utcWakeTime);
+  // TODO: 기상시간,취침시간을 수면시간으로 통합하여 계산한 것을 각각 분리하여 완료 개수 표기
   const completedCount = calculateCompletedCount(ratings, sleepDuration);
+  const totalCount = Object.keys(ratings).length + 2;
 
   const changeRatingScore = (
     key: RatingScoreLabel,
@@ -73,7 +75,6 @@ export function useDailyLogForm() {
     targetDate,
     // userTimezone,
   }: SetSleepTimeParams) => {
-    const userTimezone = DEFAULT_TIME_ZONE;
     // TODO: 라이브러리 타임존 오류로 인한 변경 적용과 userTimezone를 props로 받아서 적용해야함. 현재는 DEFAULT_TIME_ZONE으로 고정
     const timezoneDate = dayjs.utc(recodeValue).utcOffset(540);
 
@@ -106,7 +107,11 @@ export function useDailyLogForm() {
     if (value < 0) value = 11;
     if (value > 11) value = 0;
 
-    setter(prevState => ({ ...prevState, hour: value }));
+    setter(prevState => ({
+      ...prevState,
+      hour: value,
+      minute: prevState.minute ?? 0,
+    }));
   };
 
   // 분 0~55 표기로 변경(단위 : +5분), sleepTimeTickerConfig 변수 참고
@@ -117,7 +122,11 @@ export function useDailyLogForm() {
     if (value < 0) value = sleepTimeTickerConfig.minute;
     if (value > sleepTimeTickerConfig.minute) value = 0;
 
-    setter(prevState => ({ ...prevState, minute: value }));
+    setter(prevState => ({
+      ...prevState,
+      hour: prevState.hour ?? 0,
+      minute: value,
+    }));
   };
 
   const changeDayOption = (
@@ -142,7 +151,9 @@ export function useDailyLogForm() {
     wakeTime,
     setWakeTime,
     completedCount,
+    totalCount,
     sleepDuration,
+    userLocalDate,
     changeRatingScore,
     applyUtcToSleepTime,
     changeHour,

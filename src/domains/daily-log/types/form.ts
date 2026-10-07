@@ -5,6 +5,7 @@ import {
   YESTERDAY_KOREAN_TEXT,
 } from '@/domains/daily-log/constants/form';
 import { RATING_KEYS, TIME_KEYS } from '@/domains/daily-log/utils/type-guards';
+import type { Dispatch, SetStateAction } from 'react';
 
 export type Nullable<T> = T | null;
 
@@ -24,8 +25,8 @@ export type NonRatingFields = Omit<InitialFormRecode, keyof FormRatings>;
 export type BaseSleepTime = Omit<SleepTimeOfDay, 'dayOption'>;
 
 export interface TimeOfDay {
-  hour: number;
-  minute: number;
+  hour: Nullable<number>;
+  minute: Nullable<number>;
 }
 
 export interface SleepTimeOfDay extends TimeOfDay {
@@ -90,11 +91,13 @@ export interface SetSleepTimeParams {
 
 export interface DailyLogSaveParams {
   ratings: { [key in RatingScoreLabel]: number };
-  sleepDuration: number;
-  utcBedTime: string;
-  utcWakeTime: string;
+  sleepDuration: Nullable<number>;
+  utcBedTime: Nullable<string>;
+  utcWakeTime: Nullable<string>;
   bedTime: SleepTimeOfDay;
   wakeTime: SleepTimeOfDay;
+  setBedTime: Dispatch<SetStateAction<SleepTimeOfDay>>;
+  setWakeTime: Dispatch<SetStateAction<SleepTimeOfDay>>;
   changeRatingScore?: (key: RatingScoreLabel, value: Nullable<number>) => void;
   applyUtcToSleepTime?: (params: SetSleepTimeParams) => void;
 }

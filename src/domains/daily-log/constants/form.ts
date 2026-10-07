@@ -30,8 +30,8 @@ export const formEvaluationCategory = [
 
 export const initialSleepTimeState: SleepTimeOfDay = {
   dayOption: YESTERDAY_KOREAN_TEXT,
-  hour: 0,
-  minute: 0,
+  hour: null,
+  minute: null,
   daypart: PM_TEXT,
 };
 

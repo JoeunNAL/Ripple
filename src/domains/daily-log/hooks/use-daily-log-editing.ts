@@ -10,7 +10,6 @@ import type {
   InitialFormRecode,
   UpdateGroup,
 } from '@/domains/daily-log/types/form';
-import { convertSleepTimeToUTCISO } from '@/domains/daily-log/utils';
 import {
   isNonRatingKey,
   isRatingKey,
@@ -24,6 +23,8 @@ export function useDailyLogEditing({
   applyUtcToSleepTime,
   utcBedTime,
   utcWakeTime,
+  setBedTime,
+  setWakeTime,
   changeRatingScore,
 }: DailyLogSaveParams) {
   const { date } = useLocalSearchParams<{ date: string }>();
@@ -39,19 +40,6 @@ export function useDailyLogEditing({
       update: {},
       insert: {},
     };
-
-    const timezone = DEFAULT_TIME_ZONE;
-    const initialUTCBedTime = convertSleepTimeToUTCISO({
-      sleepTime: initialSleepTimeState,
-      userLocalDate,
-      userTimezone: timezone,
-    });
-    const initialUTCWakeTime = convertSleepTimeToUTCISO({
-      sleepTime: initialSleepTimeState,
-      userLocalDate,
-      userTimezone: timezone,
-      timeOnly: true,
-    });
 
     (
       Object.keys(initialRecodeValue.current) as (keyof InitialFormRecode)[]
@@ -75,7 +63,6 @@ export function useDailyLogEditing({
         isNonRatingKey(key) &&
         key === 'utcBedTime' &&
         !!utcBedTime &&
-        initialUTCBedTime !== utcBedTime &&
         utcBedTime !== initialRecodeValue.current.utcBedTime
       ) {
         if (!initialRecodeValue.current[key]) {
@@ -87,7 +74,6 @@ export function useDailyLogEditing({
         isNonRatingKey(key) &&
         key === 'utcWakeTime' &&
         !!utcWakeTime &&
-        initialUTCWakeTime !== utcWakeTime &&
         utcWakeTime !== initialRecodeValue.current.utcWakeTime
       ) {
         if (!initialRecodeValue.current[key]) {
@@ -99,6 +85,34 @@ export function useDailyLogEditing({
     });
 
     dailyLogApi.updateDailyLog(grouping, date!);
+  };
+
+  const resetBedTime = () => {
+    const recodeValue = initialRecodeValue.current.utcBedTime;
+
+    if (recodeValue) {
+      applyUtcToSleepTime?.({
+        type: 'bed',
+        recodeValue,
+        targetDate: userLocalDate,
+      });
+    } else {
+      setBedTime({ ...initialSleepTimeState });
+    }
+  };
+
+  const resetWakeTime = () => {
+    const recodeValue = initialRecodeValue.current.utcWakeTime;
+
+    if (recodeValue) {
+      applyUtcToSleepTime?.({
+        type: 'wake',
+        recodeValue,
+        targetDate: userLocalDate,
+      });
+    } else {
+      setWakeTime({ ...initialSleepTimeState });
+    }
   };
 
   const getLogForEdit = useCallback(
@@ -187,5 +201,7 @@ export function useDailyLogEditing({
 
   return {
     handleSubmit,
+    resetBedTime,
+    resetWakeTime,
   };
 }
