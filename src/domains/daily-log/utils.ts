@@ -47,7 +47,7 @@ export function convertSleepTimeToUTCISO({
 
   const tz = userTimezone || DEFAULT_TIME_ZONE; // 기본값 서울
 
-  const date = userLocalDate ?? dayjs().tz(tz).format('YYYY-MM-DD');
+  const date = userLocalDate ?? dayjs().format('YYYY-MM-DD');
 
   // 초(:00)와 타임존 오프셋(+09:00)까지 완성된 ISO 8601 문자열 생성
   const hour24 = convertTo24Hour(hour, daypart);
@@ -56,7 +56,7 @@ export function convertSleepTimeToUTCISO({
   const isoString = `${date}T${formattedHour}:${formattedMinute}:00+09:00`;
 
   // dayjs 생성자에 직접 전달 후 tz 설정
-  const baseLogDateTime = dayjs(isoString).tz(tz);
+  const baseLogDateTime = dayjs(isoString);
 
   const finalLogDateTime =
     !timeOnly && dayOption === YESTERDAY_KOREAN_TEXT

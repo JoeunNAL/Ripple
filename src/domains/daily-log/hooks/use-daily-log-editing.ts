@@ -32,7 +32,7 @@ export function useDailyLogEditing({
   );
 
   const timezone = DEFAULT_TIME_ZONE;
-  const userLocalDate = date ?? dayjs().tz(timezone).format(DB_LOG_DATE_FORMAT);
+  const userLocalDate = date ?? dayjs().format(DB_LOG_DATE_FORMAT);
 
   const handleSubmit = () => {
     const grouping: UpdateGroup = {
