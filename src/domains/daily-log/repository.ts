@@ -78,59 +78,59 @@ export async function saveDailyLogToLocal(data: DailyLogFormValues) {
     // 생성 시각(created_at)과 수정 시각(updated_at)은 초 단위 Unix Timestamp로 기록
     // 기상시간, 취침시간은 UTC ISO 8601 형식(z 포함)으로 기록
     // 총 수면시간은 분 단위로 환산하여 기록
-    // await db.withTransactionAsync(async () => {
-    for (const metric of metricConfigs) {
-      const key = metric.client_key;
+    await db.withTransactionAsync(async () => {
+      for (const metric of metricConfigs) {
+        const key = metric.client_key;
 
-      if (key !== TOTAL_SLEEP_DURATION_CLIENT_KEY && !data[key]) continue;
+        if (key !== TOTAL_SLEEP_DURATION_CLIENT_KEY && !data[key]) continue;
 
-      const logId = uuid.v4();
-      const metricId = metric.id;
+        const logId = uuid.v4();
+        const metricId = metric.id;
 
-      let valueString: Nullable<string> = null;
-      let valueNumeric: Nullable<number> = null;
+        let valueString: Nullable<string> = null;
+        let valueNumeric: Nullable<number> = null;
 
-      if (key === TOTAL_SLEEP_DURATION_CLIENT_KEY) {
-        if (!data.wakeTime || !data.bedTime) continue;
+        if (key === TOTAL_SLEEP_DURATION_CLIENT_KEY) {
+          if (!data.wakeTime || !data.bedTime) continue;
 
-        const totalSleepDuration = dayjs(data.wakeTime).diff(
-          dayjs(data.bedTime),
-          'minute',
-        );
+          const totalSleepDuration = dayjs(data.wakeTime).diff(
+            dayjs(data.bedTime),
+            'minute',
+          );
 
-        valueNumeric = totalSleepDuration;
-      } else if (metric.value_type === 'string') {
-        if (isTimeKey(key)) {
-          valueString = data[key];
+          valueNumeric = totalSleepDuration;
+        } else if (metric.value_type === 'string') {
+          if (isTimeKey(key)) {
+            valueString = data[key];
+          }
+
+          if (valueString === null) continue;
+        } else if (metric.value_type === 'numeric') {
+          if (isRatingKey(key)) {
+            valueNumeric = data[key];
+          }
+
+          if (valueNumeric === null) continue;
         }
 
-        if (valueString === null) continue;
-      } else if (metric.value_type === 'numeric') {
-        if (isRatingKey(key)) {
-          valueNumeric = data[key];
-        }
+        // console.log('--실행', metric.label, valueNumeric, valueString);
 
-        if (valueNumeric === null) continue;
+        // 입력값 있는 것만 INSERT INTO daily_log 실행
+        await statement!.executeAsync({
+          $id: logId,
+          $created_at: nowInSeconds,
+          $updated_at: nowInSeconds,
+          $metric_id: metricId,
+          $date: data.date,
+          $timezone: data.timeZone,
+          $value_string: valueString,
+          $value_numeric: valueNumeric,
+          $user_id: userId,
+          $device_id: deviceId,
+          $is_synced: isSynced ? 1 : 0, // 규칙 1 반영 (0 또는 1)
+        });
       }
-
-      console.log('--실행', metric.label, valueNumeric, valueString);
-
-      // 입력값 있는 것만 INSERT INTO daily_log 실행
-      await statement!.executeAsync({
-        $id: logId,
-        $created_at: nowInSeconds,
-        $updated_at: nowInSeconds,
-        $metric_id: metricId,
-        $date: data.date,
-        $timezone: data.timeZone,
-        $value_string: valueString,
-        $value_numeric: valueNumeric,
-        $user_id: userId,
-        $device_id: deviceId,
-        $is_synced: isSynced ? 1 : 0, // 규칙 1 반영 (0 또는 1)
-      });
-    }
-    // });
+    });
 
     return true; // 성공 시 true 반환
   } catch (error) {
@@ -351,169 +351,177 @@ export async function updateDailyLogToLocal({
     const nowInSeconds = dayjs().unix();
     const isSynced = false;
 
-    // await db.withTransactionAsync(async () => {
-    // 추가
-    const insertMetrics = Object.keys(
-      group.insert,
-    ) as (keyof typeof group.insert)[];
+    await db.withTransactionAsync(async () => {
+      // 추가
+      const insertMetrics = Object.keys(
+        group.insert,
+      ) as (keyof typeof group.insert)[];
 
-    for (const metric of insertMetrics) {
-      if (metricClientKeyMap.has(metric)) {
-        // 기상시간, 취침시간, 총 수면시간 계산용
-        if (metric === WAKE_TIME_CLIENT_KEY || metric === BED_TIME_CLIENT_KEY) {
-          assignSleepTime(metric, group.insert[metric] as string);
+      for (const metric of insertMetrics) {
+        if (metricClientKeyMap.has(metric)) {
+          // 기상시간, 취침시간, 총 수면시간 계산용
+          if (
+            metric === WAKE_TIME_CLIENT_KEY ||
+            metric === BED_TIME_CLIENT_KEY
+          ) {
+            assignSleepTime(metric, group.insert[metric] as string);
+          }
+
+          // 그 외 항목
+          const logId = uuid.v4();
+          const metricConfig: MetricConfig = metricClientKeyMap.get(metric)!;
+
+          const value = group.insert[metric];
+          const stringValue =
+            metricConfig.value_type === 'string' && typeof value === 'string'
+              ? (value ?? null)
+              : null;
+          const numericValue =
+            metricConfig.value_type === 'numeric' && typeof value === 'number'
+              ? (value ?? null)
+              : null;
+
+          // console.log('추가 항목: ', metric, value, typeof value);
+
+          await insertStatement!.executeAsync({
+            $id: logId,
+            $created_at: nowInSeconds,
+            $updated_at: nowInSeconds,
+            $metric_id: metricConfig.id,
+            $date: date,
+            $timezone: timezone,
+            $value_string: stringValue,
+            $value_numeric: numericValue,
+            $user_id: userId,
+            $device_id: deviceId,
+            $is_synced: isSynced ? 1 : 0,
+          });
+        }
+      }
+
+      // 수정
+      const updateMetrics = Object.keys(
+        group.update,
+      ) as (keyof typeof group.update)[];
+
+      for (const metric of updateMetrics) {
+        if (metricClientKeyMap.has(metric)) {
+          // 기상시간, 취침시간, 총 수면시간 계산용
+          if (
+            metric === WAKE_TIME_CLIENT_KEY ||
+            metric === BED_TIME_CLIENT_KEY
+          ) {
+            assignSleepTime(metric, group.update[metric] as string);
+          }
+
+          // 그 외 항목
+          const metricConfig: MetricConfig = metricClientKeyMap.get(metric)!;
+
+          const value = group.update[metric];
+          const stringValue =
+            metricConfig.value_type === 'string' && typeof value === 'string'
+              ? (value ?? null)
+              : null;
+          const numericValue =
+            metricConfig.value_type === 'numeric' && typeof value === 'number'
+              ? (value ?? null)
+              : null;
+
+          // console.log('업데이트 항목: ', metric, value, typeof value);
+
+          await updateStatement!.executeAsync({
+            $updated_at: nowInSeconds,
+            $timezone: timezone,
+            $value_string: stringValue,
+            $value_numeric: numericValue,
+            $device_id: deviceId,
+            $is_synced: isSynced ? 1 : 0,
+            $date: date,
+            $metric_id: metricConfig.id,
+            $user_id: userId,
+          });
+        }
+      }
+
+      // 변경된 기상시간, 취침시간이 없으면 총 수면시간 계산할 필요 없음
+      if (!newWakeTime && !newBedTime) return;
+
+      // console.log('변경된 취침, 기상시간 있음');
+      
+      // 총 수면시간 추가/수정
+      const selectResult = await selectStatement!.executeAsync<DailyLogTable>({
+        $date: date,
+        $device_id: deviceId,
+        $user_id: userId,
+      });
+
+      const existingLogs = await selectResult.getAllAsync();
+
+      existingLogs.forEach(log => {
+        console.log('수면시간 불러온 log : ', log.metric_id, log);
+
+        const logMetric = metricIdMap[log.metric_id].client_key;
+
+        if (logMetric === BED_TIME_CLIENT_KEY) {
+          baseBedTime = log.value_string;
         }
 
-        // 그 외 항목
-        const logId = uuid.v4();
-        const metricConfig: MetricConfig = metricClientKeyMap.get(metric)!;
-
-        const value = group.insert[metric];
-        const stringValue =
-          metricConfig.value_type === 'string' && typeof value === 'string'
-            ? (value ?? null)
-            : null;
-        const numericValue =
-          metricConfig.value_type === 'numeric' && typeof value === 'number'
-            ? (value ?? null)
-            : null;
-
-        // console.log('추가 항목: ', metric, value, typeof value);
-
-        await insertStatement!.executeAsync({
-          $id: logId,
-          $created_at: nowInSeconds,
-          $updated_at: nowInSeconds,
-          $metric_id: metricConfig.id,
-          $date: date,
-          $timezone: timezone,
-          $value_string: stringValue,
-          $value_numeric: numericValue,
-          $user_id: userId,
-          $device_id: deviceId,
-          $is_synced: isSynced ? 1 : 0,
-        });
-      }
-    }
-
-    // 수정
-    const updateMetrics = Object.keys(
-      group.update,
-    ) as (keyof typeof group.update)[];
-
-    for (const metric of updateMetrics) {
-      if (metricClientKeyMap.has(metric)) {
-        // 기상시간, 취침시간, 총 수면시간 계산용
-        if (metric === WAKE_TIME_CLIENT_KEY || metric === BED_TIME_CLIENT_KEY) {
-          assignSleepTime(metric, group.update[metric] as string);
+        if (logMetric === WAKE_TIME_CLIENT_KEY) {
+          baseWakeTime = log.value_string;
         }
 
-        // 그 외 항목
-        const metricConfig: MetricConfig = metricClientKeyMap.get(metric)!;
+        if (
+          logMetric === TOTAL_SLEEP_DURATION_CLIENT_KEY &&
+          log.value_numeric > 0
+        ) {
+          hasBaseTotalSleepTime = true;
+        }
+      });
 
-        const value = group.update[metric];
-        const stringValue =
-          metricConfig.value_type === 'string' && typeof value === 'string'
-            ? (value ?? null)
-            : null;
-        const numericValue =
-          metricConfig.value_type === 'numeric' && typeof value === 'number'
-            ? (value ?? null)
-            : null;
+      const resolvedWakeTime = newWakeTime ?? baseWakeTime;
+      const resolvedBedTime = newBedTime ?? baseBedTime;
 
-        // console.log('업데이트 항목: ', metric, value, typeof value);
+      if (resolvedWakeTime && resolvedBedTime) {
+        const total = calculateSleepDurationMinutes(
+          resolvedBedTime,
+          resolvedWakeTime,
+        );
 
-        await updateStatement!.executeAsync({
-          $updated_at: nowInSeconds,
-          $timezone: timezone,
-          $value_string: stringValue,
-          $value_numeric: numericValue,
-          $device_id: deviceId,
-          $is_synced: isSynced ? 1 : 0,
-          $date: date,
-          $metric_id: metricConfig.id,
-          $user_id: userId,
-        });
-      }
-    }
+        if (hasBaseTotalSleepTime) {
+          // console.log('수면시간 업데이트 항목: ', total);
 
-    // 변경된 기상시간, 취침시간이 없으면 총 수면시간 계산할 필요 없음
-    if (!newWakeTime && !newBedTime) return true;
+          await updateStatement!.executeAsync({
+            $updated_at: nowInSeconds,
+            $timezone: timezone,
+            $value_string: null,
+            $value_numeric: total,
+            $device_id: deviceId,
+            $is_synced: isSynced ? 1 : 0,
+            $date: date,
+            $metric_id: metricIdMap[5].id,
+            $user_id: userId,
+          });
+        } else {
+          // console.log('수면시간 추가 항목: ', total);
 
-    // 총 수면시간 추가/수정
-    const selectResult = await selectStatement!.executeAsync<DailyLogTable>({
-      $date: date,
-      $device_id: deviceId,
-      $user_id: userId,
-    });
-
-    const existingLogs = await selectResult.getAllAsync();
-
-    existingLogs.forEach(log => {
-      console.log('수면시간 불러온 log : ', log.metric_id, log);
-
-      const logMetric = metricIdMap[log.metric_id].client_key;
-
-      if (logMetric === BED_TIME_CLIENT_KEY) {
-        baseBedTime = log.value_string;
-      }
-
-      if (logMetric === WAKE_TIME_CLIENT_KEY) {
-        baseWakeTime = log.value_string;
-      }
-
-      if (
-        logMetric === TOTAL_SLEEP_DURATION_CLIENT_KEY &&
-        log.value_numeric > 0
-      ) {
-        hasBaseTotalSleepTime = true;
+          await insertStatement!.executeAsync({
+            $id: uuid.v4(),
+            $created_at: nowInSeconds,
+            $updated_at: nowInSeconds,
+            $metric_id: metricIdMap[5].id,
+            $date: date,
+            $timezone: timezone,
+            $value_string: null,
+            $value_numeric: total,
+            $user_id: userId,
+            $device_id: deviceId,
+            $is_synced: isSynced ? 1 : 0,
+          });
+        }
       }
     });
-
-    const resolvedWakeTime = newWakeTime ?? baseWakeTime;
-    const resolvedBedTime = newBedTime ?? baseBedTime;
-
-    if (resolvedWakeTime && resolvedBedTime) {
-      const total = calculateSleepDurationMinutes(
-        resolvedBedTime,
-        resolvedWakeTime,
-      );
-
-      if (hasBaseTotalSleepTime) {
-        // console.log('수면시간 업데이트 항목: ', total);
-
-        await updateStatement!.executeAsync({
-          $updated_at: nowInSeconds,
-          $timezone: timezone,
-          $value_string: null,
-          $value_numeric: total,
-          $device_id: deviceId,
-          $is_synced: isSynced ? 1 : 0,
-          $date: date,
-          $metric_id: metricIdMap[5].id,
-          $user_id: userId,
-        });
-      } else {
-        // console.log('수면시간 추가 항목: ', total);
-
-        await insertStatement!.executeAsync({
-          $id: uuid.v4(),
-          $created_at: nowInSeconds,
-          $updated_at: nowInSeconds,
-          $metric_id: metricIdMap[5].id,
-          $date: date,
-          $timezone: timezone,
-          $value_string: null,
-          $value_numeric: total,
-          $user_id: userId,
-          $device_id: deviceId,
-          $is_synced: isSynced ? 1 : 0,
-        });
-      }
-    }
 
     return true;
-    // });
   } catch (error) {
     console.log('updateDailyLogToLocal 에러', error);
     return false;
