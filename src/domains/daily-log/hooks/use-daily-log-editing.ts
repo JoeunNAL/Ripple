@@ -15,7 +15,7 @@ import {
   isRatingKey,
 } from '@/domains/daily-log/utils/type-guards';
 import dayjs from 'dayjs';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 
 export function useDailyLogEditing({
@@ -27,6 +27,7 @@ export function useDailyLogEditing({
   setWakeTime,
   changeRatingScore,
 }: DailyLogSaveParams) {
+  const router = useRouter();
   const { date } = useLocalSearchParams<{ date: string }>();
   const initialRecodeValue = useRef<InitialFormRecode>(
     structuredClone(initialFormRecode),
@@ -84,7 +85,11 @@ export function useDailyLogEditing({
       }
     });
 
-    dailyLogApi.updateDailyLog(grouping, date!);
+    dailyLogApi.updateDailyLog({
+      data: grouping,
+      date: date,
+      onSuccess: () => router.replace('/'),
+    });
   };
 
   const resetBedTime = () => {

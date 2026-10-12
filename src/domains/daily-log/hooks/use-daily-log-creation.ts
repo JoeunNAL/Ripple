@@ -11,6 +11,7 @@ import type {
 import type { NumericMetricClientKey } from '@/domains/daily-log/types/table';
 import { isDefaultSleepTimeState } from '@/domains/daily-log/utils/form';
 import dayjs from 'dayjs';
+import { useRouter } from 'expo-router';
 import { Alert } from 'react-native';
 
 export function useDailyLogCreation({
@@ -23,6 +24,8 @@ export function useDailyLogCreation({
   setBedTime,
   setWakeTime,
 }: DailyLogSaveParams) {
+  const router = useRouter();
+
   const handleSubmit = () => {
     // 필수값 체크
     if (ratings.mood === 0) {
@@ -100,7 +103,10 @@ export function useDailyLogCreation({
       }
     });
 
-    dailyLogApi.saveDailyLog(options);
+    dailyLogApi.saveDailyLog({
+      data: options,
+      onSuccess: () => router.replace('/'),
+    });
   };
 
   return {

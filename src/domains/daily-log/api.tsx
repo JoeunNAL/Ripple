@@ -12,7 +12,13 @@ import {
 import { Alert } from 'react-native';
 
 /* POST /api/v1/logs */
-async function saveDailyLog(data: DailyLogFormValues) {
+async function saveDailyLog({
+  data,
+  onSuccess,
+}: {
+  data: DailyLogFormValues;
+  onSuccess?: () => void;
+}) {
   try {
     // 필수값 : date, mood, deviceId, version, timezone
     const success = await saveDailyLogToLocal(data);
@@ -21,7 +27,7 @@ async function saveDailyLog(data: DailyLogFormValues) {
       Alert.alert('저장 완료', '오늘 기록이 안전하게 저장되었습니다.', [
         {
           text: '확인',
-          // onPress: () => router.replace('/'),
+          onPress: onSuccess,
         },
       ]);
     } else {
@@ -75,7 +81,15 @@ async function loadTodayDailyLog(date: string) {
 }
 
 /* PATCH /api/v1/logs */
-async function updateDailyLog(data: UpdateGroup, date: string) {
+async function updateDailyLog({
+  data,
+  date,
+  onSuccess,
+}: {
+  data: UpdateGroup;
+  date: string;
+  onSuccess?: () => void;
+}) {
   try {
     const success = await updateDailyLogToLocal({
       group: data,
@@ -87,8 +101,7 @@ async function updateDailyLog(data: UpdateGroup, date: string) {
       Alert.alert('수정 완료', '오늘 기록이 수정되었습니다.', [
         {
           text: '확인',
-          // TODO: 이전 화면으로 리다이렉트
-          // onPress: () => router.replace('/'),
+          onPress: onSuccess,
         },
       ]);
     } else {
