@@ -21,7 +21,7 @@ export interface DateRangeNavButtonProps {
 
 export interface SleepPatternBarData {
   day: string;
-  sleep: Nullable<number>;
+  sleep: number;
 }
 
 export interface SleepPatternBarChartProps {
