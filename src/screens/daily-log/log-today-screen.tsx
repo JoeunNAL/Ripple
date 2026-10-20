@@ -1,6 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-// import { Text } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import Colors from '@/constants/theme';
@@ -9,6 +8,7 @@ import { TodayProgressBadge } from '@/domains/daily-log/components/today-progres
 import { TodayProgressFooter } from '@/domains/daily-log/components/today-progress/today-progress-footer';
 import { DB_LOG_DATE_FORMAT } from '@/domains/daily-log/constants/form';
 import { useDailyProgress } from '@/domains/daily-log/hooks/use-daily-progress';
+import { exportDatabase } from '@/utils/export-database';
 import dayjs from 'dayjs';
 // import { exportDatabase } from '@/utils/export-database';
 // import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -54,7 +54,8 @@ export default function LogTodayScreen() {
                     pathname: '/recode/[date]/edit',
                     params: { date: dayjs().format(DB_LOG_DATE_FORMAT) },
                   })
-                : router.push('/recode/new')
+                :
+              router.push('/recode/new')
             }
           >
             <ThemedText type="subtitle" style={styles.recordButtonText}>
@@ -82,11 +83,11 @@ export default function LogTodayScreen() {
         <TodayProgressFooter />
 
         {/* 개발용 파일 추출 임시 버튼 */}
-        {/* <View>
+        <View>
           <Pressable onPress={exportDatabase}>
             <Text>💾 컴퓨터로 DB 파일 보내기</Text>
           </Pressable>
-        </View> */}
+        </View>
       </View>
     </ScrollView>
   );
