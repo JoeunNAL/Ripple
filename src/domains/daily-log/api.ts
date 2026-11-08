@@ -9,6 +9,10 @@ import {
   DailyLogFormValues,
   UpdateGroup,
 } from '@/domains/daily-log/types/form';
+import {
+  logDailyRecordEdit,
+  logDailyRecordSave,
+} from '@/utils/firebase-analytics';
 import { Alert } from 'react-native';
 
 /* POST /api/v1/logs */
@@ -24,6 +28,7 @@ async function saveDailyLog({
     const success = await saveDailyLogToLocal(data);
 
     if (success) {
+      void logDailyRecordSave();
       Alert.alert('저장 완료', '오늘 기록이 안전하게 저장되었습니다.', [
         {
           text: '확인',
@@ -98,6 +103,7 @@ async function updateDailyLog({
     });
 
     if (success) {
+      void logDailyRecordEdit();
       Alert.alert('수정 완료', '오늘 기록이 수정되었습니다.', [
         {
           text: '확인',
