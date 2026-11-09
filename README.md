@@ -48,3 +48,44 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Firebase Analytics
+
+익명 이용 통계를 수집하여 다국어 지원 등 향후 개발 기획의 판단 자료로 활용합니다.
+
+### 커스텀 이벤트
+
+| 이벤트 | 기록 시점 | 파라미터 |
+|---|---|---|
+| `app_connection` | 루트 레이아웃 시작 시 1회 | 접속 시각, 물리 화면 크기(px), OS 및 버전, 기기 언어, 로케일 국가 코드(가능한 경우), 시간대 |
+| `screen_view` | 화면 진입 시 | 라우트 패턴만 기록 (예: `/edit/[date]`) |
+| `daily_record_save` | 저장 기능 사용 시 | 없음 |
+| `daily_record_edit` | 수정 기능 사용 시 | 없음 |
+
+### 수집 범위
+- **자동 수집(Firebase):** 앱 설치 식별자, 기기·앱 버전, IP 기반 대략적 국가/지역
+- **수집하지 않음:** 하루 기록 데이터(기기 내 SQLite에만 저장), 계정 정보, GPS 위치(위치 권한 미요청)
+- 국가 코드는 기기 로케일 기준이며, 이벤트는 사용자 계정·기록 데이터와 연결되지 않습니다.
+
+### 규칙
+- 기존 React Native Firebase app·analytics 플러그인으로 구성하며, 네이티브 설정 변경 후 앱을 다시 빌드합니다.
+- 하루 기록 데이터, 날짜, ID는 이벤트 이름과 파라미터에 넣지 않습니다.
+<!-- - `setUserId`와 사용자 속성(user property)은 사용하지 않습니다.  -->
+- 스토어 선언 기준: Analytics 목적, 사용자와 연결되지 않음, 추적(ATT) 미사용.
+- 이벤트 변경 시 이 문서, 개인정보 처리방침, App Privacy, Data safety를 함께 갱신합니다.
+- 광고 ID 수집은 비활성화를 유지하고, EU/EEA/영국 배포 시 동의 요건을 검토합니다.
+
+### DebugView로 이벤트 확인
+
+개발 빌드(`expo-dev-client`)에서 Firebase 콘솔 DebugView로 이벤트를 실시간 확인합니다. Expo Go는 사용할 수 없습니다.
+
+**사용 순서**
+
+1. 앱 실행 및 개발 서버 시작
+   - 최초 또는 네이티브 설정 변경 시: `npx expo prebuild --clean` → `npx expo run:ios` / `run:android`
+   - 그 외 (앱이 이미 설치된 경우): `npx expo start --dev-client`
+   <!-- xcode 27 버전(device hub)일 때, 적용 : npx expo run:ios --device "iPhone 18 Pro" -->
+2. 서버가 켜진 상태에서 새 터미널을 열고 디버그 모드로 앱 재실행: `npm run debugview:ios` / `npm run debugview:android`
+   - 디버그 모드는 앱이 켜져 있는 동안만 유지됩니다. 앱을 완전히 종료했다가 다시 켰다면 `debugview:ios`(`package.json`에 정의됨)를 다시 실행합니다.
+   <!-- 적용이 안된다면 서버 종료 후 "npx expo start --dev-client" 실행으로 재시도 -->
+3. 앱에서 이벤트 발생 후 Firebase 콘솔 → Analytics → DebugView에서 기기 선택

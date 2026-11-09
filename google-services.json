@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "211812562704",
+    "project_id": "mind-log-df1bd",
+    "storage_bucket": "mind-log-df1bd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:211812562704:android:1dc938b22cc1781aa59795",
+        "android_client_info": {
+          "package_name": "com.joeun.mindlog"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAyLFA15aRXkgjOIek0gTPc-N25Y2tV50k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
