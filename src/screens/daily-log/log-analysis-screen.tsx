@@ -13,9 +13,7 @@ import {
   CARD_HORIZONTAL_PADDING_PX,
   PAGE_PADDING_PX,
 } from '@/domains/daily-log/constants/analysis';
-import {
-  DB_LOG_DATE_FORMAT,
-} from '@/domains/daily-log/constants/form';
+import { DB_LOG_DATE_FORMAT } from '@/domains/daily-log/constants/form';
 import { useAnalysisRecode } from '@/domains/daily-log/hooks/use-analysis-recode';
 import { getKoreanDayOfWeek, getWeeklyStartDate } from '@/utils/date';
 import dayjs from 'dayjs';
@@ -45,6 +43,7 @@ export default function LogAnalysisScreen() {
   const { date } = useLocalSearchParams<{ date?: string }>();
   const {
     analysis,
+    isAnalysisLoading,
     selectedEndDate,
     moveWeek,
     selectedLineChartKeys,
@@ -70,8 +69,6 @@ export default function LogAnalysisScreen() {
     [analysis?.chart.sleep, selectedEndDate],
   );
 
-  if (!analysis) return <LoadingScreen />;
-
   const formatDateRange = (date: string) => {
     return dayjs(date).format('M월 D일');
   };
@@ -81,8 +78,11 @@ export default function LogAnalysisScreen() {
       <View style={styles.stickyDateArea}>
         <AnalysisCard marginBottom={3} style={styles.carouselWrapper}>
           <DateCarousel
-            start={formatDateRange(analysis.start_date)}
-            end={formatDateRange(analysis.end_date)}
+            start={formatDateRange(
+              analysis?.start_date ??
+                getWeeklyStartDate(selectedEndDate, DB_LOG_DATE_FORMAT),
+            )}
+            end={formatDateRange(analysis?.end_date ?? selectedEndDate)}
             prevButton={{
               label: '‹',
               onPress: () => moveWeek('prev'),
@@ -113,12 +113,13 @@ export default function LogAnalysisScreen() {
             description={'나의 수면 시간과 항목 사이의 연관성을 확인해보세요.'}
           />
           <SummaryBody
-            averageSleep={analysis.summary.sleep_avg}
+            averageSleep={analysis?.summary.sleep_avg ?? null}
             metrics={{
-              mood: analysis.summary.metrics_avg.mood,
-              sleepQuality: analysis.summary.metrics_avg.sleep_quality,
-              control: analysis.summary.metrics_avg.control,
-              goalSatisfaction: analysis.summary.metrics_avg.goal_satisfaction,
+              mood: analysis?.summary.metrics_avg.mood ?? null,
+              sleepQuality: analysis?.summary.metrics_avg.sleep_quality ?? null,
+              control: analysis?.summary.metrics_avg.control ?? null,
+              goalSatisfaction:
+                analysis?.summary.metrics_avg.goal_satisfaction ?? null,
             }}
           />
         </AnalysisCard>
@@ -129,10 +130,12 @@ export default function LogAnalysisScreen() {
             description={'지난 7일간의 수면 시간 변화를 나타냅니다.'}
           />
           <View style={styles.chartArea}>
-            <SleepPatternBarChart
-              width={chartWidth}
-              data={formattedBarChartData}
-            />
+            {analysis && (
+              <SleepPatternBarChart
+                width={chartWidth}
+                data={formattedBarChartData}
+              />
+            )}
           </View>
         </AnalysisCard>
 
@@ -147,18 +150,21 @@ export default function LogAnalysisScreen() {
             onToggleAll={toggleAllLineChartMetrics}
           />
           <View style={styles.lineChartArea}>
-            <LikertLineChart
-              data={analysis.chart.mood.map((_, index) => ({
-                month: getKoreanDayOfWeek(analysis.start_date, index),
-                sleep: analysis.chart.sleep[index] ?? 0,
-                mood: analysis.chart.mood[index] ?? 0,
-                sleepQuality: analysis.chart.sleep_quality[index] ?? 0,
-                control: analysis.chart.control[index] ?? 0,
-                goalSatisfaction: analysis.chart.goal_satisfaction[index] ?? 0,
-              }))}
-              width={chartWidth}
-              selectedKeys={selectedLineChartKeys}
-            />
+            {analysis && (
+              <LikertLineChart
+                data={analysis.chart.mood.map((_, index) => ({
+                  month: getKoreanDayOfWeek(analysis.start_date, index),
+                  sleep: analysis.chart.sleep[index] ?? 0,
+                  mood: analysis.chart.mood[index] ?? 0,
+                  sleepQuality: analysis.chart.sleep_quality[index] ?? 0,
+                  control: analysis.chart.control[index] ?? 0,
+                  goalSatisfaction:
+                    analysis.chart.goal_satisfaction[index] ?? 0,
+                }))}
+                width={chartWidth}
+                selectedKeys={selectedLineChartKeys}
+              />
+            )}
           </View>
         </AnalysisCard>
 
@@ -170,18 +176,23 @@ export default function LogAnalysisScreen() {
               marginBottom={0}
             />
             <ThemedText type="subtitle" style={styles.heatmapPercent}>
-              {analysis.summary.record_completion_percent}%
+              {analysis ? `${analysis.summary.record_completion_percent}` : ''}%
             </ThemedText>
           </View>
           <HeatmapDayGrid
-            items={analysis.heatmap}
-            totalActiveMetrics={analysis.total_active_metrics}
+            items={analysis?.heatmap ?? []}
+            totalActiveMetrics={analysis?.total_active_metrics ?? 0}
             heatColors={heatColors}
             onEdit={date => router.push(`/recode/${date}/edit`)}
           />
-          <MonthlyRecordStatus records={analysis.summary.monthly_record} />
+          <MonthlyRecordStatus
+            records={analysis?.summary.monthly_record ?? []}
+          />
         </AnalysisCard>
       </ScrollView>
+
+      {/* 응답 실패시 Dimmed 처리 */}
+      {isAnalysisLoading && <LoadingScreen overlay />}
     </View>
   );
 }

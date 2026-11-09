@@ -14,20 +14,36 @@ export interface UseAnalysisRecodeProps {
 export function useAnalysisRecode({ endDate }: UseAnalysisRecodeProps) {
   const [selectedEndDate, setSelectedEndDate] = useState(endDate);
   const [analysis, setAnalysis] = useState<LogAnalysisResponse | null>(null);
+  const [isAnalysisLoading, setIsAnalysisLoading] = useState(false);
   const [selectedLineChartKeys, setSelectedLineChartKeys] = useState<string[]>(
     LINE_CHART_LEGENDS.map(el => el.key),
   );
 
   useFocusEffect(
     useCallback(() => {
-      let isActive = true;
+      let isActive = true; // 화면이 포커싱 될 때만 데이터를 불러오도록 설정하는 플래그(오래된 응답값으로 덮어씌우지 않게)
 
       const startDate = getWeeklyStartDate(selectedEndDate, DB_LOG_DATE_FORMAT);
+      setIsAnalysisLoading(false);
 
       dailyLogApi
         .loadAnalysisRecode(startDate, selectedEndDate)
         .then(result => {
-          if (isActive && result) setAnalysis(result);
+          if (!isActive) return;
+
+          if (!result) {
+            setIsAnalysisLoading(true);
+            return;
+          }
+
+          setAnalysis(result);
+          setIsAnalysisLoading(false);
+        })
+        .catch(error => {
+          if (!isActive) return;
+
+          console.error('loadAnalysisRecode 호출 실패', error);
+          setIsAnalysisLoading(true);
         });
 
       return () => {
@@ -65,6 +81,7 @@ export function useAnalysisRecode({ endDate }: UseAnalysisRecodeProps) {
 
   return {
     analysis,
+    isAnalysisLoading,
     selectedEndDate,
     moveWeek,
     selectedLineChartKeys,

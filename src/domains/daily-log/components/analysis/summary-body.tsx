@@ -66,7 +66,7 @@ export default function SummaryBody({
             )}
             <ThemedText style={styles.summaryAverageTime}>
               {averageSleep === null
-                ? '기록 없음'
+                ? '수면 기록 필요'
                 : formatMinutesToKoreanTime(averageSleep)}
             </ThemedText>
           </View>
