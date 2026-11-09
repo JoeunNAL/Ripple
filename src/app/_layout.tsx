@@ -5,8 +5,8 @@ import {
   initializeDatabase,
 } from '@/database/initialize-database';
 import { useUserInit } from '@/domains/user/hooks/use-user-Init';
-// import { useAppConnectionTracking } from '@/hooks/use-app-connection-tracking';
 import { useColorScheme } from '@/hooks/use-color-scheme.web';
+import { useScreenResolutionTracking } from '@/hooks/use-screen-resolution-tracking';
 import { useScreenTracking } from '@/hooks/use-screen-tracking';
 import dayjs from '@/libs/dayjs';
 import { Stack, usePathname, useRouter } from 'expo-router';
@@ -26,7 +26,7 @@ import 'react-native-reanimated';
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
-  // useAppConnectionTracking();
+  useScreenResolutionTracking();
 
   return (
     <SafeAreaProvider>

@@ -2,6 +2,7 @@ import {
   getAnalytics,
   logEvent,
   logScreenView as logFirebaseScreenView,
+  setUserProperty,
 } from '@react-native-firebase/analytics';
 import { Platform } from 'react-native';
 
@@ -9,6 +10,7 @@ export const ANALYTICS_EVENTS = {
   APP_CONNECTION: 'app_connection',
   DAILY_RECORD_SAVE: 'daily_record_save',
   DAILY_RECORD_EDIT: 'daily_record_edit',
+  SCREEN_RESOLUTION: 'screen_resolution',
 } as const;
 
 type AnalyticsEventName =
@@ -35,6 +37,12 @@ export function logAnalyticsEvent(
 ) {
   return runAnalytics(eventName, () =>
     logEvent(getAnalytics(), eventName, params),
+  );
+}
+
+export function setAnalyticsUserProperty(name: string, value: string) {
+  return runAnalytics(`user property "${name}"`, () =>
+    setUserProperty(getAnalytics(), name, value),
   );
 }
 
