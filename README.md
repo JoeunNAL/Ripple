@@ -1,3 +1,10 @@
+# Development Environment
+
+- Node.js: 24.16.0
+- npm: 11.13.0
+<!-- - React Native: 0.81.5 -->
+- Expo SDK: 58
+
 # Welcome to your Expo app 👋
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
@@ -63,11 +70,13 @@ Join our community of developers creating universal apps.
 | `daily_record_edit` | 수정 기능 사용 시 | 없음 |
 
 ### 수집 범위
+
 - **자동 수집(Firebase):** 앱 설치 식별자, 기기·앱 버전, IP 기반 대략적 국가/지역
 - **수집하지 않음:** 하루 기록 데이터(기기 내 SQLite에만 저장), 계정 정보, GPS 위치(위치 권한 미요청)
 - 국가 코드는 기기 로케일 기준이며, 이벤트는 사용자 계정·기록 데이터와 연결되지 않습니다.
 
 ### 규칙
+
 - 기존 React Native Firebase app·analytics 플러그인으로 구성하며, 네이티브 설정 변경 후 앱을 다시 빌드합니다.
 - 하루 기록 데이터, 날짜, ID는 이벤트 이름과 파라미터에 넣지 않습니다.
 <!-- - `setUserId`와 사용자 속성(user property)은 사용하지 않습니다.  -->
@@ -89,3 +98,27 @@ Join our community of developers creating universal apps.
    - 디버그 모드는 앱이 켜져 있는 동안만 유지됩니다. 앱을 완전히 종료했다가 다시 켰다면 `debugview:ios`(`package.json`에 정의됨)를 다시 실행합니다.
    <!-- 적용이 안된다면 서버 종료 후 "npx expo start --dev-client" 실행으로 재시도 -->
 3. 앱에서 이벤트 발생 후 Firebase 콘솔 → Analytics → DebugView에서 기기 선택
+
+## Firebase Crashlytics
+
+앱이 죽지 않는 오류(비치명 오류)는 `src/utils/firebase-crashlytics.ts`의 `recordNonFatalError`로 기록합니다.
+
+```ts
+   recordNonFatalError(error, 'user.load', 'database');
+```
+
+### 인자 규칙
+
+| 인자 | 규칙 |
+|---|---|
+| `error` | `catch`에서 받은 원래 오류를 그대로 전달합니다. |
+| `operation` | 기능 영역은 `CRASHLYTICS_OPERATIONS`의 상수를 사용하고, 점(`.`) 뒤 동작은 문자열로 직접 작성합니다. 최종 값은 `{영역}.{동작}` 형식입니다. |
+| `stage` | `CRASHLYTICS_STAGES`에 정의된 상수를 사용합니다. 오류가 발생한 계층을 표시합니다. |
+
+### 보고 기준 및 개인정보
+
+- DB 초기화/열기/읽기/쓰기 실패, 핵심 기능의 예상 밖 실패처럼 조치가 필요한 오류만 기록합니다.
+- 사용자 취소, 4xx 응답, 오프라인·일시적 네트워크 오류·타임아웃은 기록하지 않습니다. 5xx 응답은 기록합니다.
+<!-- - 같은 오류를 여러 계층에서 중복 보고하지 않습니다. 오류를 처리하고 의미 있는 작업 문맥을 아는 경계에서 한 번 기록합니다. 오류를 상위로 다시 던질 때는 하위 계층에서 보고하지 않습니다. -->
+- `operation`과 `stage`에는 고정된 식별자만 넣습니다. 일기 내용, 날짜, 사용자/기기 ID, 입력값, 인증 정보 등 개인 데이터나 동적 값은 넣지 않습니다.
+- 웹에서는 보고를 건너뜁니다. 네이티브 설정을 변경하면 앱을 다시 빌드해야 합니다.

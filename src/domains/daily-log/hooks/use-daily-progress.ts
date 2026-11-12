@@ -3,6 +3,11 @@ import { todayProgressConfig } from '@/domains/daily-log/constants/today-progres
 import { getTodayLocalLogs } from '@/domains/daily-log/repository';
 import type { MetricProgressState } from '@/domains/daily-log/types/today-process';
 import { getDeviceId } from '@/utils/auth';
+import {
+  CRASHLYTICS_OPERATIONS,
+  CRASHLYTICS_STAGES,
+  recordNonFatalError,
+} from '@/utils/firebase-crashlytics';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
@@ -46,6 +51,11 @@ export function useDailyProgress() {
         });
       }
     } catch (error) {
+      recordNonFatalError(
+        error,
+        `${CRASHLYTICS_OPERATIONS.DAILY_LOG}.load-today`,
+        CRASHLYTICS_STAGES.HOOK,
+      );
       console.log('getTodayLog 오류', error);
     }
   }, []);

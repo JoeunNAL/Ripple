@@ -58,7 +58,8 @@
             "useFrameworks": "dynamic"
           }
         }
-      ]
+      ],
+      "@react-native-firebase/crashlytics"
     ],
     "experiments": {
       "typedRoutes": true,

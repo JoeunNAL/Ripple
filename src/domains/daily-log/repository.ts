@@ -41,6 +41,11 @@ import {
 import { NullableSQLiteStatement } from '@/domains/user/types/table';
 import { getDeviceId, getUserId } from '@/utils/auth';
 import { getNextDay } from '@/utils/date';
+import {
+  CRASHLYTICS_OPERATIONS,
+  CRASHLYTICS_STAGES,
+  recordNonFatalError,
+} from '@/utils/firebase-crashlytics';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
 import uuid from 'react-native-uuid';
@@ -56,11 +61,11 @@ function calculateAverage(values: Nullable<number>[]): Nullable<number> {
 }
 
 export async function saveDailyLogToLocal(data: DailyLogFormValues) {
-  const db = await getDB();
-
   let statement: NullableSQLiteStatement = null;
 
   try {
+    const db = await getDB();
+
     statement = await db.prepareAsync(
       `INSERT INTO daily_log (
         id, created_at, updated_at, metric_id, date, timezone, value_string, value_numeric, user_id, device_id, is_synced
@@ -134,6 +139,11 @@ export async function saveDailyLogToLocal(data: DailyLogFormValues) {
 
     return true; // 성공 시 true 반환
   } catch (error) {
+    recordNonFatalError(
+      error,
+      `${CRASHLYTICS_OPERATIONS.DAILY_LOG}.save`,
+      CRASHLYTICS_STAGES.REPOSITORY,
+    );
     console.log('saveDailyLogToLocal 에러', error);
 
     return false; // 실패 시 false 반환
@@ -149,11 +159,11 @@ export async function getTodayLocalLogs({
   deviceId: string;
   timezone: string;
 }) {
-  const db = await getDB();
-
   let dailyStatement: NullableSQLiteStatement = null;
 
   try {
+    const db = await getDB();
+
     dailyStatement = await db.prepareAsync(
       `SELECT * FROM daily_log WHERE date = $date AND device_id = $device_id`,
     );
@@ -188,6 +198,11 @@ export async function getTodayLocalLogs({
       items: formattedLogs,
     };
   } catch (error) {
+    recordNonFatalError(
+      error,
+      `${CRASHLYTICS_OPERATIONS.DAILY_LOG}.load-today`,
+      CRASHLYTICS_STAGES.REPOSITORY,
+    );
     console.error('getTodayLocalLogs 오류', error);
   } finally {
     await dailyStatement?.finalizeAsync();
@@ -199,11 +214,11 @@ export async function loadLocalDailyLogsForDateRange({
   endDate,
   timezone = DEFAULT_TIME_ZONE,
 }: DailyLogRangeQueryParams) {
-  const db = await getDB();
-
   let statement: NullableSQLiteStatement = null;
-
+  
   try {
+    const db = await getDB();
+
     statement = await db.prepareAsync(
       `SELECT * FROM daily_log WHERE date = $date AND device_id = $device_id AND user_id = $user_id`,
     );
@@ -276,6 +291,17 @@ export async function loadLocalDailyLogsForDateRange({
     };
   } catch (error) {
     console.log('loadLocalDailyLogsForDateRange 함수 오류', error);
+    recordNonFatalError(
+      error,
+      `${CRASHLYTICS_OPERATIONS.DAILY_LOG}.load`,
+      CRASHLYTICS_STAGES.REPOSITORY,
+      {
+        startDate,
+        endDate: endDate ?? '',
+      },
+    );
+
+    throw error;
   } finally {
     await statement?.finalizeAsync();
   }
@@ -290,8 +316,6 @@ export async function updateDailyLogToLocal({
   date: string;
   timezone: string;
 }) {
-  const db = await getDB();
-
   let selectStatement: NullableSQLiteStatement = null;
   let updateStatement: NullableSQLiteStatement = null;
   let insertStatement: NullableSQLiteStatement = null;
@@ -313,10 +337,9 @@ export async function updateDailyLogToLocal({
     }
   };
 
-  console.log('-- group.update', group.update);
-  console.log('-- group.insert', group.insert);
-
   try {
+    const db = await getDB();
+
     updateStatement = await db.prepareAsync(`
       UPDATE daily_log
       SET
@@ -447,7 +470,7 @@ export async function updateDailyLogToLocal({
       if (!newWakeTime && !newBedTime) return;
 
       // console.log('변경된 취침, 기상시간 있음');
-      
+
       // 총 수면시간 추가/수정
       const selectResult = await selectStatement!.executeAsync<DailyLogTable>({
         $date: date,
@@ -458,8 +481,6 @@ export async function updateDailyLogToLocal({
       const existingLogs = await selectResult.getAllAsync();
 
       existingLogs.forEach(log => {
-        console.log('수면시간 불러온 log : ', log.metric_id, log);
-
         const logMetric = metricIdMap[log.metric_id].client_key;
 
         if (logMetric === BED_TIME_CLIENT_KEY) {
@@ -523,7 +544,13 @@ export async function updateDailyLogToLocal({
 
     return true;
   } catch (error) {
+    recordNonFatalError(
+      error,
+      `${CRASHLYTICS_OPERATIONS.DAILY_LOG}.update`,
+      CRASHLYTICS_STAGES.REPOSITORY,
+    );
     console.log('updateDailyLogToLocal 에러', error);
+
     return false;
   } finally {
     await updateStatement?.finalizeAsync();
@@ -537,13 +564,13 @@ export async function loadLocalAnalysisData({
   endDate,
   timezone = DEFAULT_TIME_ZONE,
 }: DailyLogAnalysisQueryParams) {
-  const db = await getDB();
-
   let selectStatement: NullableSQLiteStatement = null;
   let metricStatement: NullableSQLiteStatement = null;
   let monthlyStatement: NullableSQLiteStatement = null;
-
+  
   try {
+    const db = await getDB();
+
     selectStatement = await db.prepareAsync(`
       SELECT dl.*, m.id AS metric_id, m.name AS metric_name
         FROM daily_log dl
@@ -716,6 +743,17 @@ export async function loadLocalAnalysisData({
     };
   } catch (error) {
     console.log('loadLocalAnalysisData 함수 오류', error);
+    recordNonFatalError(
+      error,
+      `${CRASHLYTICS_OPERATIONS.DAILY_LOG}.load-analysis`,
+      CRASHLYTICS_STAGES.REPOSITORY,
+      {
+        startDate,
+        endDate: endDate ?? '',
+      },
+    );
+
+    throw error;
   } finally {
     await selectStatement?.finalizeAsync();
     await metricStatement?.finalizeAsync();

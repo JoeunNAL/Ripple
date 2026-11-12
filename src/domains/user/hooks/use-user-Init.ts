@@ -1,6 +1,7 @@
 import keys from '@/constants/key';
 import { createNewUser, searchLocalUser } from '@/domains/user/repository';
 import { getDeviceId, setNewDeviceId } from '@/utils/auth';
+import { logBreadcrumb, recordNonFatalError } from '@/utils/firebase-crashlytics';
 import secureStorage from '@/utils/secure-storage';
 import * as Device from 'expo-device';
 import { useEffect, useState } from 'react';
@@ -27,7 +28,9 @@ export function useUserInit() {
         }
 
         // user 체크
+        logBreadcrumb('user-init: search start');
         const user = await searchLocalUser(deviceId);
+        logBreadcrumb(`user-init: search done found=${!!user}`);
 
         // user 정보 보안을 위해 secure-storage에 저장
         if (!!user) {
@@ -37,6 +40,7 @@ export function useUserInit() {
           const deviceModel = Device.modelName || '';
           const osVersion = `${Device.osName || ''} ${Device.osVersion || ''}`;
 
+          logBreadcrumb('user-init: create start');
           const newUser = await createNewUser({
             deviceId,
             version: 1,
@@ -52,6 +56,8 @@ export function useUserInit() {
 
         setIsReady(true);
       } catch (error) {
+        recordNonFatalError(error, 'user.init', 'hook');
+
         setIsReady(false);
         setInitError(true);
         console.error('로컬 사용자 조회 실패:', error);

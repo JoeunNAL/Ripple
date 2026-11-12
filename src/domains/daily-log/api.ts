@@ -13,6 +13,11 @@ import {
   logDailyRecordEdit,
   logDailyRecordSave,
 } from '@/utils/firebase-analytics';
+import {
+  CRASHLYTICS_OPERATIONS,
+  CRASHLYTICS_STAGES,
+  recordNonFatalError,
+} from '@/utils/firebase-crashlytics';
 import { Alert } from 'react-native';
 
 /* POST /api/v1/logs */
@@ -81,6 +86,11 @@ async function loadTodayDailyLog(date: string) {
     return result.daily_logs[0];
   } catch (error) {
     // TODO: 서버 연결시 로컬 vs 서버 문제인지 확인 필요
+    recordNonFatalError(
+      error,
+      `${CRASHLYTICS_OPERATIONS.DAILY_LOG}.load-today`,
+      CRASHLYTICS_STAGES.API,
+    );
     console.log('loadTodayDailyLog 에러', error);
   }
 }
@@ -144,6 +154,11 @@ async function loadAnalysisRecode(startDate: string, endDate: string) {
 
     return result;
   } catch (error) {
+    recordNonFatalError(
+      error,
+      `${CRASHLYTICS_OPERATIONS.DAILY_LOG}.load-analysis`,
+      CRASHLYTICS_STAGES.API,
+    );
     console.log('loadAnalysisRecode 에러', error);
   }
 }

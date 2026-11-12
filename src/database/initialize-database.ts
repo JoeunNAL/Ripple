@@ -1,4 +1,9 @@
 import { insertQueries } from '@/database/metric-table';
+import {
+  CRASHLYTICS_OPERATIONS,
+  CRASHLYTICS_STAGES,
+  recordNonFatalError,
+} from '@/utils/firebase-crashlytics';
 import * as SQLite from 'expo-sqlite';
 import { type SQLiteDatabase } from 'expo-sqlite';
 
@@ -98,6 +103,11 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
 
     // console.log('데이터베이스 초기화 완료...', db);
   } catch (error) {
+    recordNonFatalError(
+      error,
+      `${CRASHLYTICS_OPERATIONS.DATABASE}.initialize`,
+      CRASHLYTICS_STAGES.DATABASE,
+    );
     console.error('Failed to initialize database:', error);
     throw error;
   }
@@ -106,10 +116,35 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
 export async function getDB() {
   // 실행 후 최초 1회만 DB 연결을 실행하기 위함
   if (!sqliteDbInstance) {
-    sqliteDbInstance = await SQLite.openDatabaseAsync(databaseName);
+    let db: SQLite.SQLiteDatabase | null = null;
 
-    await sqliteDbInstance.execAsync('PRAGMA journal_mode = WAL');
-    await sqliteDbInstance.execAsync('PRAGMA foreign_keys = ON');
+    try {
+      db = await SQLite.openDatabaseAsync(databaseName);
+
+      await db.execAsync('PRAGMA journal_mode = WAL');
+      await db.execAsync('PRAGMA foreign_keys = ON');
+
+      // PRAGMA 설정 성공 후, 데이터베이스 초기화 수행
+      sqliteDbInstance = db;
+    } catch (error) {
+      if (db) {
+        try {
+          await db.closeSync();
+        } catch (closeError) {
+          console.error(
+            'Failed to close database after initialization error:',
+            closeError,
+          );
+        }
+      }
+
+      recordNonFatalError(
+        error,
+        `${CRASHLYTICS_OPERATIONS.DATABASE}.open`,
+        CRASHLYTICS_STAGES.DATABASE,
+      );
+      throw error;
+    }
   }
 
   return sqliteDbInstance;
@@ -126,6 +161,11 @@ export async function removeDB() {
     await SQLite.deleteDatabaseAsync(databaseName);
     console.log('데이터베이스가 삭제되었습니다.');
   } catch (error) {
+    recordNonFatalError(
+      error,
+      `${CRASHLYTICS_OPERATIONS.DATABASE}.remove`,
+      CRASHLYTICS_STAGES.DATABASE,
+    );
     console.error('DB 삭제 실패:', error);
   }
 }

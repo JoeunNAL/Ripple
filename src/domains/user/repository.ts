@@ -5,6 +5,11 @@ import {
   NullableSQLiteStatement,
   UserTable,
 } from '@/domains/user/types/table';
+import {
+  CRASHLYTICS_OPERATIONS,
+  CRASHLYTICS_STAGES,
+  recordNonFatalError,
+} from '@/utils/firebase-crashlytics';
 import dayjs from 'dayjs';
 import uuid from 'react-native-uuid';
 
@@ -14,13 +19,13 @@ export async function createNewUser({
   deviceModel,
   osVersion,
 }: NewUserInfo) {
-  const db = await getDB();
-
   // 메모리 누수 방지를 위한 사전 선언
   let userStatement: NullableSQLiteStatement = null;
   let deviceStatement: NullableSQLiteStatement = null;
-
+  
   try {
+    const db = await getDB();
+
     const newUserId = uuid.v4();
     const nowInSeconds = dayjs().unix();
 
@@ -77,11 +82,14 @@ export async function createNewUser({
       },
     };
   } catch (error) {
+    recordNonFatalError(
+      error,
+      `${CRASHLYTICS_OPERATIONS.USER}.create`,
+      CRASHLYTICS_STAGES.DATABASE,
+    );
     console.log('createNewUser 에러', error);
 
-    throw new Error(
-      `로컬 createNewUser 에러 발생: ${(error as Error).message}`,
-    );
+    throw error;
   } finally {
     await userStatement?.finalizeAsync();
     await deviceStatement?.finalizeAsync();
@@ -89,11 +97,12 @@ export async function createNewUser({
 }
 
 export async function searchLocalUser(deviceId: string) {
-  const db = await getDB();
   let deviceStatement: NullableSQLiteStatement = null;
   let userStatement: NullableSQLiteStatement = null;
-
+  
   try {
+    const db = await getDB();
+
     deviceStatement = await db.prepareAsync(`
       SELECT id, user_id FROM device WHERE id = $device_id
     `);
@@ -120,11 +129,14 @@ export async function searchLocalUser(deviceId: string) {
 
     return userFirstRow;
   } catch (error) {
+    recordNonFatalError(
+      error,
+      `${CRASHLYTICS_OPERATIONS.USER}.load`,
+      CRASHLYTICS_STAGES.DATABASE,
+    );
     console.log('searchLocalUser 에러', error);
 
-    throw new Error(
-      `로컬 searchLocalUser 에러 발생: ${(error as Error).message}`,
-    );
+    throw error;
   } finally {
     await deviceStatement?.finalizeAsync();
     await userStatement?.finalizeAsync();
