@@ -1,4 +1,9 @@
 import { databaseName } from '@/database/initialize-database';
+import {
+  CRASHLYTICS_OPERATIONS,
+  CRASHLYTICS_STAGES,
+  recordNonFatalError,
+} from '@/utils/firebase-crashlytics';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
@@ -19,6 +24,11 @@ export async function exportDatabase() {
       alert('이 기기에서는 파일 공유를 지원하지 않습니다.');
     }
   } catch (error) {
+    recordNonFatalError(
+      error,
+      `${CRASHLYTICS_OPERATIONS.DATABASE}.export`,
+      CRASHLYTICS_STAGES.UTILITY,
+    );
     console.error('DB 추출 오류 발생:', error);
   }
 }

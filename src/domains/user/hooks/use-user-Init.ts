@@ -1,7 +1,12 @@
 import keys from '@/constants/key';
 import { createNewUser, searchLocalUser } from '@/domains/user/repository';
 import { getDeviceId, setNewDeviceId } from '@/utils/auth';
-import { logBreadcrumb, recordNonFatalError } from '@/utils/firebase-crashlytics';
+import {
+  CRASHLYTICS_OPERATIONS,
+  CRASHLYTICS_STAGES,
+  logBreadcrumb,
+  recordNonFatalError,
+} from '@/utils/firebase-crashlytics';
 import secureStorage from '@/utils/secure-storage';
 import * as Device from 'expo-device';
 import { useEffect, useState } from 'react';
@@ -56,7 +61,11 @@ export function useUserInit() {
 
         setIsReady(true);
       } catch (error) {
-        recordNonFatalError(error, 'user.init', 'hook');
+        recordNonFatalError(
+          error,
+          `${CRASHLYTICS_OPERATIONS.USER}.init`,
+          `${CRASHLYTICS_STAGES.HOOK}`,
+        );
 
         setIsReady(false);
         setInitError(true);

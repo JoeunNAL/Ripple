@@ -108,12 +108,15 @@ Join our community of developers creating universal apps.
 ```
 
 ### 인자 규칙
+이는 프로젝트 내 식별 규칙이며 Firebase의 필수 명명 규칙은 아닙니다.
+
 
 | 인자 | 규칙 |
 |---|---|
 | `error` | `catch`에서 받은 원래 오류를 그대로 전달합니다. |
-| `operation` | 기능 영역은 `CRASHLYTICS_OPERATIONS`의 상수를 사용하고, 점(`.`) 뒤 동작은 문자열로 직접 작성합니다. 최종 값은 `{영역}.{동작}` 형식입니다. |
+| `operation` | 기능 영역은 `CRASHLYTICS_OPERATIONS`의 상수를 사용하고, 점(`.`) 뒤는 `{동작}-{세부 구분}` 형식으로 문자열을 작성합니다. 최종 값은 `{영역}.{동작}-{세부 구분}` 형식입니다. 예: `daily-log.load-today`(일일 기록 조회의 오늘 데이터 범위).  |
 | `stage` | `CRASHLYTICS_STAGES`에 정의된 상수를 사용합니다. 오류가 발생한 계층을 표시합니다. |
+
 
 ### 보고 기준 및 개인정보
 
