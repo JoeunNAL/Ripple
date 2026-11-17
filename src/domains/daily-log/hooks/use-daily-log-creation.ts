@@ -10,9 +10,9 @@ import type {
 } from '@/domains/daily-log/types/form';
 import type { NumericMetricClientKey } from '@/domains/daily-log/types/table';
 import { isDefaultSleepTimeState } from '@/domains/daily-log/utils/form';
+import { validateDailyLogSubmission } from '@/domains/daily-log/utils/submit-validation';
 import dayjs from 'dayjs';
 import { useRouter } from 'expo-router';
-import { Alert } from 'react-native';
 
 export function useDailyLogCreation({
   ratings,
@@ -27,45 +27,12 @@ export function useDailyLogCreation({
   const router = useRouter();
 
   const handleSubmit = () => {
-    // 필수값 체크
-    if (ratings.mood === 0) {
-      Alert.alert('', '오늘의 기분을 선택해주세요.', [
-        {
-          text: '확인',
-        },
-      ]);
-      return;
-    }
-
-    // 수면시간 오류 체크
-    if (sleepDuration !== null && sleepDuration < 0) {
-      Alert.alert('', '수면시간을 다시 선택해주세요.', [
-        {
-          text: '확인',
-        },
-      ]);
-      return;
-    }
-
-    if (sleepDuration === 0) {
-      Alert.alert('', '0시간으로 수면 기록을 저장하시겠습니까?', [
-        {
-          text: '확인',
-          onPress: () => {
-            proceedToNextStep();
-          },
-        },
-        {
-          text: '다시 설정',
-          onPress: () => {
-            return;
-          },
-        },
-      ]);
-      return;
-    }
-
-    proceedToNextStep();
+    validateDailyLogSubmission({
+      mood: ratings.mood,
+      hasExistingMood: false,
+      sleepDuration,
+      onSubmit: proceedToNextStep,
+    });
   };
 
   const proceedToNextStep = () => {

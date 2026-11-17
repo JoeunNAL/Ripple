@@ -14,12 +14,14 @@ import {
   isNonRatingKey,
   isRatingKey,
 } from '@/domains/daily-log/utils/type-guards';
+import { validateDailyLogSubmission } from '@/domains/daily-log/utils/submit-validation';
 import dayjs from 'dayjs';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 
 export function useDailyLogEditing({
   ratings,
+  sleepDuration,
   applyUtcToSleepTime,
   utcBedTime,
   utcWakeTime,
@@ -37,6 +39,15 @@ export function useDailyLogEditing({
   const userLocalDate = date ?? dayjs().format(DB_LOG_DATE_FORMAT);
 
   const handleSubmit = () => {
+    validateDailyLogSubmission({
+      mood: ratings.mood,
+      hasExistingMood: !!initialRecodeValue.current.mood,
+      sleepDuration,
+      onSubmit: proceedToNextStep,
+    });
+  };
+
+  const proceedToNextStep = () => {
     const grouping: UpdateGroup = {
       update: {},
       insert: {},
