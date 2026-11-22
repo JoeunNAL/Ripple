@@ -1,3 +1,4 @@
+import { SuitFonts } from '@/constants/theme';
 import { useEffect, useMemo } from 'react';
 import {
   Animated,
@@ -29,6 +30,10 @@ export default function BouncingText({
 }: BouncingTextProps) {
   const chars = useMemo(() => Array.from(text), [text]);
   const values = useMemo(() => chars.map(() => new Animated.Value(0)), [chars]); // 0 = 바닥, 1 = 최고점
+  const animatedTextStyle = { ...textStyle };
+  delete animatedTextStyle.fontWeight;
+  const fontFamily =
+    textStyle?.fontWeight === '400' ? SuitFonts.regular : SuitFonts.semiBold;
 
   useEffect(() => {
     const upTime = duration * 0.4;
@@ -72,10 +77,10 @@ export default function BouncingText({
     <View
       style={[
         styles.container,
-        {
+        // {
           // paddingTop: bounceHeight,
           // transform: [{ translateY: -1 * bounceHeight }],
-        },
+        // },
         style,
       ]}
       accessibilityRole="progressbar"
@@ -97,8 +102,8 @@ export default function BouncingText({
           <Animated.Text
             key={`${char}-${i}`}
             style={[
-              styles.char,
-              textStyle,
+              animatedTextStyle,
+              { fontFamily },
               { transform: [{ translateY }, { scaleY }] },
             ]}
           >
@@ -115,9 +120,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'center',
-    // backgroundColor: 'lime',
-  },
-  char: {
-    fontWeight: '600',
   },
 });

@@ -9,6 +9,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme.web';
 import { useScreenResolutionTracking } from '@/hooks/use-screen-resolution-tracking';
 import { useScreenTracking } from '@/hooks/use-screen-tracking';
 import dayjs from '@/libs/dayjs';
+import { useFonts } from 'expo-font';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import {
   DarkTheme,
@@ -20,13 +21,30 @@ import { StatusBar } from 'expo-status-bar';
 import { Suspense } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+// import { useColorScheme } from 'react-native';
 
+import { ThemedText } from '@/components/themed-text';
 import 'react-native-reanimated';
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   useScreenResolutionTracking();
+  const [fontsLoaded, fontError] = useFonts({
+    'SUIT-Regular': require('../../assets/fonts/SUIT-Regular.ttf'),
+    'SUIT-Medium': require('../../assets/fonts/SUIT-Medium.ttf'),
+    'SUIT-SemiBold': require('../../assets/fonts/SUIT-SemiBold.ttf'),
+    'SUIT-Bold': require('../../assets/fonts/SUIT-Bold.ttf'),
+    'SUIT-ExtraBold': require('../../assets/fonts/SUIT-ExtraBold.ttf'),
+  });
+
+  if (fontError) {
+    throw fontError;
+  }
+
+  if (!fontsLoaded) {
+    return <LoadingScreen />;
+  }
 
   return (
     <SafeAreaProvider>
@@ -52,13 +70,13 @@ function AppInnerContent() {
     if (initError) {
       return (
         <View style={styles.initError}>
-          <Text style={styles.errorMessage}>
+          <ThemedText style={styles.errorMessage}>
             일시적인 오류가 발생했습니다{'\n'}
             잠시 후 다시 시도하시거나,{'\n'}
             앱을 종료 후 재실행해 주세요.
-          </Text>
+          </ThemedText>
           <Pressable onPress={retry} accessibilityRole="button">
-            <Text style={styles.retryText}>다시 시도</Text>
+            <ThemedText style={styles.retryText}>다시 시도</ThemedText>
           </Pressable>
         </View>
       );

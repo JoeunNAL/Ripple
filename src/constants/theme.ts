@@ -5,6 +5,14 @@
 
 import { Platform } from 'react-native';
 
+export const SuitFonts = {
+  regular: 'SUIT-Regular',
+  medium: 'SUIT-Medium',
+  semiBold: 'SUIT-SemiBold',
+  bold: 'SUIT-Bold',
+  extraBold: 'SUIT-ExtraBold',
+} as const;
+
 const tintColorLight = '#0a7ea4';
 const tintColorDark = '#fff';
 
@@ -30,7 +38,7 @@ export default {
 export const Fonts = Platform.select({
   ios: {
     /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
+    sans: SuitFonts.regular,
     /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
     /** iOS `UIFontDescriptorSystemDesignRounded` */
@@ -39,13 +47,13 @@ export const Fonts = Platform.select({
     mono: 'ui-monospace',
   },
   default: {
-    sans: 'normal',
+    sans: SuitFonts.regular,
     serif: 'serif',
     rounded: 'normal',
     mono: 'monospace',
   },
   web: {
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+    sans: `${SuitFonts.regular}, system-ui, sans-serif`,
     serif: "Georgia, 'Times New Roman', serif",
     rounded:
       "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
