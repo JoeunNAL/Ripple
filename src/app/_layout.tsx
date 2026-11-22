@@ -5,7 +5,6 @@ import {
   initializeDatabase,
 } from '@/database/initialize-database';
 import { useUserInit } from '@/domains/user/hooks/use-user-Init';
-import { useColorScheme } from '@/hooks/use-color-scheme.web';
 import { useScreenResolutionTracking } from '@/hooks/use-screen-resolution-tracking';
 import { useScreenTracking } from '@/hooks/use-screen-tracking';
 import dayjs from '@/libs/dayjs';
@@ -21,8 +20,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Suspense } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { Pressable, StyleSheet, View } from 'react-native';
-// import { useColorScheme } from 'react-native';
+import { Pressable, StyleSheet, View, useColorScheme } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import 'react-native-reanimated';
