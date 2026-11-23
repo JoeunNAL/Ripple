@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import Colors from '@/constants/theme';
+import { MindLogPalette } from '@/constants/theme';
 import { TodayDataCard } from '@/domains/daily-log/components/today-progress/today-data-card';
 import { TodayProgressBadge } from '@/domains/daily-log/components/today-progress/today-progress-badge';
 import { TodayProgressFooter } from '@/domains/daily-log/components/today-progress/today-progress-footer';
@@ -14,10 +14,6 @@ import dayjs from 'dayjs';
 
 export default function LogTodayScreen() {
   const router = useRouter();
-  const colorScheme = 'light';
-  // TODO: 다크모드 색상 설정 후 변경
-  // const colorScheme = useColorScheme() ?? 'light';
-  const theme = Colors[colorScheme];
 
   const { totalCount, completedItemCount, activeMetricProgress, hasTodayData } =
     useDailyProgress();
@@ -46,7 +42,10 @@ export default function LogTodayScreen() {
         {/* 이동버튼 */}
         <View style={styles.actionButtons}>
           <Pressable
-            style={[styles.recordButton, { backgroundColor: theme.tint }]}
+            style={[
+              styles.recordButton,
+              { backgroundColor: MindLogPalette.primary },
+            ]}
             onPress={() =>
               hasTodayData
                 ? router.push({
@@ -61,7 +60,10 @@ export default function LogTodayScreen() {
             </ThemedText>
           </Pressable>
           <Pressable
-            style={[styles.analysisButton, { borderColor: theme.tint }]}
+            style={[
+              styles.analysisButton,
+              { borderColor: MindLogPalette.primary },
+            ]}
             onPress={() =>
               router.push({
                 pathname: '/analysis',
@@ -71,7 +73,7 @@ export default function LogTodayScreen() {
           >
             <ThemedText
               type="subtitle"
-              style={[styles.secondaryText, { color: theme.tint }]}
+              style={[styles.secondaryText, { color: MindLogPalette.primary }]}
             >
               분석 보기
             </ThemedText>
@@ -94,7 +96,7 @@ export default function LogTodayScreen() {
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: '#F8FBFD',
+    backgroundColor: MindLogPalette.pageBackground,
   },
   content: {
     flexGrow: 1,
@@ -118,7 +120,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   introDescription: {
-    color: '#71808A',
+    color: MindLogPalette.mutedText,
     fontSize: 16,
     lineHeight: 25,
     fontWeight: '500',
@@ -133,7 +135,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#087A99',
+    shadowColor: MindLogPalette.primary,
     shadowOpacity: 0.14,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
@@ -151,7 +153,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: MindLogPalette.surface,
   },
   secondaryText: {
     fontWeight: '700',

@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import { StyleSheet, View } from 'react-native';
 
 export interface AnalysisSectionHeaderProps {
@@ -35,11 +36,10 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 18,
     fontWeight: '700',
-    // color: '#334150',
-    color: '#436174',
+    color: MindLogPalette.text,
   },
   cardDescription: {
-    color: '#5B6670',
+    color: MindLogPalette.mutedText,
     fontSize: 14,
     marginTop: 6,
     lineHeight: 21,

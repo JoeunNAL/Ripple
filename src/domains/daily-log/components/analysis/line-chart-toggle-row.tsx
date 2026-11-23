@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import { LINE_CHART_LEGENDS } from '@/domains/daily-log/constants/analysis';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -72,19 +73,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#eaf0f6',
-    backgroundColor: '#F7F9FB',
+    borderColor: MindLogPalette.border,
+    backgroundColor: MindLogPalette.surface,
     paddingVertical: 12,
     paddingHorizontal: 6,
   },
   activeLegendBox: {
-    backgroundColor: '#f6f7f8ed',
+    backgroundColor: MindLogPalette.primaryPale,
     outline: 'solid',
     outlineWidth: 1,
-    outlineColor: '#cfd4d8',
+    outlineColor: MindLogPalette.border,
   },
   inactiveLegendBox: {
-    backgroundColor: '#F7F9FB',
+    backgroundColor: MindLogPalette.surface,
     opacity: 0.78,
   },
   allButton: {
@@ -92,7 +93,7 @@ const styles = StyleSheet.create({
     flexBasis: 50,
   },
   legendBoxText: {
-    color: '#5B6670',
+    color: MindLogPalette.mutedText,
     fontSize: 14,
     lineHeight: 20,
     textAlign: 'center',

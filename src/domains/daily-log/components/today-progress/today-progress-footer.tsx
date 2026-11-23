@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import { StyleSheet } from 'react-native';
 
 export function TodayProgressFooter() {
@@ -11,7 +12,7 @@ export function TodayProgressFooter() {
 
 const styles = StyleSheet.create({
   footerHint: {
-    color: '#7A8790',
+    color: MindLogPalette.mutedText,
     fontSize: 14,
     lineHeight: 18,
     textAlign: 'center',

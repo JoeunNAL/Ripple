@@ -37,6 +37,7 @@ export default function CompactSleepTimePicker({
           <WheelPicker
             text={dayOption}
             unit={'일'}
+            flex={1.3}
             onUpClick={() => onDayOptionChange(getNewDayOptionValue(dayOption))}
             onDownClick={() =>
               onDayOptionChange(getNewDayOptionValue(dayOption))

@@ -1,5 +1,6 @@
 import LoadingScreen from '@/components/loading-screen';
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import AnalysisSectionHeader from '@/domains/daily-log/components/analysis-section-header';
 import AnalysisCard from '@/domains/daily-log/components/analysis/card';
 import DateCarousel from '@/domains/daily-log/components/analysis/date-range/date-carousel';
@@ -30,12 +31,12 @@ import {
 dayjs.locale('ko'); // 요일 한국어 설정
 
 const heatColors = [
-  '#E9F2F7',
-  '#C6E4F5',
-  '#9CCFE5',
-  '#7FB9D1',
-  '#4B7B90',
-  '#0A7EA4',
+  MindLogPalette.primaryPale,
+  MindLogPalette.ringTrack,
+  MindLogPalette.primarySoft,
+  MindLogPalette.primaryMedium,
+  MindLogPalette.primaryStrong,
+  MindLogPalette.primary,
 ];
 
 export default function LogAnalysisScreen() {
@@ -200,18 +201,18 @@ export default function LogAnalysisScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FBFD',
+    backgroundColor: MindLogPalette.pageBackground,
   },
   stickyDateArea: {
     paddingHorizontal: PAGE_PADDING_PX,
     paddingTop: PAGE_PADDING_PX,
-    backgroundColor: '#F8FBFD',
+    backgroundColor: MindLogPalette.pageBackground,
     zIndex: 1,
     elevation: 1,
   },
   scrollView: {
     flex: 1,
-    backgroundColor: '#F8FBFD',
+    backgroundColor: MindLogPalette.pageBackground,
   },
   loading: {
     height: 100,
@@ -224,7 +225,7 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     padding: PAGE_PADDING_PX,
 
-    backgroundColor: '#F8FBFD',
+    backgroundColor: MindLogPalette.pageBackground,
   },
   carouselWrapper: {
     paddingTop: 10,
@@ -257,7 +258,7 @@ const styles = StyleSheet.create({
   heatmapPercent: {
     fontSize: 26,
     fontWeight: '700',
-    color: '#0A7EA4',
+    color: MindLogPalette.primary,
     marginTop: 1,
   },
 });

@@ -1,7 +1,16 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import { todayProgressConfig } from '@/domains/daily-log/constants/today-progress';
 import type { TodayDataListProps } from '@/domains/daily-log/types/today-progress';
 import { StyleSheet, View } from 'react-native';
+
+const metricColors = [
+  MindLogPalette.primary,
+  MindLogPalette.orange,
+  MindLogPalette.blue,
+  MindLogPalette.coral,
+  MindLogPalette.mint,
+];
 
 export function TodayDataList({ activeMetricProgress }: TodayDataListProps) {
   return (
@@ -17,7 +26,10 @@ export function TodayDataList({ activeMetricProgress }: TodayDataListProps) {
           <View
             style={[
               styles.dot,
-              activeMetricProgress[item.key] && styles.dotFilled,
+              activeMetricProgress[item.key] && {
+                backgroundColor: metricColors[index],
+                borderColor: metricColors[index],
+              },
             ]}
           />
           <View style={styles.statTextGroup}>
@@ -53,10 +65,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#CBD5E1',
     marginLeft: 8,
-  },
-  dotFilled: {
-    backgroundColor: '#4B7B90',
-    borderColor: '#4B7B90',
   },
   statTextGroup: {
     flex: 1,

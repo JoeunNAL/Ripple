@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import { StyleSheet } from 'react-native';
 
 export default function FormSectionDescription({
@@ -11,7 +12,7 @@ export default function FormSectionDescription({
 
 const styles = StyleSheet.create({
   description: {
-    color: '#5B6670',
+    color: MindLogPalette.mutedText,
     fontSize: 14,
   },
 });

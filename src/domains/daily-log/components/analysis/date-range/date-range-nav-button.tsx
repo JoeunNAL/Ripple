@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import { DateRangeNavButtonProps } from '@/domains/daily-log/types/analysis';
 import { Pressable, StyleSheet } from 'react-native';
 
@@ -27,7 +28,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 999,
-    backgroundColor: '#F4FBFF',
+    backgroundColor: MindLogPalette.ringTrack,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -35,11 +36,11 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   navButtonText: {
-    color: '#0A7EA4',
+    color: MindLogPalette.primary,
     fontSize: 25,
     fontWeight: '700',
   },
   disabledText: {
-    color: '#B9D8E9',
+    color: MindLogPalette.secondary,
   },
 });

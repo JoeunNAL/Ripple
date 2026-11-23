@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -41,7 +42,11 @@ export default function PageHeader({
             style={styles.backButton}
             onPress={onBack}
           >
-            <MaterialIcons name="arrow-back" size={28} color="#0F4C70" />
+            <MaterialIcons
+              name={'arrow-back'}
+              size={28}
+              color={MindLogPalette.primary}
+            />
           </Pressable>
         ) : null}
 
@@ -62,7 +67,7 @@ export default function PageHeader({
             <MaterialIcons
               name={linkLabel === '기록하기' ? 'edit' : 'analytics'}
               size={20}
-              color="#0A7EA4"
+              color={MindLogPalette.primary}
             />
           </Pressable>
         ) : null}
@@ -77,7 +82,7 @@ export default function PageHeader({
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 18,
-    backgroundColor: '#F8FBFD',
+    backgroundColor: MindLogPalette.pageBackground,
   },
   actions: {
     minHeight: 36,
@@ -91,8 +96,7 @@ const styles = StyleSheet.create({
     height: 1,
     alignSelf: 'center',
     marginTop: 12,
-    backgroundColor: '#1b679a',
-    // backgroundColor: '#e7e7e7',
+    backgroundColor: MindLogPalette.border,
     borderRadius: 20,
     shadowColor: '#464646',
     shadowOffset: { width: 0, height: 3 },
@@ -107,7 +111,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   centerTitle: {
-    color: '#0F4C70',
+    color: MindLogPalette.text,
     fontSize: 23,
     lineHeight: 24,
     fontWeight: '700',
@@ -130,17 +134,17 @@ const styles = StyleSheet.create({
   titleWrap: {
     gap: 2,
     borderLeftWidth: 3,
-    borderLeftColor: '#0A7EA4',
+    borderLeftColor: MindLogPalette.primary,
     paddingLeft: 10,
   },
   title: {
-    color: '#0F4C70',
+    color: MindLogPalette.text,
     fontSize: 25,
     lineHeight: 32,
     fontWeight: '800',
   },
   subtitle: {
-    color: '#5B6670',
+    color: MindLogPalette.mutedText,
     fontSize: 12,
     lineHeight: 18,
   },

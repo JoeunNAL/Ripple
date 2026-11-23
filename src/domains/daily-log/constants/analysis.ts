@@ -1,4 +1,6 @@
 // CSS 속성
+import { MindLogPalette } from '@/constants/theme';
+
 export const DELTA_X = 6; // 막대 그래프 권장 수면시간 라인 이동 값
 export const PAGE_PADDING_PX = 18;
 export const CARD_HORIZONTAL_PADDING_PX = 14;
@@ -9,13 +11,13 @@ export const SLEEP_LEGEND = {
   label: '',
   key: 'sleep',
   color: {
-    main: '#ffd903',
-    sub: '#fafd61',
+    main: MindLogPalette.primary,
+    sub: MindLogPalette.primarySoft,
   },
   icon: {
     name: 'moon-waning-crescent',
-    color: '#6A5ACD',
-    background: '#F0EEFF',
+    color: MindLogPalette.primary,
+    background: MindLogPalette.primaryPale,
     size: SUMMARY_ICON_SIZE,
   },
 } as const;
@@ -26,13 +28,13 @@ export const LINE_CHART_LEGENDS = [
     label: '기분',
     key: 'mood',
     color: {
-      main: '#f6d500',
-      sub: '#f9ef9f',
+      main: MindLogPalette.orange,
+      sub: '#FFE7C2',
     },
     icon: {
       name: 'emoticon-happy-outline',
-      color: '#4D8C45',
-      background: '#EEF8E7',
+      color: MindLogPalette.orange,
+      background: '#FFF8EC',
       size: SUMMARY_ICON_SIZE,
     },
   },
@@ -40,13 +42,13 @@ export const LINE_CHART_LEGENDS = [
     label: '수면의 질',
     key: 'sleepQuality',
     color: {
-      main: '#54C2B8',
-      sub: '#b7f2ed',
+      main: MindLogPalette.blue,
+      sub: '#dbedff',
     },
     icon: {
       name: 'bed-outline',
-      color: '#3D91B8',
-      background: '#EAF7FC',
+      color: MindLogPalette.blue,
+      background: '#f3f9ff',
       size: SUMMARY_ICON_SIZE,
     },
   },
@@ -54,13 +56,13 @@ export const LINE_CHART_LEGENDS = [
     label: '통제감',
     key: 'control',
     color: {
-      main: '#404cbb',
-      sub: '#c6c9e6',
+      main: MindLogPalette.coral,
+      sub: '#FFE0DA',
     },
     icon: {
       name: 'tune-variant',
-      color: '#df6464',
-      background: '#f7eded',
+      color: MindLogPalette.coral,
+      background: '#FFF5F3',
       size: SUMMARY_ICON_SIZE - 2,
     },
   },
@@ -68,18 +70,14 @@ export const LINE_CHART_LEGENDS = [
     label: '수행 만족도',
     key: 'goalSatisfaction',
     color: {
-      main: '#e88a0f',
-      sub: '#ffddaf',
+      main: MindLogPalette.mint,
+      sub: '#C9EDE3',
     },
     icon: {
       name: 'bullseye-arrow',
-      color: '#D88718',
-      background: '#FFF1D9',
+      color: MindLogPalette.mint,
+      background: '#F0FAF7',
       size: SUMMARY_ICON_SIZE,
     },
   },
 ] as const;
-
-// export const  = LINE_CHART_LEGENDS.map((element) => {
-
-// })

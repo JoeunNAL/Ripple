@@ -1,5 +1,6 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { MindLogPalette } from '@/constants/theme';
 import { TodayDataList } from '@/domains/daily-log/components/today-progress/today-data-list';
 import type { TodayDataCardProps } from '@/domains/daily-log/types/today-progress';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -10,7 +11,11 @@ export function TodayDataCard({ activeMetricProgress }: TodayDataCardProps) {
     <ThemedView style={styles.statusCard}>
       <View style={styles.cardHeading}>
         <View style={styles.cardTitleRow}>
-          <MaterialCommunityIcons name="chart-bar" size={22} color="#1685A5" />
+          <MaterialCommunityIcons
+            name="chart-bar"
+            size={22}
+            color={MindLogPalette.primary}
+          />
           <ThemedText type="subtitle" style={styles.cardTitle}>
             오늘의 데이터
           </ThemedText>
@@ -32,7 +37,9 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 18,
     paddingTop: 23,
-    backgroundColor: '#ffffff',
+    backgroundColor: MindLogPalette.surface,
+    borderColor: MindLogPalette.border,
+    borderWidth: 1,
     shadowColor: '#000000',
     shadowOpacity: 0.05,
     shadowRadius: 22,
@@ -51,10 +58,10 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     letterSpacing: 0.2,
-    color: '#436174',
+    color: MindLogPalette.text,
   },
   cardDescription: {
-    color: '#5B6670',
+    color: MindLogPalette.mutedText,
     fontSize: 14,
     lineHeight: 21,
   },

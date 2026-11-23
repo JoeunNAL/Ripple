@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
@@ -52,7 +53,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   metricName: {
-    color: '#5B6670',
+    color: MindLogPalette.mutedText,
     fontSize: 14,
     lineHeight: 20,
     textAlign: 'center',
@@ -61,7 +62,7 @@ export const styles = StyleSheet.create({
   metricLargeValue: {
     fontSize: 23,
     fontWeight: '800',
-    color: '#121826',
+    color: MindLogPalette.text,
     marginTop: 4,
     textAlign: 'center',
   },

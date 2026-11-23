@@ -1,4 +1,5 @@
 import { ThemedView } from '@/components/themed-view';
+import { MindLogPalette } from '@/constants/theme';
 import { CARD_HORIZONTAL_PADDING_PX } from '@/domains/daily-log/constants/analysis';
 import { AnalysisCardProps } from '@/domains/daily-log/types/analysis';
 import { StyleSheet } from 'react-native';
@@ -19,7 +20,7 @@ export default function AnalysisCard({
 const styles = StyleSheet.create({
   card: {
     borderRadius: 24,
-    backgroundColor: '#ffffff',
+    backgroundColor: MindLogPalette.surface,
     shadowColor: '#000000',
     shadowOpacity: 0.05,
     shadowRadius: 18,

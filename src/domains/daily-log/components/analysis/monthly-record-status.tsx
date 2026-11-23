@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import type { AnalysisMonthlyRecord } from '@/domains/daily-log/constants/chart-sample';
 import dayjs from 'dayjs';
 import { StyleSheet, View } from 'react-native';
@@ -35,7 +36,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   title: {
-    color: '#77838b',
+    color: MindLogPalette.mutedText,
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 6,
@@ -48,11 +49,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F3F5',
+    borderBottomColor: MindLogPalette.border,
     paddingVertical: 4,
   },
   text: {
-    color: '#7B8790',
+    color: MindLogPalette.mutedText,
     fontSize: 13,
     fontWeight: '400',
   },

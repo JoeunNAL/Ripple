@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import DataRangeNavButton from '@/domains/daily-log/components/analysis/date-range/date-range-nav-button';
 import { StyleSheet, View } from 'react-native';
 
@@ -47,7 +48,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   dateRangeText: {
-    color: '#0F4C70',
+    color: MindLogPalette.text,
     fontSize: 16,
     fontWeight: '700',
   },

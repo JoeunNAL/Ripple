@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import type { TodayProgressBadgeProps } from '@/domains/daily-log/types/today-progress';
 import { StyleSheet, View } from 'react-native';
 import { ProgressRing } from 'react-native-chart-kit/v2';
@@ -18,8 +19,8 @@ export function TodayProgressBadge({
           height={120}
           radius={37}
           strokeWidth={4}
-          color="#1685A5"
-          backgroundRingColor="#DDEBF0"
+          color={MindLogPalette.primary}
+          backgroundRingColor={MindLogPalette.ringTrack}
           animation={false}
         />
       </View>
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
     borderRadius: 41,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: MindLogPalette.surface,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -64,17 +65,17 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
   },
   progressCount: {
-    color: '#1685A5',
+    color: MindLogPalette.primary,
     fontSize: 25,
     fontWeight: '700',
   },
   progressTotal: {
-    color: '#71808A',
+    color: MindLogPalette.mutedText,
     fontSize: 16,
     fontWeight: '700',
   },
   progressLabel: {
-    color: '#1685A5',
+    color: MindLogPalette.primary,
     fontSize: 14,
     fontWeight: '600',
   },

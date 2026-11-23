@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import { MaterialIcons } from '@expo/vector-icons';
 import dayjs from 'dayjs';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -35,7 +36,7 @@ export default function HeatmapDayCard({
       </View>
       <Pressable style={styles.dayEditButton} onPress={() => onEdit(date)}>
         <ThemedText style={styles.dayButtonEdit}>수정</ThemedText>
-        <MaterialIcons name="edit" size={12} color="#0A7EA4" />
+        <MaterialIcons name="edit" size={12} color={MindLogPalette.primary} />
       </Pressable>
     </View>
   );
@@ -54,7 +55,7 @@ const styles = StyleSheet.create({
   heatmapCellPercentText: {
     marginTop: 8,
     marginBottom: 8,
-    color: '#A8B3BD',
+    color: MindLogPalette.mutedText,
     fontSize: 14,
     fontWeight: '400',
   },
@@ -63,12 +64,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   dayLabelTextInDate: {
-    color: '#5B6670',
+    color: MindLogPalette.mutedText,
     fontSize: 14,
     fontWeight: '600',
   },
   dayButtonDate: {
-    color: '#5B6670',
+    color: MindLogPalette.mutedText,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -77,13 +78,13 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     paddingHorizontal: 8,
     borderRadius: 10,
-    backgroundColor: '#F4FBFF',
+    backgroundColor: MindLogPalette.primaryPale,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 56,
   },
   dayButtonEdit: {
-    color: '#0A7EA4',
+    color: MindLogPalette.primary,
     fontSize: 14,
     fontWeight: '700',
     marginBottom: 4,

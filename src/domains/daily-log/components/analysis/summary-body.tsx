@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import MetricAverageItem, {
   styles as metricItemStyles,
 } from '@/domains/daily-log/components/analysis/metric-average-item';
@@ -17,10 +18,10 @@ function getSleepDeficit(averageSleepMinutes: number) {
   const formattedDifference = formatMinutesToKoreanTime(difference);
 
   if (averageSleepMinutes < recommendedSleepMinutes) {
-    return `권장 시간(8시간)보다 ${formattedDifference} 부족해요.`;
+    return `권장 시간(8시간)보다\n${formattedDifference} 부족해요.`;
   }
   if (averageSleepMinutes > recommendedSleepMinutes) {
-    return `권장 시간(8시간)보다 ${formattedDifference} 많아요.`;
+    return `권장 시간(8시간)보다\n${formattedDifference} 많아요.`;
   }
   if (averageSleepMinutes === recommendedSleepMinutes) {
     return '권장 시간(8시간)과 같아요.';
@@ -115,14 +116,14 @@ const styles = StyleSheet.create({
   sleepSummaryIcon: {
     marginLeft: 3,
     marginRight: 15,
-    backgroundColor: '#F0EEFF',
+    backgroundColor: SLEEP_LEGEND.icon.background,
   },
   summaryTextGroup: {
     flex: 1,
     alignItems: 'flex-start',
   },
   summaryTitle: {
-    color: '#5B6670',
+    color: MindLogPalette.mutedText,
     fontSize: 16,
     marginBottom: 4,
   },
@@ -138,11 +139,11 @@ const styles = StyleSheet.create({
   summaryAverageTime: {
     fontSize: 34,
     fontWeight: '700',
-    color: '#121826',
+    color: MindLogPalette.text,
     lineHeight: 48,
   },
   sleepDeficitSpace: {
-    backgroundColor: '#f6f7f8ed',
+    backgroundColor: '#f8f8f8',
     width: '100%',
     height: 58,
     marginTop: 8,
@@ -151,7 +152,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   sleepDeficit: {
-    color: '#0A7EA4',
+    color: MindLogPalette.primary,
     fontSize: 16,
   },
   metricList: {
@@ -164,7 +165,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   metricName: {
-    color: '#5B6670',
+    color: MindLogPalette.mutedText,
     fontSize: 14,
     lineHeight: 20,
     textAlign: 'center',
@@ -173,7 +174,7 @@ const styles = StyleSheet.create({
   metricLargeValue: {
     fontSize: 23,
     fontWeight: '600',
-    color: '#121826',
+    color: MindLogPalette.text,
     marginTop: 4,
     textAlign: 'center',
   },

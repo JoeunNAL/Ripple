@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import type { StyleProp, TextStyle } from 'react-native';
 import { StyleSheet } from 'react-native';
 
@@ -18,7 +19,7 @@ export default function FormSubTitle({
 
 const styles = StyleSheet.create({
   title: {
-    color: '#1B4965',
+    color: MindLogPalette.text,
     marginBottom: 8,
   },
 });

@@ -1,5 +1,6 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { MindLogPalette } from '@/constants/theme';
 import FormLabel from '@/domains/daily-log/components/form-label';
 import FormSectionHeader from '@/domains/daily-log/components/form-section-header';
 import CompactSleepTimePicker from '@/domains/daily-log/components/sleep-time-picker';
@@ -90,7 +91,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
           title="오늘의 기분"
           description="오늘의 마음 상태를 5단계 중 선택해 주세요."
           titleStyle={{
-            color: '#1B4965',
+            color: MindLogPalette.text,
           }}
         />
         <View style={styles.moodScoreGroup}>
@@ -301,7 +302,7 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
 
 const styles = StyleSheet.create({
   scrollView: {
-    backgroundColor: '#F8FBFD',
+    backgroundColor: MindLogPalette.pageBackground,
   },
   page: {
     padding: 20,
@@ -310,18 +311,17 @@ const styles = StyleSheet.create({
   backButton: {
     paddingVertical: 4,
     marginBottom: 8,
-    backgroundColor: 'blue',
   },
   backText: {
-    color: '#4B7B90',
+    color: MindLogPalette.primary,
   },
   // 오늘의 기분 카드(강조 영역)
   moodCard: {
     borderRadius: 24,
     padding: 22,
-    backgroundColor: '#EFF7FB',
+    backgroundColor: MindLogPalette.surface,
     borderWidth: 1.5,
-    borderColor: '#C7E7F2',
+    borderColor: MindLogPalette.primaryMedium,
     gap: 12,
   },
   moodScoreGroup: {
@@ -338,12 +338,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   moodScoreBadgeActive: {
-    backgroundColor: '#4B7B90',
+    backgroundColor: MindLogPalette.primary,
   },
   moodScoreBadgeInactive: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#B0D4E6',
+    borderColor: MindLogPalette.primaryMedium,
   },
   moodScoreBadgePressed: {
     opacity: 0.85,
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   moodScoreTextInactive: {
-    color: '#4B7B90',
+    color: MindLogPalette.primary,
   },
   // 통일된 평가 항목 스타일(수면의 질, 통제감, 목표 달성 만족도)
   ratingItemRow: {
@@ -376,12 +376,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   ratingScoreBadgeActive: {
-    backgroundColor: '#C7E7F2',
+    backgroundColor: MindLogPalette.primaryStrong,
   },
   ratingScoreBadgeInactive: {
     backgroundColor: '#FFFFFF',
-    borderWidth: 1.2,
-    borderColor: '#D5E4EE',
+    borderWidth: 1.5,
+    borderColor: MindLogPalette.primaryMedium,
   },
   ratingScoreBadgePressed: {
     opacity: 0.85,
@@ -391,17 +391,17 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   ratingScoreTextActive: {
-    color: '#1B4965',
+    color: MindLogPalette.primaryPale,
   },
   ratingScoreTextInactive: {
-    color: '#718096',
+    color: MindLogPalette.mutedText,
   },
   // 섹션 구분용 카드
   card: {
     borderRadius: 20,
     padding: 18,
     paddingTop: 25,
-    backgroundColor: '#ffffff',
+    backgroundColor: MindLogPalette.surface,
     shadowColor: '#000000',
     shadowOpacity: 0.06,
     shadowRadius: 16,
@@ -417,27 +417,27 @@ const styles = StyleSheet.create({
   timeGuideCard: {
     borderRadius: 14,
     padding: 12,
-    backgroundColor: '#F4FAFD',
+    backgroundColor: MindLogPalette.primaryPale,
     borderWidth: 1,
-    borderColor: '#D9EBF3',
+    borderColor: MindLogPalette.primarySoft,
     gap: 4,
   },
   timeGuideLabel: {
-    color: '#4B7B90',
+    color: MindLogPalette.primary,
     fontSize: 13,
     fontWeight: '700',
   },
   timeGuideText: {
-    color: '#5B6670',
+    color: MindLogPalette.mutedText,
     fontSize: 13,
     lineHeight: 18,
   },
   timeFieldCard: {
     borderRadius: 16,
     padding: 12,
-    backgroundColor: '#FCFEFF',
+    // backgroundColor: MindLogPalette.primaryPale,
     borderWidth: 1,
-    borderColor: '#E8F2F7',
+    borderColor: MindLogPalette.primarySoft,
     gap: 10,
   },
   timeFieldHeader: {
@@ -451,9 +451,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: '#F1F8FC',
-    color: '#163450',
-    fontSize: 16,
+    backgroundColor: MindLogPalette.surface,
+    // borderWidth: 1,
+    // borderColor: MindLogPalette.primaryMedium,
+    color: MindLogPalette.text,
+    // color: MindLogPalette.primary,
+    fontSize: 20,
     fontWeight: '700',
     textAlign: 'center',
   },
@@ -463,28 +466,29 @@ const styles = StyleSheet.create({
     height: 94,
     borderRadius: 14,
     padding: 14,
-    backgroundColor: '#E9F4FB',
+    backgroundColor: MindLogPalette.ringTrack,
+    borderWidth: 1,
+    borderColor: MindLogPalette.logoBody,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
   },
   durationCardPrompt: {
-    backgroundColor: '#F4FAFD',
-    borderWidth: 1,
-    borderColor: '#D9EBF3',
+    backgroundColor: MindLogPalette.primaryPale,
+    borderColor: MindLogPalette.primarySoft,
   },
   durationLabel: {
-    color: '#4B7B90',
+    color: MindLogPalette.text,
     fontSize: 14,
     fontWeight: '600',
   },
   durationText: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#163450',
+    color: MindLogPalette.primary,
   },
   durationPromptText: {
-    color: '#718096',
+    color: MindLogPalette.mutedText,
     fontSize: 14,
     fontWeight: '500',
     textAlign: 'center',
@@ -492,7 +496,7 @@ const styles = StyleSheet.create({
   // 진행 요약
   progressSummary: {
     marginTop: 6,
-    color: '#4B5763',
+    color: MindLogPalette.mutedText,
     fontSize: 15,
     textAlign: 'center',
   },
@@ -501,7 +505,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     borderRadius: 16,
     paddingVertical: 16,
-    backgroundColor: '#4B7B90',
+    backgroundColor: MindLogPalette.primary,
     alignItems: 'center',
   },
   submitButtonPressed: {

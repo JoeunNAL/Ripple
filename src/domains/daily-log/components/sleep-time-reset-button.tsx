@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import { Pressable, StyleSheet } from 'react-native';
 
 export default function SleepTimeResetButton({
@@ -23,13 +24,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 10,
-    backgroundColor: '#E9F4FB',
+    backgroundColor: MindLogPalette.primarySoft,
   },
   buttonPressed: {
     opacity: 0.7,
   },
   buttonText: {
-    color: '#4B7B90',
+    color: MindLogPalette.primary,
     fontSize: 13,
     fontWeight: '600',
   },

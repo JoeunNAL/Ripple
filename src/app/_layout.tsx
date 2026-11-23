@@ -23,6 +23,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Pressable, StyleSheet, View, useColorScheme } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import 'react-native-reanimated';
 
 export default function RootLayout() {
@@ -108,7 +109,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   retryText: {
-    color: '#1685A5',
+    color: MindLogPalette.primary,
     fontWeight: '700',
     padding: 8,
   },

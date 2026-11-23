@@ -5,6 +5,26 @@
 
 import { Platform } from 'react-native';
 
+export const MindLogPalette = {
+  primary: '#6b6bce',
+  secondary: '#8D9DF8',
+  logoBody: '#B2B3EA',
+  primaryPale: '#F7F6FF',
+  primarySoft: '#DCDCF6',
+  primaryMedium: '#BDBDF0',
+  primaryStrong: '#9494E8',
+  orange: '#ffbe55',
+  coral: '#FF9586',
+  mint: '#79CDB8',
+  blue: '#8fb6f5',
+  pageBackground: '#f4f7fa',
+  surface: '#FFFFFF',
+  border: '#DFE4EC',
+  text: '#283246',
+  mutedText: '#6B768B',
+  ringTrack: '#ECEBFB',
+} as const;
+
 export const SuitFonts = {
   regular: 'SUIT-Regular',
   medium: 'SUIT-Medium',
@@ -13,7 +33,7 @@ export const SuitFonts = {
   extraBold: 'SUIT-ExtraBold',
 } as const;
 
-const tintColorLight = '#0a7ea4';
+const tintColorLight = MindLogPalette.primary;
 const tintColorDark = '#fff';
 
 export default {

@@ -1,4 +1,5 @@
 import { DELTA_X } from '@/domains/daily-log/constants/analysis';
+import { MindLogPalette } from '@/constants/theme';
 import type { SleepPatternBarChartProps } from '@/domains/daily-log/types/analysis';
 import { Fragment, useRef } from 'react';
 import { BarChart } from 'react-native-chart-kit/v2';
@@ -60,7 +61,7 @@ export default function SleepPatternBarChart({
                   (BAR_CHART_Y_TICK_COUNT - RECOMMENDED_SLEEP_TICK_INDEX) *
                     unitHeight
                 }
-                stroke={'#dfe1e8'}
+                stroke={MindLogPalette.border}
               />
             )}
             <Rect
@@ -69,7 +70,7 @@ export default function SleepPatternBarChart({
               width={barProps.bar.width}
               height={barProps.bar.height}
               rx={barProps.radius}
-              fill={'#DDDEFF'}
+              fill={MindLogPalette.primarySoft}
             />
           </Fragment>
         );

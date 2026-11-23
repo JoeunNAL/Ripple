@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
+import { MindLogPalette } from '@/constants/theme';
 import { StyleSheet } from 'react-native';
 
 export default function FormLabel({
@@ -16,8 +17,7 @@ export default function FormLabel({
 const styles = StyleSheet.create({
   ratingLabel: {
     fontSize: 15,
-    // color: '#334150',
-    color: '#436174',
+    color: MindLogPalette.text,
     fontWeight: '600',
   },
 });
