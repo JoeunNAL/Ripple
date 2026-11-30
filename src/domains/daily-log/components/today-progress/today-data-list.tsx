@@ -5,8 +5,8 @@ import type { TodayDataListProps } from '@/domains/daily-log/types/today-progres
 import { StyleSheet, View } from 'react-native';
 
 const metricColors = [
-  MindLogPalette.primary,
   MindLogPalette.orange,
+  MindLogPalette.primary,
   MindLogPalette.blue,
   MindLogPalette.coral,
   MindLogPalette.mint,
