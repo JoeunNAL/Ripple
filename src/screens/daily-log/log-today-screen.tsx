@@ -9,6 +9,7 @@ import { TodayProgressFooter } from '@/domains/daily-log/components/today-progre
 import { DB_LOG_DATE_FORMAT } from '@/domains/daily-log/constants/form';
 import { useDailyProgress } from '@/domains/daily-log/hooks/use-daily-progress';
 import dayjs from 'dayjs';
+// import RippleLogo from '@/components/icon/logo';
 // import { exportDatabase } from '@/utils/export-database';
 // import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -73,7 +74,10 @@ export default function LogTodayScreen() {
           >
             <ThemedText
               type="subtitle"
-              style={[styles.secondaryText, { color: MindLogPalette.primary }]}
+              style={[
+                styles.secondaryText,
+                { color: MindLogPalette.primary },
+              ]}
             >
               분석 보기
             </ThemedText>
@@ -81,6 +85,8 @@ export default function LogTodayScreen() {
         </View>
 
         <TodayProgressFooter />
+
+        {/* <RippleLogo /> */}
 
         {/* 개발용 파일 추출 임시 버튼 */}
         {/* <View>
