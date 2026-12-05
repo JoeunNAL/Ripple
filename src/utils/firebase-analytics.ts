@@ -7,7 +7,7 @@ import {
 import { Platform } from 'react-native';
 
 export const ANALYTICS_EVENTS = {
-  APP_CONNECTION: 'app_connection',
+  // APP_CONNECTION: 'app_connection',
   DAILY_RECORD_SAVE: 'daily_record_save',
   DAILY_RECORD_EDIT: 'daily_record_edit',
   SCREEN_RESOLUTION: 'screen_resolution',

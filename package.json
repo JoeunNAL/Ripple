@@ -9,7 +9,8 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "debugview:ios": "xcrun simctl terminate booted com.joeun.mindlog; xcrun simctl launch booted com.joeun.mindlog -FIRAnalyticsDebugEnabled"
+    "debugview:ios": "xcrun simctl terminate booted com.joeun.mindlog; xcrun simctl launch booted com.joeun.mindlog --FIRDebugEnabled",
+    "debugview:ios:device": "set -a; [ ! -f .env.local ] || . ./.env.local; set +a; : \"${IOS_DEVICE_ID:?Set IOS_DEVICE_ID in .env.local or the environment}\"; xcrun devicectl device process launch --terminate-existing --device \"$IOS_DEVICE_ID\" com.joeun.mindlog -- -FIRDebugEnabled"
   },
   "dependencies": {
     "@expo/ngrok": "^4.1.3",

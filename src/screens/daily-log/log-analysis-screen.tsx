@@ -190,6 +190,9 @@ export default function LogAnalysisScreen() {
             records={analysis?.summary.monthly_record ?? []}
           />
         </AnalysisCard>
+        <ThemedText style={styles.disclaimer}>
+          {`본 화면의 분석 결과는 의료적 진단이나 치료를 목적으로 하지 않으며, \n개인 기록 확인용으로만 제공됩니다.
+        `}</ThemedText>
       </ScrollView>
 
       {/* 응답 실패시 Dimmed 처리 */}
@@ -260,5 +263,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: MindLogPalette.primary,
     marginTop: 1,
+  },
+  disclaimer: {
+    marginTop: 4,
+    fontSize: 12,
+    textAlign: 'center',
+    color: MindLogPalette.mutedText,
   },
 });
