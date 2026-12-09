@@ -2,6 +2,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MindLogPalette } from '@/constants/theme';
 import FormLabel from '@/domains/daily-log/components/form-label';
+import { FormProgressBar } from '@/domains/daily-log/components/form-progress-bar';
 import FormSectionHeader from '@/domains/daily-log/components/form-section-header';
 import CompactSleepTimePicker from '@/domains/daily-log/components/sleep-time-picker';
 import SleepTimeResetButton from '@/domains/daily-log/components/sleep-time-reset-button';
@@ -280,10 +281,15 @@ export function DailyEntryForm({ mode }: { mode: RecordPageMode }) {
         ))}
       </ThemedView>
 
-      <ThemedText style={styles.progressSummary}>
-        {completedCount}/{totalCount} 항목을 채웠어요. 잠시 멈춰서 오늘을 기록해
-        보세요.
-      </ThemedText>
+      <View style={styles.progressSummary}>
+        <FormProgressBar
+          completedCount={completedCount}
+          totalCount={totalCount}
+        />
+        <ThemedText style={styles.progressSummaryHint}>
+          모든 항목을 입력하면 더 정확한 분석이 가능해요.
+        </ThemedText>
+      </View>
 
       <Pressable
         onPress={handleSubmit}
@@ -496,15 +502,20 @@ const styles = StyleSheet.create({
   // 진행 요약
   progressSummary: {
     marginTop: 6,
+    alignItems: 'center',
+  },
+  progressSummaryHint: {
+    marginTop: 8,
     color: MindLogPalette.mutedText,
-    fontSize: 15,
+    fontSize: 13,
     textAlign: 'center',
   },
   // 제출 버튼
   submitButton: {
-    marginTop: 8,
+    // marginTop: 8,
     borderRadius: 16,
     paddingVertical: 16,
+    marginBottom: 25,
     backgroundColor: MindLogPalette.primary,
     alignItems: 'center',
   },
