@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   sleepDeficitSpace: {
     backgroundColor: '#f8f8f8',
     width: '100%',
-    height: 58,
+    minHeight: 58,
     marginTop: 8,
     borderRadius: 10,
     paddingHorizontal: 12,
