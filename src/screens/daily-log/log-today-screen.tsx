@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { AppLegalFooter } from '@/components/app-legal-footer';
 import { ThemedText } from '@/components/themed-text';
 import { MindLogPalette } from '@/constants/theme';
 import { TodayDataCard } from '@/domains/daily-log/components/today-progress/today-data-card';
 import { TodayProgressBadge } from '@/domains/daily-log/components/today-progress/today-progress-badge';
-import { TodayProgressFooter } from '@/domains/daily-log/components/today-progress/today-progress-footer';
 import { DB_LOG_DATE_FORMAT } from '@/domains/daily-log/constants/form';
 import { useDailyProgress } from '@/domains/daily-log/hooks/use-daily-progress';
 import dayjs from 'dayjs';
@@ -84,7 +84,7 @@ export default function LogTodayScreen() {
           </Pressable>
         </View>
 
-        <TodayProgressFooter />
+        <AppLegalFooter />
 
         {/* <RippleLogo /> */}
 
