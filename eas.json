@@ -1,7 +1,8 @@
 {
   "cli": {
     "version": ">= 27.10.0",
-    "appVersionSource": "remote"
+    "appVersionSource": "remote",
+    "autoIncrement": true
   },
   "build": {
     "development": {
