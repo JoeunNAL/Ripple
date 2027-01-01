@@ -40,7 +40,69 @@ Ripple은 매일의 감정과 생활 지표를 간편하게 기록하고, 그 �
 
 ## ERD
 
-<!-- ERD 이미지 필요 -->
+```mermaid
+erDiagram
+    USER ||--o{ DEVICE : "소유"
+    USER ||--o{ DAILY_LOG : "기록"
+    DEVICE ||--o{ DAILY_LOG : "생성"
+    METRIC ||--o{ DAILY_LOG : "분류"
+
+    USER {
+        text id PK "UUID"
+        integer created_at "생성 시각 Unix"
+        integer updated_at "수정 시각 Unix"
+        integer deleted_at "삭제 시각, nullable"
+        integer version "데이터 버전"
+        integer is_anonymous "익명 여부 0 또는 1"
+        integer is_synced "동기화 여부 0 또는 1"
+        integer last_synced_at "마지막 동기화, nullable"
+    }
+
+    DEVICE {
+        text id PK "기기 식별자"
+        integer created_at "생성 시각 Unix"
+        integer updated_at "수정 시각 Unix"
+        text user_id FK "소유 사용자"
+        text os_version "OS 버전"
+        text device_model "기기 모델"
+    }
+
+    METRIC {
+        integer id PK "자동 증가"
+        integer created_at "생성 시각 Unix"
+        integer updated_at "수정 시각 Unix"
+        text name UK "metric 식별자"
+        text value_format "입력 형식"
+        integer version "데이터 버전"
+        integer is_active "활성 여부 0 또는 1"
+        text description "설명"
+        text unit "단위"
+    }
+
+    DAILY_LOG {
+        text id PK "UUID"
+        integer created_at "생성 시각 Unix"
+        integer updated_at "수정 시각 Unix"
+        integer metric_id FK "측정 항목"
+        text date "기록 날짜"
+        text timezone "시간대"
+        text value_string "문자열 값"
+        integer value_numeric "숫자 값"
+        text user_id FK "기록 사용자"
+        text device_id FK "기록 기기"
+        integer is_synced "동기화 여부 0 또는 1"
+    }
+```
+
+### 테이블 제약 및 관계
+
+- `DEVICE.user_id → USER.id`: 사용자 삭제 시 해당 기기 정보도 삭제됩니다.
+- `DAILY_LOG.user_id → USER.id`: 사용자 삭제 시 사용자의 일일 기록이 모두 삭제됩니다.
+- `DAILY_LOG.device_id → DEVICE.id`: 기기 삭제 시 해당 기기에 기록된 일일 기록이 모두 삭제됩니다.
+- `DAILY_LOG.metric_id → METRIC.id`: 일일 기록은 하나의 측정 항목에 속합니다.
+- `DAILY_LOG(user_id, date, metric_id)`는 복합 유일키이며, 같은 사용자의 같은 날짜에 같은 측정 항목은 한 번만 저장됩니다.
+- `METRIC.name`은 유일값입니다.
+- 현재 기본 제공 측정 항목은 기분, 수면의 질, 기상시간, 취침시간, 총 수면시간, 통제감, 목표 수행 만족도입니다.
 
 ## 환경 설정 가이드
 
@@ -67,8 +129,6 @@ npm install
 ```
 
 환경변수가 필요한 경우 `.env.example`을 참고해 `.env.local`에 설정합니다.
-
-<!-- <br></br> -->
 
 ### iOS 시뮬레이터
 
